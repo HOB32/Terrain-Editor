@@ -1176,13 +1176,16 @@ class SkinMaker:
             pass
         return result
 
-    def build(self, install=False, bind_colours=False):
+    def build(self, install=False, bind_colours=False, progress=None):
         """Build every draft into the overlay pack.
 
         `bind_colours` puts a draft's baked colour map (a transfer's, say) on a
         private copy of its model even without "texture override": the Z1BR build
         needs every look carried by a model, because there the server only points
-        an item at a model and a shader group."""
+        an item at a model and a shader group.
+        `progress(fraction, stage)`, when given, hears where the build is (per draft)."""
+        report = progress or (lambda fraction, stage: None)
+        report(0.01, 'Reading the game tables')
         with self.lock:
             t = self.tables()
             proj = self.load_project(pixels=True)
@@ -1244,7 +1247,10 @@ class SkinMaker:
 
             new_assets, rows_items, rows_sets, rows_imgs, rows_maps, effects, server = {}, [], [], [], [], [], []
             new_model_rows, built_model_ids = [], {}
-            for s in proj["skins"]:
+            for number, s in enumerate(proj["skins"]):
+                # drafts are most of the time: models, textures, finishes (0.05 .. 0.9)
+                report(0.05 + 0.85 * number / len(proj["skins"]),
+                       f'Building {s.get("name") or "a draft"} ({number + 1}/{len(proj["skins"])})')
                 asset_only = bool(s.get("asset_only")) and not s.get("base_item")
                 base = t["items"].get(str(s["base_item"])) if not asset_only else None
                 if not base and not asset_only:
@@ -1470,6 +1476,7 @@ class SkinMaker:
             expected_build = (Path(self.hub) / "build" / "skins").resolve()
             if Path(self.build_dir).resolve() != expected_build or expected_build.parent != (Path(self.hub) / "build").resolve():
                 raise ValueError("Invalid skin build directory")
+            report(0.92, 'Writing the pack and its files')
             shutil.rmtree(self.build_dir, ignore_errors=True)
             os.makedirs(os.path.join(self.build_dir, "files"), exist_ok=True)
             for n, txt in patched.items():

@@ -7,6 +7,14 @@
 <style>
 :root{--bg:#16181d;--bg2:#1f2229;--bg3:#2a2e37;--fg:#dde0e7;--dim:#8b92a0;--acc:#f0b429;--acc2:#5aa9ff;--ok:#5bd07a;--bad:#e06060;--border:#353a45}
 *{box-sizing:border-box}[hidden]{display:none!important}
+#jobbar{position:absolute;left:16px;right:16px;bottom:12px;z-index:40;height:34px;border-radius:8px;overflow:hidden;background:#1b1e24;border:1px solid #3a404c;box-shadow:0 6px 20px #0008}
+#jobbar .jobbar-fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#b8841c,#f0b429);transition:width .5s ease}
+#jobbar.done .jobbar-fill{background:linear-gradient(90deg,#2f8a4a,#5bd07a)}
+#jobbar.failed .jobbar-fill{background:#8a2a2a}
+#jobbar .jobbar-text{position:relative;display:flex;gap:10px;align-items:center;height:100%;padding:0 12px;font-size:13px;color:#fff;text-shadow:0 1px 2px #000c;white-space:nowrap;overflow:hidden}
+#jobbar .jobbar-stage{flex:1;overflow:hidden;text-overflow:ellipsis}
+#jobbar .jobbar-time{opacity:.8}
+#tool-skin{position:relative}
 .rarity-pick{display:flex;gap:6px;flex-wrap:wrap}
 .rarity-pick button{border-left:4px solid var(--border)}
 .rarity-pick .rar-common{border-left-color:#4caf50}.rarity-pick .rar-uncommon{border-left-color:#2f8fe8}.rarity-pick .rar-rare{border-left-color:#a052e6}.rarity-pick .rar-ultra{border-left-color:#f2c230}
@@ -166,7 +174,7 @@ table.xp tr.ch td{color:var(--acc)}
             <div id="fixcard" class="fixcard">
               <div id="fixcard-off" class="fixcard-row"><button id="fixpick" class="primary" type="button">Fix a game skin&hellip;</button><span class="fixcard-note">Repaint a skin that is already in the game. It keeps its name, icon and menu slot.</span></div>
               <div id="fixcard-on" class="fixcard-row" hidden><img id="fixicon" alt=""><span class="fixcard-what"><small>Fixing</small><b id="fixname"></b><small id="fixmeta"></small></span>
-                <span class="fixcard-actions"><button id="fixexport" class="primary sm" type="button">Export</button><button id="fixchange" class="sm" type="button">Change</button><button id="fixclear" class="sm" type="button">Stop fixing</button></span></div>
+                <span class="fixcard-actions"><button id="fixsend" class="primary sm" type="button" title="Build this skin and put it in the Z1BR skins list as the fix of this game skin (then Apply to game)">Add to game</button><button id="fixexport" class="sm" type="button" title="Download this skin's files as a .zip">Export .zip</button><button id="fixchange" class="sm" type="button">Change</button><button id="fixclear" class="sm" type="button">Stop fixing</button></span></div>
             </div>
             <div class="row"><label>Skin name</label><input id="f_name" type="text" placeholder="Golden Magnum"></div>
             <div class="row"><label for="f_mode">Mode</label><select id="f_mode"><option value="custom">Edit colours & textures</option><option value="native">Original appearance</option></select></div>
@@ -183,7 +191,7 @@ table.xp tr.ch td{color:var(--acc)}
               <input id="fixdlg-q" type="search" placeholder="Search skins" aria-label="Search skins">
               <button id="fixdlg-close" class="sm" type="button" aria-label="Close">Close</button></div>
             <div id="fixdlg-grid" class="fixdlg-grid" role="listbox" aria-label="Game skins"></div>
-            <p class="fixdlg-foot">Click a skin: Skin Maker switches to it on the classic model, ready to paint. Export when done.</p>
+            <p class="fixdlg-foot">Click a skin: Skin Maker switches to it on the classic model, ready to paint. Press Add to game when done.</p>
           </dialog>
           <div id="native-note" class="native-note" hidden><b>You're viewing the original skin</b><p>Start editing to paint parts or replace textures on this model. The original skin remains your starting point.</p><button id="edit-original" class="primary">Edit this skin →</button><p id="saved-finish-note" hidden>Your previous edits are kept. Click Edit this skin to resume them.</p></div>
           <fieldset id="look-editor"><legend>Paint & textures</legend>
@@ -645,10 +653,11 @@ async function pickFixSkin(item){ const w=B.weapons.find(x=>String(x.item_id)===
   const actor=classicActor(w); if(actor&&!cur.actor_source&&!cur.native_import) cur.actor=actor;
   if(!cur.name?.trim()){ cur.name=w.label+' fix'; $('#f_name').value=cur.name; }
   $('#f_base').value=w.item_id; $('#f_actor').value=cur.actor||''; renderFix(); renderFixCard();
-  msg(`Fixing "${w.label}" on the classic model. Paint it, then press Export.`,'ok'); await loadModel(); }
+  msg(`Fixing "${w.label}" on the classic model. Paint it, then press Add to game.`,'ok'); await loadModel(); }
 $('#fixpick').onclick=openFixPicker; $('#fixchange').onclick=openFixPicker;
 $('#fixclear').onclick=()=>{ if(!cur) return; delete cur.fix_in_place; renderFix(); renderFixCard(); msg('No longer fixing a skin: this will be added as a new skin.','ok'); };
 $('#fixexport').onclick=()=>exportSkin();
+$('#fixsend').onclick=()=>sendToZ1BR();
 $('#fixdlg-family').onchange=renderFixGrid; $('#fixdlg-q').oninput=renderFixGrid;
 $('#fixdlg-close').onclick=()=>$('#fixdlg').close();
 $('#fixdlg-grid').onclick=e=>{ const b=e.target.closest('[data-item]'); if(b) pickFixSkin(b.dataset.item); };
@@ -1690,34 +1699,51 @@ async function buildZ1BR(install){
   }catch(err){ msg(err.message,'err'); out.textContent+='\n'+err.message; }
   finally{ buildBusy=false; btns.forEach(b=>$(b).disabled=false); }
 }
+// Progress for the Z1BR jobs (Add to game, Export, Apply): a bar pinned to the bottom of Skin Maker
+// with the percentage, the stage the hub reports and the time taken - not just "Working".
+function jobBar(){ let bar=$('#jobbar'); if(bar) return bar;
+  bar=document.createElement('div'); bar.id='jobbar'; bar.setAttribute('role','progressbar'); bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100');
+  bar.innerHTML='<div class="jobbar-fill"></div><div class="jobbar-text"><b class="jobbar-pct"></b><span class="jobbar-stage"></span><span class="jobbar-time"></span></div>';
+  $('#tool-skin').appendChild(bar); return bar; }
+let jobBarHide=null;
+function showJobProgress(job,title){ const bar=jobBar(); clearTimeout(jobBarHide); bar.hidden=false;
+  const done=job.state==='done', failed=job.state==='failed', pct=Math.round((done?1:(job.progress||0))*100);
+  bar.classList.toggle('done',done); bar.classList.toggle('failed',failed); bar.setAttribute('aria-valuenow',pct);
+  bar.querySelector('.jobbar-fill').style.width=(failed?100:pct)+'%';
+  bar.querySelector('.jobbar-pct').textContent=failed?'Failed':pct+'%';
+  bar.querySelector('.jobbar-stage').textContent=(title?title+' — ':'')+(failed?(job.log||[]).slice(-1)[0]||'':job.stage||'Working');
+  bar.querySelector('.jobbar-time').textContent=job.elapsed!=null?Math.round(job.elapsed)+' s':'';
+  if(done) jobBarHide=setTimeout(()=>{ bar.hidden=true; },6000); }
 // One way out for Z1BR (new): "Send to Z1BR skins" saves the draft, builds the drafts (nothing is
 // installed) and adds this one to the Z1BR skins list, which applies it to the game, plays and
 // exports .zip files. The older clients' builds stay in the menu, labelled by client.
 async function sendToZ1BR(){
   if(buildBusy) return; if(!cur?.name?.trim()){ msg('Give the skin a name first.','err'); return; }
-  buildBusy=true; $('#sendbtn').disabled=true; const out=$('#buildout'); out.hidden=false; out.textContent='Saving…';
+  buildBusy=true; $('#sendbtn').disabled=$('#fixsend').disabled=true; const out=$('#buildout'); out.hidden=false; out.textContent='Saving…';
   try{
     if(!cur.id||signature()!==savedSignature){ const saved=await persistDraft(); if(saved.changed) throw Error('Your draft changed while saving. Save the latest edits first.'); }
     const r=await fetch('/api/z1br/action',{method:'POST',headers:{'Content-Type':'application/json','X-Z1BR':'1'},
       body:JSON.stringify({action:'send',name:cur.name,fixes:cur.fix_in_place?+cur.base_item:null})});
     const j=await r.json(); if(!r.ok) throw new Error(String(j.error||r.status).replace(/^[A-Za-z]*Error:\s*/,''));
-    let job=j.job;
-    while(job.state==='running'){ out.textContent=job.log.join('\n')||'Working…'; msg(job.kind+'…'); await new Promise(res=>setTimeout(res,1000));
+    let job=j.job; const title=cur.fix_in_place?`Fixing "${cur.name}"`:`Adding "${cur.name}"`;
+    while(job.state==='running'){ out.textContent=job.log.join('\n')||'Working…'; showJobProgress(job,title);
+      msg(`${title}: ${Math.round((job.progress||0)*100)}% · ${job.stage||'working'}`); await new Promise(res=>setTimeout(res,700));
       job=(await (await fetch('/api/z1br/job')).json()).job; }
-    out.textContent=job.log.join('\n');
+    out.textContent=job.log.join('\n'); showJobProgress(job,title);
     if(job.state!=='done') throw new Error(job.log[job.log.length-1]||'Sending failed');
     msg(`"${cur.name}" is in the Z1BR skins list. Open it and press Apply to game.`,'ok');
     if(confirm(`"${cur.name}" was added to Z1BR skins.\nOpen Z1BR skins now to apply it to the game?`)) showTool('z1brskins');
   }catch(err){ msg(err.message,'err'); out.textContent+='\n'+err.message; }
-  finally{ buildBusy=false; $('#sendbtn').disabled=false; }
+  finally{ buildBusy=false; $('#sendbtn').disabled=$('#fixsend').disabled=false; }
 }
 $('#sendbtn').onclick=sendToZ1BR;
 async function z1brJob(body,out){
   const r=await fetch('/api/z1br/action',{method:'POST',headers:{'Content-Type':'application/json','X-Z1BR':'1'},body:JSON.stringify(body)});
   const j=await r.json(); if(!r.ok) throw new Error(String(j.error||r.status).replace(/^[A-Za-z]*Error:\s*/,''));
-  let job=j.job;
-  while(job.state==='running'){ out.textContent=job.log.join('\n')||'Working…'; await new Promise(res=>setTimeout(res,1000)); job=(await (await fetch('/api/z1br/job')).json()).job; }
-  out.textContent=job.log.join('\n');
+  let job=j.job; const title=job.kind||'Working';
+  while(job.state==='running'){ out.textContent=job.log.join('\n')||'Working…'; showJobProgress(job,title);
+    msg(`${title}: ${Math.round((job.progress||0)*100)}% · ${job.stage||'working'}`); await new Promise(res=>setTimeout(res,700)); job=(await (await fetch('/api/z1br/job')).json()).job; }
+  out.textContent=job.log.join('\n'); showJobProgress(job,title);
   if(job.state!=='done') throw new Error(job.log[job.log.length-1]||'Failed');
   return job;
 }

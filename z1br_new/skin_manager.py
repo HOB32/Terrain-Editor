@@ -177,7 +177,11 @@ def remove(key):
     if key == lib.MAGNUM_KEY:
         raise ValueError('The recovered Lightning Magnum is kept; it cannot be removed here.')
     ids = registry['skins'].pop(key)
-    registry.setdefault('retired', {})[key] = dict(ids, retiredAt=time.strftime('%Y-%m-%dT%H:%M:%S'))
+    retired = registry.setdefault('retired', {})
+    stamp = time.strftime('%Y-%m-%dT%H:%M:%S')
+    # A key can be retired twice (re-added later with fresh ids): keep every id set reserved.
+    slot = key if key not in retired else f'{key}@{stamp}'
+    retired[slot] = dict(ids, retiredAt=stamp)
     folder = LIBRARY / key
     if folder.exists():
         target = LIBRARY / '_retired' / key
@@ -617,7 +621,7 @@ def export_draft(name, hub_build, draft=None, full_build=None):
 
     def work(log):
         log(f'Building "{name}"...')
-        hub_build()
+        _hub_build(hub_build, 0.02, 0.8)
         root = hub_build_dir()
         manifest = json.loads((root / 'server_items.json').read_text(encoding='utf-8'))
         entry = next((e for e in manifest if (e.get('name') or '').strip().lower() == name.strip().lower()), None)
@@ -625,7 +629,9 @@ def export_draft(name, hub_build, draft=None, full_build=None):
             raise RuntimeError(f'"{name}" was not in the build. Save it first.')
         status = next((e for e in build_entries()[0] if e['name'].lower() == name.strip().lower()), {})
         log('Collecting every file of its .pack2...')
+        JOB.step(0.84, 'Collecting its files')
         files, rows = _skin_pack2(entry, root)
+        JOB.step(0.9, 'Writing the .zip')
         EXPORT_DIR.mkdir(exist_ok=True)
         safe_name = re.sub(r'[^A-Za-z0-9 _()-]+', '', name).strip() or 'skin'
         target = EXPORT_DIR / f'{safe_name}.zip'
@@ -708,12 +714,36 @@ def send_from_skin_maker(name, hub_build, fixes=None):
     """Skin Maker's "Send to Z1BR skins": build the drafts, then add this one to the library."""
     def work(log):
         log(f'Building your Skin Maker drafts so "{name}" is up to date...')
-        hub_build()
+        _hub_build(hub_build, 0.02, 0.8)
+        JOB.step(0.84, f'Adding "{name}" to the Z1BR skins')
         entry = next((e for e in build_entries()[0] if e['name'].lower() == name.strip().lower()), None)
         if not entry:
             raise RuntimeError(f'"{name}" was not in the build. Save it in Skin Maker first.')
         if not entry['importable']:
-            raise RuntimeError(f'"{name}" cannot go in game yet: {entry["reason"]}')
+            # A skin on its own model copy (painted, transferred, a "Fix a game skin" repaint) goes
+            # in through install_skin_maker_export - the same path Import .zip takes for an export -
+            # instead of being refused. Other reasons (asset-only, transfer test) still stop here.
+            if 'private model copy' not in (entry['reason'] or '') and 'first-person model' not in (entry['reason'] or ''):
+                raise RuntimeError(f'"{name}" cannot go in game yet: {entry["reason"]}')
+            import shutil
+            import tempfile
+            root = hub_build_dir()
+            manifest = json.loads((root / 'server_items.json').read_text(encoding='utf-8'))
+            built = next(e for e in manifest if (e.get('name') or '').strip().lower() == name.strip().lower())
+            scratch = Path(tempfile.mkdtemp(prefix='z1br-send-'))
+            try:
+                (scratch / 'skin-maker').mkdir()
+                (scratch / 'skin-maker' / 'build-entry.json').write_text(json.dumps(built), encoding='utf-8')
+                (scratch / 'pack2').mkdir()
+                for file_name, data in _skin_pack2(built, root)[0].items():
+                    (scratch / 'pack2' / file_name).write_bytes(data)
+                JOB.step(0.9, 'Installing its model into the skin library')
+                key = install_skin_maker_export(scratch, fixes)
+            finally:
+                shutil.rmtree(scratch, ignore_errors=True)
+            log(f'Added "{name}" with its own model ({key})' + (f' as a fix of item {fixes}' if fixes else '') + '.')
+            log('Press "Apply to game" to put it in the game.')
+            return {'key': key}
         registry = library().load_registry()['skins']
         if entry['key'] in registry:
             log(f'"{name}" is already in the library; its files were refreshed from this build.')
@@ -727,16 +757,27 @@ def send_from_skin_maker(name, hub_build, fixes=None):
 
 # ------------------------------------------------------------------ background jobs
 class Job:
-    """One long task at a time (client rebuild or hub build), with its log for the page."""
+    """One long task at a time (client rebuild or hub build), with its log for the page, and how
+    far along it is (progress 0..1 plus the current stage) for the page's progress bar."""
 
     def __init__(self):
         self.lock = threading.Lock()
         self.kind, self.state, self.lines, self.started, self.ended, self.result = None, 'idle', [], None, None, None
+        self.progress, self.stage = 0.0, ''
 
     def status(self):
         with self.lock:
             return {'kind': self.kind, 'state': self.state, 'log': self.lines[-60:],
-                    'started': self.started, 'ended': self.ended, 'result': self.result}
+                    'started': self.started, 'ended': self.ended, 'result': self.result,
+                    'progress': round(self.progress, 3), 'stage': self.stage,
+                    'elapsed': round((self.ended or time.time()) - self.started, 1) if self.started else 0}
+
+    def step(self, fraction, stage=None):
+        """Move the bar: never backwards while a job runs."""
+        with self.lock:
+            self.progress = max(self.progress, min(1.0, float(fraction)))
+            if stage:
+                self.stage = stage
 
     def _log(self, line):
         with self.lock:
@@ -747,6 +788,7 @@ class Job:
             if self.state == 'running':
                 raise ValueError(f'Already busy: {self.kind}. Wait for it to finish.')
             self.kind, self.state, self.lines, self.started, self.ended, self.result = kind, 'running', [], time.time(), None, None
+            self.progress, self.stage = 0.0, 'Starting'
         threading.Thread(target=self._run, args=(work,), daemon=True).start()
 
     def _run(self, work):
@@ -759,23 +801,76 @@ class Job:
             outcome = 'failed'
         with self.lock:
             self.state, self.ended, self.result = outcome, time.time(), result
+            if outcome == 'done':
+                self.progress, self.stage = 1.0, 'Done'
+            else:
+                self.stage = 'Failed'
 
 
 JOB = Job()
 
 
+def _hub_build(hub_build, low, high):
+    """Run the hub's draft build, its per-draft progress mapped onto low..high of the job's bar.
+    A hub_build without a `progress` parameter (tests, older callers) still runs, just silently."""
+    import inspect
+    def progress(fraction, stage):
+        JOB.step(low + (high - low) * fraction, stage)
+    try:
+        takes = 'progress' in inspect.signature(hub_build).parameters
+    except (TypeError, ValueError):
+        takes = False
+    JOB.step(low, 'Building your Skin Maker drafts')
+    return hub_build(progress=progress) if takes else hub_build()
+
+
+def _apply_timing():
+    return catalog().data_root() / 'build' / 'z1br-apply-seconds.txt'
+
+
 def _apply(log):
+    JOB.step(0.02, 'Checking the game is closed')
     if game_running():
         raise RuntimeError('Close the Z1BR (new) game first; its files are in use.')
     log('Rebuilding the client with every library skin (about a minute)...')
+    # setup_client prints only a few lines, so between them the bar moves on the time the last
+    # rebuild took - and says so when this one runs longer.
+    try:
+        expected = max(20.0, float(_apply_timing().read_text()))
+    except (OSError, ValueError):
+        expected = 75.0
+    started = time.time()
+    JOB.step(0.06, 'Starting the client rebuild')
     process = subprocess.Popen([sys.executable, '-u', str(HERE / 'setup_client.py'), '--skins-only'], cwd=HUB,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace',
                                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-    for line in process.stdout:
-        # The build prints one very long JSON summary; the page only needs a readable tail.
-        log(line if len(line) < 300 else line[:200] + ' ...')
-    if process.wait():
+    stop = threading.Event()
+
+    def tick():
+        while not stop.wait(1):
+            spent = time.time() - started
+            left = expected - spent
+            JOB.step(0.08 + 0.78 * min(0.97, spent / expected),
+                     f'Rebuilding the client packs (about {int(left)} s left)' if left > 1 else
+                     'Rebuilding the client packs (taking longer than last time)')
+    threading.Thread(target=tick, daemon=True).start()
+    try:
+        for line in process.stdout:
+            # The build prints one very long JSON summary; the page only needs a readable tail.
+            log(line if len(line) < 300 else line[:200] + ' ...')
+            if line.startswith('{"source"'):
+                JOB.step(0.88, 'Writing the skin catalogue')
+            elif line.startswith('{"written"'):
+                JOB.step(0.95, 'Finishing')
+        code = process.wait()
+    finally:
+        stop.set()
+    if code:
         raise RuntimeError('The rebuild stopped with an error (see above). The game still has the previous skins.')
+    try:
+        _apply_timing().write_text(str(round(time.time() - started, 1)))
+    except OSError:
+        pass
     log('Done. Your skins are in the game next time you press Play.')
 
 
@@ -788,7 +883,7 @@ def start_job(kind, hub_build=None):
 
         def work(log):
             log('Building every Skin Maker draft (nothing is installed)...')
-            result = hub_build()
+            result = _hub_build(hub_build, 0.02, 0.98)
             log(f"Built {len(result['skins'])} drafts into {result['build_dir']}.")
         JOB.start('Update hub build', work)
     else:

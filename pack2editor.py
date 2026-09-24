@@ -1051,7 +1051,7 @@ class Handler(BaseHTTPRequestHandler):
         self._z1br_guard()
         m, body = self._z1brnew(), self._json()
         action = body.get("action")
-        hub_build = lambda: SKINS.build(install=False)
+        hub_build = lambda progress=None: SKINS.build(install=False, progress=progress)
         if action == "add":
             result = m.add_from_build(body.get("names") or [], body.get("fixes"))
         elif action == "fix":
