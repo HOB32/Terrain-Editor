@@ -73,7 +73,9 @@ def compile_finish(maker, skin):
             w,h,pixels=flatten({**document,'layers':overlays},layer_pixels[original])
             name='Decal_'+hashlib.sha256((str(skin['id'])+original).encode()).hexdigest()[:16]+'.dds'
             result['assets'][name]=encode_dxt5(w,h,pixels,mips=True)
-            result['colours'][original]=name
+            from skin_layers import _twin
+            for texture in (original,_twin(original)):      # first- and third-person map alike
+                result['colours'][texture]=name
     if skin.get('native_import') or (not painted and enabled is None):
         finish_decals()
         return result

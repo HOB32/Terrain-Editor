@@ -94,6 +94,14 @@ def flatten(document, base_pixels=None):
     return w,h,out
 
 
+def _twin(texture):
+    """The first/third-person counterpart of a colour map: M16A4_C.dds <-> M16A4_C_3P.dds.
+    A gun's two models share one UV layout (the M16A4's overlap 95%), the _3P map is the same
+    painting at a quarter of the size - so a layer painted on either one fits the other."""
+    stem=texture.lower()[:-4]
+    return (stem[:-3] if stem.endswith('_3p') else stem+'_3p')+'.dds'
+
+
 def compile_layers(maker,skin):
     if skin.get('native_import'):return {},{},{}
     documents=skin.get('layer_documents') or {}
@@ -104,11 +112,18 @@ def compile_layers(maker,skin):
     studio=maker.studio_for_source(skin.get('actor_source') or 'client')
     actor,_,model,_=studio.model(skin.get('source_catalogue_id') or skin.get('actor') or maker.guess_actor(skin['base_item']))
     known={r['color'].lower() for r in mesh_textures(actor,model) if r.get('color')}
-    if set(documents)-known:raise ValueError('Layer materials do not belong to this model; return to the original model or start new layers')
+    # Painted on the gun's first-person model and built on its third-person one (or the reverse):
+    # the classic model Z1BR shows every gun on is the _3P one, so the twin map is accepted.
+    foreign=[d for d in documents if d.lower() not in known and _twin(d) not in known]
+    if foreign:raise ValueError('Layer materials do not belong to this model ('+', '.join(sorted(foreign))+
+                                '); return to the original model or start new layers')
     assets,colours,pixels={},{},{}
     for original,document in documents.items():
         w,h,rgba=flatten({**document,'layers':[l for l in document.get('layers',[]) if not l.get('after_paint')]})
         if w%4 or h%4:raise ValueError('Game colour maps must have dimensions divisible by four')
         name='Layers_'+hashlib.sha256((str(skin['id'])+original).encode()).hexdigest()[:16]+'.dds'
-        assets[name]=encode_dxt5(w,h,rgba,mips=True);colours[original]=name;pixels[original]=(w,h,rgba)
+        assets[name]=encode_dxt5(w,h,rgba,mips=True)
+        # bound to both maps, so the private copy's first- and third-person models wear it
+        for texture in (original,_twin(original)):
+            colours.setdefault(texture,name);pixels.setdefault(texture,(w,h,rgba))
     return assets,colours,pixels

@@ -629,11 +629,17 @@ function renderFixGrid(){ const fam=$('#fixdlg-family').value, q=$('#fixdlg-q').
     +(list.length>shown.length?`<p class="fixdlg-more">${list.length-shown.length} more — search to narrow down</p>`:'')
     :'<p class="fixdlg-more">No skins match.</p>';
   $('#fixdlg-grid').querySelectorAll('img[data-icon]').forEach(im=>{ im.onerror=()=>im.removeAttribute('src'); im.src=texUrl(im.dataset.icon,64); }); }
+// The picker is a modal <dialog>. It used to sit in #smedit, which the redesigned layout hides
+// (its fields moved to the inspector): a modal dialog inside a display:none parent opens with no
+// box at all, so the page went inert behind an invisible dialog - the app "froze". It lives on
+// <body> instead, and a dialog that still opens with no size is closed rather than left blocking.
+document.body.appendChild($('#fixdlg'));
+function showDialog(d){ d.showModal(); const r=d.getBoundingClientRect(); if(!r.width||!r.height){ d.close(); throw new Error('The skin picker could not be shown. Reload the page.'); } }
 function openFixPicker(){ if(!cur){ msg('Open or create a skin first.','err'); return; }
   const mine=gunOf(B.weapons.find(x=>String(x.item_id)===String(cur.base_item))?.family)?.gun||'AR-15';
   const guns=FIX_GUNS.filter(g=>fixSkinsFor(g.gun).length);
   $('#fixdlg-family').innerHTML=guns.map(g=>`<option value="${esc(g.gun)}"${g.gun===mine?' selected':''}>${esc(g.gun)} (${fixSkinsFor(g.gun).length})</option>`).join('')+'<option value="*">All skins (clothing too)</option>';
-  $('#fixdlg-q').value=''; renderFixGrid(); $('#fixdlg').showModal(); $('#fixdlg-q').focus(); }
+  $('#fixdlg-q').value=''; renderFixGrid(); try{ showDialog($('#fixdlg')); }catch(err){ msg(err.message,'err'); return; } $('#fixdlg-q').focus(); }
 async function pickFixSkin(item){ const w=B.weapons.find(x=>String(x.item_id)===String(item)); if(!w) return;
   $('#fixdlg').close(); cur.base_item=w.item_id; cur.asset_only=false; cur.fix_in_place=true;
   const actor=classicActor(w); if(actor&&!cur.actor_source&&!cur.native_import) cur.actor=actor;
