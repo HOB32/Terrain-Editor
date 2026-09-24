@@ -1,0 +1,20 @@
+{
+ "UpdateWeatherData": [
+  {
+   "status": "inconclusive",
+   "consumed": 89,
+   "length": 153,
+   "route": "handler 0x38e6a0",
+   "fault": "bad memory access 0xa9e6f42700000 (size 1) at rva 0x3aea9e6e02700000"
+  }
+ ],
+ "Character.AddEffectTagCompositeEffect": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 38,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ]
+}

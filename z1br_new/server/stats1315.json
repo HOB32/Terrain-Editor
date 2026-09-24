@@ -1,0 +1,401 @@
+[
+ {
+  "id": 0,
+  "name": "StatId.SwaySteadyMultiplier",
+  "type": 0,
+  "base": 1,
+  "modifier": 0
+ },
+ {
+  "id": 1,
+  "name": "StatId.MaxHp",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 2,
+  "name": "StatId.MaxMovementSpeed",
+  "type": 1,
+  "base": 5.5,
+  "modifier": 0
+ },
+ {
+  "id": 3,
+  "name": "StatId.BackpedalSpeedModifier",
+  "type": 1,
+  "base": 0.75,
+  "modifier": 0
+ },
+ {
+  "id": 4,
+  "name": "StatId.CrouchSpeedModifier",
+  "type": 1,
+  "base": 0.7,
+  "modifier": 0
+ },
+ {
+  "id": 5,
+  "name": "StatId.SprintSpeedModifier",
+  "type": 1,
+  "base": 1.4,
+  "modifier": 0
+ },
+ {
+  "id": 6,
+  "name": "StatId.SwimSpeedModifier",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 7,
+  "name": "StatId.StrafeSpeedModifier",
+  "type": 1,
+  "base": 0.75,
+  "modifier": 0
+ },
+ {
+  "id": 9,
+  "name": "StatId.BreathDrainRate",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 10,
+  "name": "StatId.BreathInitialCost",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 11,
+  "name": "StatId.BreathPenaltyDuration",
+  "type": 0,
+  "base": 0,
+  "modifier": 1
+ },
+ {
+  "id": 12,
+  "name": "StatId.BreathPenaltySwayMultiplier",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 13,
+  "name": "StatId.BreathRechargeDelay",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 14,
+  "name": "StatId.BreathRechargeRate",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 15,
+  "name": "StatId.CurrencyBuff",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 16,
+  "name": "StatId.XpBuff",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 17,
+  "name": "StatId.CurrencyCapAuraxium",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 18,
+  "name": "StatId.CurrencyCapPolymers",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 19,
+  "name": "StatId.CurrencyCapCatalysts",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 20,
+  "name": "StatId.CurrencyCapAlloys",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 21,
+  "name": "StatId.SprintAccelerationTime",
+  "type": 1,
+  "base": 0.6,
+  "modifier": 0
+ },
+ {
+  "id": 22,
+  "name": "StatId.SprintDecelerationTime",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 23,
+  "name": "StatId.WaistTwistLimit",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 24,
+  "name": "StatId.ForwardAccelerationTime",
+  "type": 1,
+  "base": 0.5,
+  "modifier": 0
+ },
+ {
+  "id": 25,
+  "name": "StatId.BackAccelerationTime",
+  "type": 1,
+  "base": 0.5,
+  "modifier": 0
+ },
+ {
+  "id": 26,
+  "name": "StatId.StrafeAccelerationTime",
+  "type": 1,
+  "base": 0.5,
+  "modifier": 0
+ },
+ {
+  "id": 27,
+  "name": "StatId.ForwardDecelerationTime",
+  "type": 1,
+  "base": 0.2,
+  "modifier": 0
+ },
+ {
+  "id": 28,
+  "name": "StatId.BackDecelerationTime",
+  "type": 1,
+  "base": 0.2,
+  "modifier": 0
+ },
+ {
+  "id": 29,
+  "name": "StatId.StrafeDecelerationTime",
+  "type": 1,
+  "base": 0.2,
+  "modifier": 0
+ },
+ {
+  "id": 32,
+  "name": "StatId.SquadCurrencyBuff",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 33,
+  "name": "StatId.SquadXpBuff",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 34,
+  "name": "StatId.TurnRateMultiplier",
+  "type": 1,
+  "base": 1.0,
+  "modifier": 0
+ },
+ {
+  "id": 37,
+  "name": "StatId.DeployInfoId",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 40,
+  "name": "StatId.PassiveAcousticSensitivity",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 41,
+  "name": "StatId.AggroAcousticSensitivity",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 42,
+  "name": "StatId.PassiveVisualSensitivity",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 43,
+  "name": "StatId.AggroVisualSensitivity",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 44,
+  "name": "StatId.AggroThreshold",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 45,
+  "name": "StatId.AggroDecayPerMillisecond",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 46,
+  "name": "StatId.MinimumAggroIncidentValue",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 47,
+  "name": "StatId.CameraShakeModifier",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 48,
+  "name": "StatId.IffRange",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 49,
+  "name": "StatId.FlinchModifier",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 50,
+  "name": "StatId.AggroPassiveAcousticScalar",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 51,
+  "name": "StatId.AggroPassiveVisualScalar",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 52,
+  "name": "StatId.CriticalStaminaPercent",
+  "type": 1,
+  "base": 0.1,
+  "modifier": 0
+ },
+ {
+  "id": 53,
+  "name": "StatId.CriticalStaminaSpeedModifier",
+  "type": 1,
+  "base": 1.0,
+  "modifier": 0
+ },
+ {
+  "id": 54,
+  "name": "StatId.LowStaminaPercent",
+  "type": 1,
+  "base": 15,
+  "modifier": 0
+ },
+ {
+  "id": 55,
+  "name": "StatId.LowStaminaSpeedModifier",
+  "type": 1,
+  "base": 1.0,
+  "modifier": 0
+ },
+ {
+  "id": 56,
+  "name": "StatId.NominalStaminaPercent",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ },
+ {
+  "id": 57,
+  "name": "StatId.NominalStaminaSpeedModifier",
+  "type": 1,
+  "base": 1.0,
+  "modifier": 0
+ },
+ {
+  "id": 67,
+  "name": "StatId.ProneSpeedModifier",
+  "type": 1,
+  "base": 0.4,
+  "modifier": 0
+ },
+ {
+  "id": 68,
+  "name": "StatId.ProneTurnRateModifier",
+  "type": 1,
+  "base": 0.2,
+  "modifier": 0
+ },
+ {
+  "id": 84,
+  "name": "StatId.ProneRollSpeedModifier",
+  "type": 0,
+  "base": 1,
+  "modifier": 0
+ },
+ {
+  "id": 85,
+  "name": "StatId.WaterSpeedModifier",
+  "type": 1,
+  "base": 0.8,
+  "modifier": 0
+ },
+ {
+  "id": 86,
+  "name": "StatId.WalkSpeedModifier",
+  "type": 1,
+  "base": 0.3,
+  "modifier": 0
+ },
+ {
+  "id": 89,
+  "name": "StatId.RewardPointBuff",
+  "type": 0,
+  "base": 0,
+  "modifier": 0
+ }
+]

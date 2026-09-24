@@ -1,0 +1,47 @@
+// Dependency-free WebGL 2 mesh viewer. Models stay in the local browser.
+const vertex=`#version 300 es
+in vec3 position; in vec3 normal; in vec2 uv; in vec2 decalUv;
+uniform mat4 viewProjection; uniform vec3 center; uniform float radius;
+out vec3 n; out vec2 texcoord; out vec2 decalcoord;
+void main(){gl_Position=viewProjection*vec4((position-center)/radius,1.);n=normal;texcoord=uv;decalcoord=decalUv;}`;
+// A skin's decal can live on the surface rather than in the colour map: it is
+// placed through the model's second UVs, and two parts that share colour-map
+// texels do not share a decal. Such a decal arrives as its own texture with a
+// decal-space coordinate per vertex, and is laid over the colour here. Outside
+// 0..1 there is no decal - the game samples it with a border, not a repeat.
+const fragment=`#version 300 es
+precision highp float;
+in vec3 n;in vec2 texcoord;in vec2 decalcoord;uniform sampler2D map;uniform sampler2D decalMap;uniform bool useTexture;uniform bool useDecal;uniform bool lines;
+out vec4 color;
+void main(){vec3 norm=normalize(n);float light=.32+.6*max(0.,dot(norm,normalize(vec3(-.5,1.,.7))))+.23*max(0.,dot(norm,normalize(vec3(.8,.2,-.7))));
+vec4 base=useTexture?texture(map,texcoord):vec4(.62,.7,.56,1.);
+if(useDecal&&decalcoord.x>=0.&&decalcoord.x<1.&&decalcoord.y>=0.&&decalcoord.y<1.){vec4 d=texture(decalMap,decalcoord);base.rgb=mix(base.rgb,d.rgb,d.a);}
+if(lines){color=vec4(.43,.56,.35,1.);return;} if(base.a<.05)discard;
+color=vec4(base.rgb*light,1.);}`;
+
+function multiply(a,b){const out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)out[c*4+r]+=a[k*4+r]*b[c*4+k];return out;}
+function normalize(a){let d=Math.hypot(...a)||1;return a.map(x=>x/d);}
+function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function dot(a,b){return a.reduce((s,x,i)=>s+x*b[i],0);}
+function camera(theta,phi,distance,aspect){const eye=[Math.sin(theta)*Math.cos(phi)*distance,Math.sin(phi)*distance,Math.cos(theta)*Math.cos(phi)*distance];const z=normalize(eye),x=normalize(cross([0,1,0],z)),y=cross(z,x);const view=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);const f=1/Math.tan(Math.PI/8),near=.01,far=100;return multiply(new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]),view);}
+
+export class Viewer{
+ constructor(canvas){this.canvas=canvas;this.gl=canvas.getContext('webgl2',{antialias:true,alpha:true});if(!this.gl)throw Error('This browser could not start WebGL 2. Enable hardware acceleration or use another modern browser.');const gl=this.gl;
+ const compile=(type,source)=>{const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));return shader;};
+ this.program=gl.createProgram();const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);gl.attachShader(this.program,vs);gl.attachShader(this.program,fs);gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));gl.deleteShader(vs);gl.deleteShader(fs);
+ this.locations=Object.fromEntries(['viewProjection','center','radius','map','decalMap','useTexture','useDecal','lines'].map(n=>[n,gl.getUniformLocation(this.program,n)]));this.items=[];this.center=[0,0,0];this.radius=1;this.textures=true;this.wireframe=false;this.generation=0;this.reset();
+ let drag=null;canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('lostpointercapture',()=>drag=null);canvas.addEventListener('pointermove',e=>{if(!drag)return;this.theta-=(e.clientX-drag[0])*.009;this.phi=Math.max(-1.45,Math.min(1.45,this.phi+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];this.draw();});canvas.addEventListener('wheel',e=>{e.preventDefault();this.distance=Math.min(20,Math.max(.6,this.distance*Math.exp(e.deltaY*.001)));this.draw();},{passive:false});new ResizeObserver(()=>this.draw()).observe(canvas);canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.getElementById('stage-message').textContent='The graphics context was lost. Reload this page to restore the preview.';});
+ }
+ reset(){this.theta=.42;this.phi=.12;this.distance=3.6;this.draw();}
+ clear(){const gl=this.gl;for(const item of this.items){gl.deleteVertexArray(item.vao);for(const b of item.buffers)gl.deleteBuffer(b);gl.deleteTexture(item.texture);if(item.decal)gl.deleteTexture(item.decal);}this.items=[];this.generation++;this.draw();}
+ async load(meshes){this.clear();const generation=this.generation;const gl=this.gl;const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];for(const mesh of meshes)for(let i=0;i<mesh.positions.length;i++){const a=i%3;low[a]=Math.min(low[a],mesh.positions[i]);high[a]=Math.max(high[a],mesh.positions[i]);}this.center=low.map((v,i)=>(v+high[i])/2);this.radius=Math.max(...high.map((v,i)=>(v-low[i])/2),.001);
+ for(const mesh of meshes){const item={vao:gl.createVertexArray(),buffers:[],count:mesh.indices.length,texture:gl.createTexture(),textured:false};gl.bindVertexArray(item.vao);
+ for(const [name,width,data] of [['position',3,mesh.positions],['normal',3,mesh.normals],['uv',2,mesh.uvs]]){const buffer=gl.createBuffer();item.buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);const location=gl.getAttribLocation(this.program,name);gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,width,gl.FLOAT,false,0,0);}
+ item.indices=gl.createBuffer();item.buffers.push(item.indices);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,item.indices);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(mesh.indices),gl.STATIC_DRAW);const edges=[];for(let i=0;i<mesh.indices.length;i+=3){const[a,b,c]=mesh.indices.slice(i,i+3);edges.push(a,b,b,c,c,a);}item.edges=gl.createBuffer();item.buffers.push(item.edges);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,item.edges);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(edges),gl.STATIC_DRAW);item.edgeCount=edges.length;
+ gl.bindTexture(gl.TEXTURE_2D,item.texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([180,195,160,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);this.items.push(item);
+ if(mesh.texture){const image=new Image();image.onload=()=>{if(this.generation!==generation)return;gl.bindTexture(gl.TEXTURE_2D,item.texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);item.textured=true;this.draw();};image.src=mesh.texture;}
+ if(mesh.decal){gl.bindVertexArray(item.vao);const buffer=gl.createBuffer();item.buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh.decal.uvs),gl.STATIC_DRAW);const location=gl.getAttribLocation(this.program,'decalUv');if(location>=0){gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0);}gl.bindVertexArray(null);
+  item.decal=gl.createTexture();const overlay=new Image();overlay.onload=()=>{if(this.generation!==generation)return;gl.bindTexture(gl.TEXTURE_2D,item.decal);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,overlay);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);item.decalReady=true;this.draw();};overlay.src=mesh.decal.texture;}}
+ this.reset();}
+ draw(){if(!this.gl||!this.program)return;const gl=this.gl,canvas=this.canvas;const ratio=Math.min(devicePixelRatio||1,2);const width=Math.max(1,Math.round(canvas.clientWidth*ratio)),height=Math.max(1,Math.round(canvas.clientHeight*ratio));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}gl.viewport(0,0,width,height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(this.program);gl.uniformMatrix4fv(this.locations.viewProjection,false,camera(this.theta,this.phi,this.distance*Math.max(1,height/width),width/height));gl.uniform3fv(this.locations.center,this.center);gl.uniform1f(this.locations.radius,this.radius);gl.uniform1i(this.locations.map,0);gl.uniform1i(this.locations.decalMap,1);for(const item of this.items){gl.bindVertexArray(item.vao);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,item.decalReady?item.decal:null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,item.texture);gl.uniform1i(this.locations.useTexture,this.textures&&item.textured);gl.uniform1i(this.locations.useDecal,this.textures&&item.textured&&!!item.decalReady);gl.uniform1i(this.locations.lines,this.wireframe);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.wireframe?item.edges:item.indices);gl.drawElements(this.wireframe?gl.LINES:gl.TRIANGLES,this.wireframe?item.edgeCount:item.count,gl.UNSIGNED_INT,0);}gl.bindVertexArray(null);}
+}

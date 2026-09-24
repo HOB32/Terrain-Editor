@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "characters": [
+    {
+      "serverId": "1",
+      "empireId": 2,
+      "headId": 3,
+      "profileId": 270,
+      "gender": 2,
+      "name": "admin",
+      "skinToneId": 664,
+      "hairId": 2,
+      "id": "5507897539445753685",
+      "createdAt": "2026-09-17T01:19:35.699Z"
+    }
+  ]
+}

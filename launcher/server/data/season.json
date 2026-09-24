@@ -1,0 +1,18 @@
+{
+ "enabled": true,
+ "zone": "Z2",
+ "name": "Christmas",
+ "lighting": "Lighting_Christmas.txt",
+ "snowfallEffect": null,
+ "snowCover": true,
+ "weather": {
+  "gather_minutes": 7.0,
+  "start_temp": 38.0,
+  "end_temp": 27.0,
+  "fog": 0.61,
+  "overcast": 0.75,
+  "wind": 3.0
+ },
+ "time": 19.0,
+ "built_at": "2026-09-24T03:03:04"
+}

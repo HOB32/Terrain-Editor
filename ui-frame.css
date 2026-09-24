@@ -1,0 +1,81 @@
+/* Shared look for the pages the hub shows in frames (Skin library, the three
+   Asset Studios, Asset Workbench). Each was styled on its own; this maps their
+   variables onto the hub's tokens and restyles the common controls, so moving
+   between tools no longer feels like switching applications. Page structure
+   and behaviour are untouched. */
+:root{
+  --t-bg:#0c0e11;--t-surface:#131619;--t-surface-2:#1a1e23;--t-surface-3:#22272e;--t-surface-4:#2b313a;
+  --t-line:#23282f;--t-line-2:#2f353e;--t-text:#e9ecf0;--t-text-2:#a3abb7;--t-text-3:#6c7482;
+  --t-accent:#f5a524;--t-accent-hi:#ffb84a;--t-accent-fg:#1c1204;--t-accent-soft:rgba(245,165,36,.13);--t-accent-line:rgba(245,165,36,.45);
+  --t-ok:#3fcf8e;--t-bad:#f25f5c;--t-r:8px;--t-r-lg:12px;
+  --t-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  /* the pages' own variable names */
+  --bg:var(--t-bg);--panel:var(--t-surface);--line:var(--t-line-2);--text:var(--t-text);--dim:var(--t-text-2);--muted:var(--t-text-2);
+  --accent:var(--t-accent);--green:var(--t-ok);--bg2:var(--t-surface);--bg3:var(--t-surface-2);--fg:var(--t-text);--acc:var(--t-accent);
+  --border:var(--t-line-2);--sel:rgba(245,165,36,.16);--mod:#f0c04a;--new:var(--t-ok);--del:var(--t-bad);
+  color-scheme:dark;
+}
+html,body{background:var(--t-bg)!important;color:var(--t-text);font-family:var(--t-font)!important;-webkit-font-smoothing:antialiased}
+*{scrollbar-width:thin;scrollbar-color:var(--t-surface-4) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--t-surface-4);border:3px solid transparent;background-clip:padding-box;border-radius:8px}
+:focus-visible{outline:2px solid var(--t-accent)!important;outline-offset:2px}
+button,input,select,textarea{font-family:var(--t-font)!important;color:var(--t-text);background-color:var(--t-surface-2);border:1px solid var(--t-line-2);border-radius:var(--t-r);transition:background .12s,border-color .12s}
+button{cursor:pointer;font-weight:500}
+button:hover:not(:disabled){background-color:var(--t-surface-3);border-color:var(--t-surface-4)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--t-accent);box-shadow:0 0 0 3px var(--t-accent-soft)}
+button.primary,.primary{background:var(--t-accent)!important;border-color:var(--t-accent)!important;color:var(--t-accent-fg)!important;font-weight:600}
+button.primary:hover:not(:disabled),.primary:hover:not(:disabled){background:var(--t-accent-hi)!important;border-color:var(--t-accent-hi)!important}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--t-accent)}
+select option{background:var(--t-surface-2)}
+
+/* when shown inside the hub, the hub already provides the title and brand */
+html.embedded body>header{display:none!important}
+
+/* ------------------------------------------------ Skin library (library.css) */
+.source{background:var(--t-surface)!important;border-radius:var(--t-r-lg)!important}
+.source.on{background:var(--t-accent-soft)!important;border-color:var(--t-accent-line)!important}
+.model{border-radius:var(--t-r)!important}
+.model:hover{background:var(--t-surface-3)!important}
+.model.on{background:var(--t-accent-soft)!important;border-color:var(--t-accent-line)!important}
+.browse-tabs .on{background:var(--t-accent-soft)!important;border-color:var(--t-accent-line)!important;color:var(--t-accent)!important}
+.model .thumb,.selected-skin img{background:var(--t-bg)!important}
+.status{background:var(--t-surface-2)!important;border-radius:var(--t-r)!important}
+.status.good{background:rgba(63,207,142,.12)!important;color:var(--t-ok)!important}
+.status.bad{background:rgba(242,95,92,.12)!important;color:#ffb4a8!important}
+.library,.inspector{background:var(--t-surface)!important}
+main{background:radial-gradient(120% 90% at 50% 40%,#171b21 0%,#0b0c0f 70%)!important}
+#stage-message{background:rgba(10,11,13,.55)}
+#toast{background:#3a1f1d!important;border-color:rgba(242,95,92,.5)!important;border-radius:var(--t-r-lg)!important}
+html.embedded body:has(.sources) .workspace{height:calc(100vh - 128px)}
+html.embedded .sources{padding-top:16px}
+.eyebrow,.step{letter-spacing:.06em!important;font-size:11px!important;color:var(--t-text-3)!important}
+
+/* ------------------------------------------------ Asset Studio (asset_studio/web/style.css) */
+html.embedded body:not(:has(.sources)) .workspace{height:100vh}
+.library{background:var(--t-surface)!important}
+.search{background:var(--t-surface-2)!important;border-radius:var(--t-r)!important}
+.search:focus-within{border-color:var(--t-accent)!important;box-shadow:0 0 0 3px var(--t-accent-soft)}
+.model-row{border-radius:var(--t-r)!important}
+.model-row:hover{background:var(--t-surface-3)!important}
+.model-row.selected{background:var(--t-accent-soft)!important;border-color:var(--t-accent-line)!important}
+.model-icon{border-color:var(--t-line-2)!important;color:var(--t-text-2)!important}
+.stage{border-color:var(--t-line)!important;border-radius:var(--t-r-lg)!important;background:radial-gradient(120% 90% at 50% 40%,#171b21 0%,#0b0c0f 70%)!important}
+.stage-tools{background:rgba(19,22,25,.82)!important;backdrop-filter:blur(10px);border-color:var(--t-line-2)!important;border-radius:var(--t-r-lg)!important}
+.stage-tools button[aria-pressed=true]{background:var(--t-accent-soft)!important;color:var(--t-accent)!important}
+.secondary{background:var(--t-surface-3)!important;border-color:var(--t-line-2)!important;color:var(--t-text)!important}
+.download{background:var(--t-surface-2)!important;border-color:var(--t-line-2)!important}
+.download a,.text-button{color:var(--t-accent)!important}
+.discovery-note{background:var(--t-surface-2)!important;color:var(--t-text-2)!important}
+.file-input{background:var(--t-surface-2)!important;border-color:var(--t-line-2)!important}
+#notice{background:var(--t-surface-2)!important;border-color:var(--t-line-2)!important;border-radius:var(--t-r-lg)!important}
+#notice.error{background:#3a1f1d!important;border-color:rgba(242,95,92,.5)!important}
+#dependencies li{border-color:var(--t-ok)!important}
+/* the studio set labels at 8-9px; nothing below 11px */
+.model-copy strong,.intro,.field-label,#prop-name,.primary,.secondary,summary,.download a,.search input,.viewport-header select,.stage-tools button{font-size:12px!important}
+.model-copy small,.model-id,.list-caption,.filter-label,.section-title,.section-title>span,.stage-help,.stage-tag,.stage-tag span,.mesh-stats span,.workspace-note,.hint,.library-footer,.eyebrow,details ul,#dependencies,#dependency-count,.download p,.lab-note,.catalogue-summary,.file-input span,.file-input strong,.viewport-header p{font-size:11px!important}
+.section-title,.filter-label,.eyebrow,.stage-help,.mesh-stats span,.workspace-note{letter-spacing:.04em!important}
+
+/* ------------------------------------------------ Asset Workbench (pack2editor.html) */
+#top{background:var(--t-surface)!important;border-color:var(--t-line)!important}
+#side{background:var(--t-surface)!important}

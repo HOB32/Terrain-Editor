@@ -1,0 +1,1902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>H1Z1 Dev Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#16181d;--bg2:#1f2229;--bg3:#2a2e37;--fg:#dde0e7;--dim:#8b92a0;--acc:#f0b429;--acc2:#5aa9ff;--ok:#5bd07a;--bad:#e06060;--border:#353a45}
+*{box-sizing:border-box}[hidden]{display:none!important}
+.rarity-pick{display:flex;gap:6px;flex-wrap:wrap}
+.rarity-pick button{border-left:4px solid var(--border)}
+.rarity-pick .rar-common{border-left-color:#4caf50}.rarity-pick .rar-uncommon{border-left-color:#2f8fe8}.rarity-pick .rar-rare{border-left-color:#a052e6}.rarity-pick .rar-ultra{border-left-color:#f2c230}
+.rarity-pick button.on{background:var(--bg3);color:#fff;outline:1px solid var(--dim)}
+#cardcv{border:1px solid var(--border);border-radius:6px;max-width:100%;height:auto}
+#killcv{border-radius:4px;max-width:100%;height:auto}
+
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--fg);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:4px 8px}
+button{cursor:pointer}button:hover{background:#363b46}button.primary{background:#8a6410;border-color:var(--acc);color:#fff}button.primary:hover{background:#a67814}
+button.danger{border-color:#7a3a3a}button.sm{padding:1px 6px;font-size:11px}button.on{border-color:var(--acc);color:var(--acc)}
+#shell{display:grid;grid-template-columns:190px 1fr;height:100%}
+#nav{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:10px 0}
+#nav h1{font-size:15px;margin:4px 14px 12px;color:var(--acc);letter-spacing:.5px}
+#nav .item{padding:8px 14px;cursor:pointer;border-left:3px solid transparent;display:flex;justify-content:space-between;align-items:center}
+#nav .item:hover{background:var(--bg3)}#nav .item.on{background:var(--bg3);border-left-color:var(--acc);color:#fff}
+#nav .item.soon{color:var(--dim);cursor:default}#nav .item small{font-size:10px;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:0 5px}
+#nav .foot{margin-top:auto;padding:10px 14px;color:var(--dim);font-size:11px;word-break:break-all}
+#stage{min-width:0;min-height:0;display:flex;flex-direction:column}
+iframe{border:none;flex:1;width:100%}
+#sm{display:grid;grid-template-columns:220px minmax(330px,420px) 1fr;flex:1;min-height:0}
+#sm>div{min-height:0;overflow:auto}
+#smlist{border-right:1px solid var(--border);background:var(--bg2)}
+.hd{padding:8px 10px;font-weight:600;color:#fff;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg2);z-index:2;gap:6px}
+.sk{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:6px 10px;cursor:pointer;border-bottom:1px solid #262a32;align-items:center}
+.sk:hover{background:var(--bg3)}.sk.on{background:#3a3115}
+.sk canvas{width:40px;height:40px;background:repeating-conic-gradient(#33373f 0 25%,#262a31 0 50%) 0 0/10px 10px;border-radius:3px}
+.sk small{color:var(--dim);display:block}
+#smedit{padding:0 0 20px;border-right:1px solid var(--border)}
+fieldset{border:1px solid var(--border);border-radius:6px;margin:10px;padding:8px 10px}
+legend{color:var(--acc);padding:0 6px;font-weight:600}
+.row{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:center;margin:5px 0}
+.row label{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row input[type=text],.row select{width:100%}
+.vec{display:grid;grid-template-columns:repeat(4,1fr) 34px;gap:4px}.vec input{width:100%;min-width:0;padding:4px}
+.flt{display:grid;grid-template-columns:1fr 64px;gap:6px}
+.texrow{display:grid;grid-template-columns:1fr 40px;gap:6px;align-items:center}.texrow img{width:40px;height:40px;object-fit:cover;border-radius:3px;border:1px solid var(--border)}
+#smprev{background:#101216;display:flex;flex-direction:column;overflow:hidden!important}
+#viewwrap{flex:1;position:relative;min-height:0}
+#glcv{width:100%;height:100%;display:block;cursor:grab}#glcv:active{cursor:grabbing}
+#vinfo{position:absolute;left:10px;bottom:8px;color:var(--dim);font-size:11px;pointer-events:none;text-shadow:0 1px 2px #000}
+#vload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);background:rgba(16,18,22,.6)}
+#iconbox{position:absolute;right:10px;top:10px;width:96px;text-align:center;font-size:10px;color:var(--dim);background:rgba(31,34,41,.85);border:1px solid var(--border);border-radius:6px;padding:4px}
+#iconcv{width:88px;height:88px;background:repeating-conic-gradient(#33373f 0 25%,#262a31 0 50%) 0 0/12px 12px;border-radius:4px}
+.vbar{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--border);background:var(--bg2);align-items:center}
+#buildout{max-height:150px;overflow:auto;margin:0;padding:6px 10px;font-size:11px;white-space:pre-wrap;word-break:break-all;color:#cfd3db;border-top:1px solid var(--border);background:var(--bg2)}
+.note{color:var(--dim);font-size:11px;margin:4px 0}
+.bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--border);align-items:center}
+.badge{font-size:11px;border-radius:8px;padding:0 6px;background:var(--bg3)}.badge.ok{background:#24492f}.badge.warn{background:#5a4a2d}
+#msg{color:var(--dim)}#msg.err{color:var(--bad)}#msg.ok{color:var(--ok)}
+.soonpage{padding:40px;color:var(--dim);max-width:640px}.soonpage h2{color:#fff}
+.step{color:var(--fg,#ddd);font-size:13px;margin:4px 0 6px}
+.palette{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw{width:30px;height:30px;border-radius:6px;border:2px solid #0006;cursor:pointer;padding:0;position:relative}
+.sw.on{outline:2px solid var(--acc,#e8a33a);outline-offset:2px}
+.sw.erase{background:repeating-conic-gradient(#555 0 25%,#333 0 50%) 0 0/12px 12px;color:#fff;font-size:15px;line-height:26px}
+.parts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mrow{display:flex;align-items:center;gap:8px;margin:5px 0}
+.mrow>label:first-child{width:96px;color:var(--dim);font-size:12px;flex:none}
+#m_dial{cursor:crosshair;border-radius:8px;background:#0006;flex:none}
+.dirb{display:flex;gap:4px;flex-wrap:wrap}
+#m_warn{color:#e8a33a;margin-top:6px}
+
+.part{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid #fff2;border-radius:6px;font-size:12px;cursor:pointer;background:#fff1}
+.part i{width:14px;height:14px;border-radius:3px;border:1px solid #0008;display:inline-block}
+#xf{display:grid;grid-template-columns:310px 330px 1fr;flex:1;min-height:0}
+#xf>div{min-height:0;overflow:auto;border-right:1px solid var(--border);padding-bottom:24px}
+#xf>div:last-child{border-right:none;background:#101216}
+.pick{width:100%;height:230px}
+.xrow{display:grid;grid-template-columns:132px 1fr;gap:8px;align-items:center;margin:5px 0}
+.xrow label{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xrow select,.xrow input[type=text]{width:100%}
+.xstat{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:12px;border-bottom:1px solid #262a32;padding:2px 0}
+.xstat b{color:#fff}
+.xwarn{color:#e8c46a;font-size:12px;margin:5px 0;padding-left:14px;text-indent:-14px}
+.xwarn::before{content:"! ";font-weight:700}
+.xnote{color:var(--dim);font-size:11px;margin:3px 0;padding-left:12px;text-indent:-12px}
+.xnote::before{content:"\2022 "}
+.xmap{display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:start;margin:10px 0}
+.xmap img{width:132px;height:132px;object-fit:contain;background:repeating-conic-gradient(#33373f 0 25%,#262a31 0 50%) 0 0/12px 12px;border:1px solid var(--border);border-radius:4px}
+table.xp{width:100%;border-collapse:collapse;font-size:11px}
+table.xp td,table.xp th{border-bottom:1px solid #262a32;padding:2px 4px;text-align:left;vertical-align:top;word-break:break-all}
+table.xp th{color:var(--dim);font-weight:400}
+table.xp tr.ch td{color:var(--acc)}
+
+/* Workspace: calmer hierarchy, useful controls first, advanced tools retained. */
+:root{--bg:#14181c;--bg2:#1c2228;--bg3:#262e36;--border:#35404a;--acc:#efb16a;--acc2:#8bbcdc}
+#shell{grid-template-columns:180px 1fr}#nav{padding-top:22px}#nav h1{font-size:12px;letter-spacing:1.5px;margin-bottom:28px}#nav .item{padding:12px 14px;font-size:12px}button,input,select{border-radius:6px;padding:7px 9px}button.primary{background:#d69c58;color:#1b1712;border-color:#efb16a}button.primary:hover{background:#efb16a}#sm{grid-template-columns:190px minmax(310px,370px) minmax(300px,1fr)}#sm .hd{padding:12px}fieldset{margin:16px 12px;padding:12px;border-color:#35404a}.row{margin:10px 0;grid-template-columns:85px 1fr}.bar{padding:12px;gap:8px}.bar>button{font-size:11px}.sk{padding:12px 10px}.note{line-height:1.6}.native-note{margin:15px;padding:16px;background:#20372d;border:1px solid #3b6651;border-radius:9px;color:#bcd9cb;font-size:12px}.native-note p{line-height:1.6}#msg{flex-basis:100%;order:5;font-size:12px}#buildout{max-height:220px}.hd button{padding:4px 6px}#smlist .hd{flex-wrap:wrap}
+@media(max-width:1200px){#shell{grid-template-columns:155px 1fr}#sm{grid-template-columns:160px minmax(290px,330px) minmax(230px,1fr)}}
+@media(max-width:950px){#shell{grid-template-columns:135px 1fr}#sm{grid-template-columns:290px minmax(250px,1fr)}#smlist{grid-column:1/3;max-height:130px}#sklist{display:flex;overflow:auto}.sk{min-width:180px}#smlist .hd{position:static}}
+.editor-guide{margin:12px;padding:12px;background:#22352e;border:1px solid #3b6651;border-radius:8px;color:#d2e7dc;font-size:12px;line-height:1.7}.editor-guide span{color:#aabfb4;font-size:11px}.model-options{margin-top:12px}.model-options summary,.finish-controls>summary,.icon-options>summary{cursor:pointer;color:var(--dim);font-size:12px;padding:7px 0}.finish-controls{margin-top:18px;border-top:1px solid var(--line);padding-top:8px}.icon-options{margin:16px 12px;border-top:1px solid var(--line);padding:8px 0}.icon-options fieldset{margin:10px 0}.native-note button{width:100%;padding:11px}#opening-skin{position:fixed;inset:0;z-index:1000;background:#0f151ced;display:grid;place-content:center;text-align:center;gap:15px;color:#fff;font-size:18px}#opening-skin small{font-size:13px;color:#aab8c5;max-width:420px;line-height:1.7}
+.fxlayer{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;letter-spacing:.02em}
+.fxlayer b{text-transform:uppercase;font-size:11px;opacity:.85}
+.fxlayer .mini{margin-left:auto;font-size:11px;padding:2px 8px}
+</style>
+<link rel="stylesheet" href="/skin-studio.css">
+<link rel="stylesheet" href="/ui.css">
+</head>
+<body>
+<div id="shell">
+  <nav id="nav" aria-label="Tools">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">H1</span><h1>Dev Hub</h1><button id="nav-collapse" class="icon ghost" aria-label="Collapse sidebar" title="Collapse sidebar ( [ )"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button></div>
+    <button id="cmdk-open" class="search-trigger" title="Search and run commands (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg><span class="label">Search…</span><kbd>Ctrl K</kbd></button>
+    <div class="group-label">Create</div>
+    <div class="item" data-tool="library"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span class="label">Skin library</span></div>
+    <div class="item on" data-tool="skin"><svg viewBox="0 0 24 24"><path d="M18.6 3.2a2.1 2.1 0 0 1 3 3L12 15.8 9 12.9z"/><path d="M7.2 14.6c-2 0-3.6 1.6-3.6 3.6 0 1.2-.6 2-1.4 2.3 1 .9 2.5 1.4 4 1.4 2.6 0 4.7-2.1 4.7-4.7z"/></svg><span class="label">Skin Maker</span></div>
+    <div class="item" data-tool="z1brskins"><svg viewBox="0 0 24 24"><path d="M4 6.5h6l2 2h8v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M8 13.5h8M8 16.5h5"/></svg><span class="label">Z1BR skins</span></div>
+    <div class="item" data-tool="transfer"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span class="label">Skin Transfer</span></div>
+    <div class="group-label">Game assets</div>
+    <div class="item" data-tool="studio"><svg viewBox="0 0 24 24"><path d="M12 2.8 20.2 7.4v9.2L12 21.2l-8.2-4.6V7.4z"/><path d="M3.8 7.4 12 12l8.2-4.6M12 12v9.2"/></svg><span class="label">Z1BR assets</span></div>
+    <div class="item" data-tool="studio2"><svg viewBox="0 0 24 24"><path d="M3.5 8.5 7.8 12 12 5l4.2 7 4.3-3.5-1.8 10H5.3z"/></svg><span class="label">KotK assets</span></div>
+    <div class="item" data-tool="studio3"><svg viewBox="0 0 24 24"><path d="M12 3c3.2 4 6.2 6.6 6.2 10.6a6.2 6.2 0 0 1-12.4 0C5.8 9.6 8.8 7 12 3z"/></svg><span class="label">Just Survive assets</span></div>
+    <div class="item" data-tool="terrain"><svg viewBox="0 0 24 24"><path d="m2.5 19 6-9 4 5.5 3-4 6 7.5z"/><circle cx="16.5" cy="6.5" r="2"/></svg><span class="label">Terrain</span><span class="label nav-badge">Beta</span></div>
+    <div class="group-label">Advanced</div>
+    <div class="item" data-tool="workbench"><svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3.2l8.5 4.3v9L12 20.8l-8.5-4.3z"/><path d="M3.5 7.5 12 11.8l8.5-4.3M12 11.8v9M7.7 5.3l8.6 4.4"/></svg><span class="label">Asset Workbench</span></div>
+    <div class="nav-bottom">
+      <button id="shortcuts-open" class="item-btn" title="Keyboard shortcuts ( ? )"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/></svg><span class="label">Shortcuts</span></button>
+      <div class="foot" id="foot"></div>
+    </div>
+  </nav>
+  <div id="stage">
+    <div id="tool-skin" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <header class="bar topbar" id="sm-bar">
+        <div class="crumbs"><span class="crumb-app">Skin Maker</span><span class="crumb-sep" aria-hidden="true">/</span><span id="edtitle">New skin</span><span class="badge" id="instbadge"></span></div>
+        <span id="msg"></span>
+        <div class="actions">
+          <button id="savebtn" title="Save (Ctrl+S)">Save</button>
+          <button id="exportbtn" class="primary" title="Save this skin and download it as one .zip with everything in it">Export</button>
+          <button class="icon" data-menu="more-menu" aria-label="More actions" aria-haspopup="menu" title="More actions"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button>
+          <div class="menu" id="more-menu" role="menu">
+            <button id="sendbtn" role="menuitem" title="Build this skin and add it to the Z1BR skins list (then Apply to game there)">Add to Z1BR game</button>
+            <button id="openskinsbtn" role="menuitem">Open Z1BR skins (Apply, Play)</button>
+            <hr>
+            <button id="librarybtn" role="menuitem">Browse old skins…</button>
+            <button id="movebtn" role="menuitem">Move this onto another model&hellip;</button>
+            <hr>
+            <button id="dupbtn" role="menuitem">Duplicate skin</button>
+            <button id="delbtn" class="danger" role="menuitem">Delete skin</button>
+            <hr>
+            <div style="padding:4px 10px;color:var(--text-3);font-size:11px">Older clients &mdash; not needed for Z1BR (new)</div>
+            <button id="z1brbtn" role="menuitem" title="Build every draft as a KotK .pack, install it into the 2017 KotK depot client + launcher server, and download its kit">Old 2017 KotK client: build + install</button>
+            <button id="z1brnoinstall" role="menuitem">Old 2017 KotK client: build only</button>
+            <button id="z1brzipbtn" role="menuitem">Old 2017 KotK client: download last kit (.zip)</button>
+            <button id="installbtn" role="menuitem" title="Copy zz_custom_skins_x64_0.pack2 into the Steam H1Z1 Assets folder">Plain Steam H1Z1: build + copy overlay</button>
+            <button id="buildbtn" role="menuitem">Plain Steam H1Z1: build only</button>
+            <button id="pack2dlbtn" role="menuitem">Plain Steam H1Z1: download last .pack2</button>
+            <button id="sourcebtn" role="menuitem">Raw source package only (ZIP)</button>
+            <button id="z1bruninstall" class="danger" role="menuitem">Old 2017 KotK client: remove my skins</button>
+            <button id="uninstallbtn" class="danger" role="menuitem">Plain Steam H1Z1: remove overlay</button>
+          </div>
+        </div>
+      </header>
+      <div id="sm">
+        <div id="smlist"><div class="hd"><span>Skins <small id="saved-count"></small></span><button id="newbtn" class="sm primary" title="New skin">+ New</button></div><div class="saved-search-wrap"><input id="saved-search" type="search" placeholder="Search skins…" aria-label="Search saved skins"></div><div id="sklist"></div></div>
+        <div id="smedit">
+          <div class="editor-guide">Choose a colour → click a part → <b>Save</b><br><span>Browse old skins to start from a named Just Survive skin.</span></div>
+          <fieldset><legend>Skin setup</legend>
+            <div id="fixcard" class="fixcard">
+              <div id="fixcard-off" class="fixcard-row"><button id="fixpick" class="primary" type="button">Fix a game skin&hellip;</button><span class="fixcard-note">Repaint a skin that is already in the game. It keeps its name, icon and menu slot.</span></div>
+              <div id="fixcard-on" class="fixcard-row" hidden><img id="fixicon" alt=""><span class="fixcard-what"><small>Fixing</small><b id="fixname"></b><small id="fixmeta"></small></span>
+                <span class="fixcard-actions"><button id="fixexport" class="primary sm" type="button">Export</button><button id="fixchange" class="sm" type="button">Change</button><button id="fixclear" class="sm" type="button">Stop fixing</button></span></div>
+            </div>
+            <div class="row"><label>Skin name</label><input id="f_name" type="text" placeholder="Golden Magnum"></div>
+            <div class="row"><label for="f_mode">Mode</label><select id="f_mode"><option value="custom">Edit colours & textures</option><option value="native">Original appearance</option></select></div>
+            <div class="row"><label for="f_family">Item family</label><select id="f_family"><option value="">All items</option></select></div>
+            <div class="row"><label>Equip as</label><select id="f_base"></select></div>
+            <div class="row" id="f_fix_row" hidden><label for="f_fix">Fix skin</label><span><input id="f_fix" type="checkbox"> <span title="Z1BR (new): the chosen skin keeps its item, name, icon, rarity and menu slot; only its texture and colours become this build's. Unticked, the build is added as a new skin.">update this skin in game instead of adding a new one</span></span></div>
+            <details class="model-options"><summary>Model & item details</summary>
+            <div class="row"><label>3D model</label><select id="f_actor" title="Actor used for the preview (auto-detected from the base weapon)"></select></div>
+            <div class="row"><label>Register as</label><select id="f_class"><option value="0">keep this client's base item class</option></select></div></details>
+          </fieldset>
+          <dialog id="fixdlg" class="fixdlg" aria-labelledby="fixdlg-title">
+            <div class="fixdlg-head"><h2 id="fixdlg-title">Which game skin are you fixing?</h2>
+              <select id="fixdlg-family" aria-label="Gun"></select>
+              <input id="fixdlg-q" type="search" placeholder="Search skins" aria-label="Search skins">
+              <button id="fixdlg-close" class="sm" type="button" aria-label="Close">Close</button></div>
+            <div id="fixdlg-grid" class="fixdlg-grid" role="listbox" aria-label="Game skins"></div>
+            <p class="fixdlg-foot">Click a skin: Skin Maker switches to it on the classic model, ready to paint. Export when done.</p>
+          </dialog>
+          <div id="native-note" class="native-note" hidden><b>You're viewing the original skin</b><p>Start editing to paint parts or replace textures on this model. The original skin remains your starting point.</p><button id="edit-original" class="primary">Edit this skin →</button><p id="saved-finish-note" hidden>Your previous edits are kept. Click Edit this skin to resume them.</p></div>
+          <fieldset id="look-editor"><legend>Paint & textures</legend>
+            <div class="step" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+              <b>Start from</b>
+              <button id="pick_ingame" class="sm primary">Use an in-game skin&hellip;</button>
+              <button id="pick_anim" class="sm primary" title="The game's own animated finishes - fire, ice, lava, gold glint, galaxy... - with their textures and colours">In-game animations&hellip;</button>
+              <button id="pick_texture" class="sm primary">Apply my texture…</button><input id="base_texture_file" type="file" accept=".dds,.png,.jpg,.jpeg,.webp" hidden><button id="native-textures" class="sm">Extract native textures</button>
+              <span class="note" style="margin:0">PNG, DDS or JPG replaces the colour map on this model's UVs.</span>
+            </div>
+            <div id="basecolor" class="note" hidden></div>
+            <div id="depotnote" class="note" style="color:var(--acc2)" hidden></div>
+            <details id="ss-legacy-paint" open><summary>Part colours & animation selection</summary>
+            <div class="step" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span><b>Paint the model</b> &mdash; pick a colour, then click a part of the model in the 3D view.</span>
+              <label style="margin-left:auto;color:var(--dim);font-size:12px" title="How many separate parts to divide this model into. A model is never cut into more pieces than it is built from.">Parts
+                <select id="f_parts"><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>24</option><option>32</option><option>48</option><option>64</option><option value="max">every piece</option></select></label></div>
+            <div id="partnote" class="note"></div>
+            <div id="palette" class="palette"></div>
+            <div id="parts" class="parts"></div>
+            </details>
+            <details id="finish-controls" class="finish-controls"><summary>Animated finishes & advanced settings</summary>
+            <div class="step" style="margin-top:12px"><b>Animated finish</b> (optional) &mdash; pick a finish, then tick <b>anim</b> on each part that should play it (painted or not).</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 4px" id="presets"></div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="fin_none" class="sm">No finish (paint only)</button><label><input type="checkbox" id="fin_flow"> Same flow for all parts (preview)</label><label title="A shipped finish brings its own mask, which is multiplied into the parts you pick. On the Imperial shotgun that leaves an animation covering about a fortieth of the gun."><input type="checkbox" id="fin_nomask"> Ignore the mask this finish brings</label><span class="note">One continuous pattern in the preview. Game exports use the original model UVs.</span> <span class="note">tick <b>anim</b> on a part above to play the finish on it, painted or not</span></div>
+            <div class="step" style="margin-top:12px"><b>Finish colour</b> &mdash; recolour the finish without leaving the animation behind.</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="tintrow">
+              <input type="color" id="fin_tint" title="Colour of the animated finish" style="width:36px;height:30px;padding:0;border:0;background:none;cursor:pointer">
+              <span id="fin_tint_sw" style="display:flex;gap:4px;flex-wrap:wrap"></span>
+              <button id="fin_tint_reset" class="sm">as shipped</button></div>
+            <div class="step" style="margin-top:12px"><b>Pattern motion</b> &mdash; which way the finish travels on this model, measured from its own mesh.</div>
+            <div id="motion">
+              <div class="mrow"><label>Direction</label>
+                <canvas id="m_dial" width="72" height="72"></canvas>
+                <span class="dirb" id="m_quick"></span>
+                <input id="m_deg" type="number" min="0" max="359" step="1" style="width:64px"><span class="note">&deg;</span></div>
+              <div class="mrow"><label>Speed</label><div class="flt"><input id="m_speed" type="range" min="0" max="1" step="0.005"><input id="m_speed_n" type="text"></div></div>
+              <div class="mrow"><label>Pattern size</label><div class="flt"><input id="m_size" type="range" min="0.25" max="4" step="0.05"><input id="m_size_n" type="text"></div></div>
+              <div class="mrow"><label>Applies to</label><select id="m_layer"><option value="both">both pattern layers</option><option value="1">layer 1 only</option><option value="2">layer 2 only</option></select>
+                <button id="m_stop" class="sm">stop the motion</button></div>
+              <div class="note" id="finish-note">Effect geometry and opacity axes use the stock template. Lighting and bloom are approximate in this preview.</div><div id="m_read" class="note"></div><div id="m_warn" class="note" hidden></div>
+            </div>
+            <details id="adv" style="margin-top:12px"><summary style="cursor:pointer;color:var(--dim)">Advanced: effect regions, template, raw parameters, texture upload</summary>
+            <div class="row"><label>Applies to</label><span id="regions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <label style="color:#f06a5a"><input type="checkbox" data-ch="0"> Region A <small id="rg0"></small></label>
+              <label style="color:#5fd475"><input type="checkbox" data-ch="1"> Region B <small id="rg1"></small></label>
+              <label style="color:#6f9bff"><input type="checkbox" data-ch="2"> Region C <small id="rg2"></small></label>
+              <button id="rg_all" class="sm">whole model</button></span></div>
+            <div class="note" style="margin-left:126px">Regions come from the model's paint mask. Press "Show regions" under the 3D view to see them colour-coded, or double-click a part of the model to toggle it.</div>
+            <div class="row" hidden><label>Quick colours</label><span id="qc" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <label style="color:#f06a5a"><input type="checkbox" data-qc="0"> A <input type="color" data-qcc="0" value="#1a1a1a"></label>
+              <label style="color:#5fd475"><input type="checkbox" data-qc="1"> B <input type="color" data-qcc="1" value="#d4a017"></label>
+              <label style="color:#6f9bff"><input type="checkbox" data-qc="2"> C <input type="color" data-qcc="2" value="#8a1f1f"></label>
+              <button id="qc_clear" class="sm">clear</button></span></div>
+            <div class="row"><label>Start from</label><select id="f_tmpl"></select></div>
+            <div class="row"><label></label><span><button id="resetp" class="sm">Reset to template values</button></span></div>
+            <div id="params"></div>
+            <div class="row"><label>Add effect texture</label><span><input id="t_file" type="file" accept=".dds,image/*"></span></div>
+            <div id="customtex" class="note"></div>
+            </details></details>
+          </fieldset>
+          <details class="icon-options" id="card-options" open><summary>In-game item card</summary><fieldset><legend>How it shows in game</legend>
+            <div class="row"><label>Icon</label><span><button id="i_ingame" class="sm primary" title="Render the icon the way the game frames its own skin icons: side view, muzzle to the upper left, stock to the lower right, filling the square">In-game icon</button>
+              <label style="color:var(--dim);font-size:12px;margin-left:6px" title="Tilt of the gun in the icon. The game's own icons: about 44° (AK-47, shotguns), 33° for the long AR-15.">angle <input id="i_tilt" type="number" min="0" max="90" step="1" style="width:52px">°</label></span></div>
+            <div class="row"><label>Rarity</label><span class="rarity-pick" id="f_rarity" role="radiogroup" aria-label="Rarity">
+              <button type="button" data-r="" class="sm">Keep stock</button>
+              <button type="button" data-r="common" class="sm rar-common">Common</button>
+              <button type="button" data-r="uncommon" class="sm rar-uncommon">Uncommon</button>
+              <button type="button" data-r="rare" class="sm rar-rare">Rare</button>
+              <button type="button" data-r="ultra" class="sm rar-ultra">Ultra Rare</button></span></div>
+            <div class="row"><label for="f_source">Obtained from</label><input id="f_source" type="text" maxlength="60" placeholder="Mercenary Crate, Twitch Rivals event…"></div>
+            <div class="row"><label>Source picture</label><span><input id="f_source_img" type="file" accept=".png,.dds,.jpg,.jpeg,.webp"> <button id="f_source_clear" class="sm">remove</button></span></div>
+            <div class="row"><label>Kill-feed icon</label><span><button id="f_killfeed_gen" class="sm primary" title="Render the kill-feed icon from the model: level side view, muzzle to the right, stock to the left">From model</button> <input id="f_killfeed" type="file" accept=".png,.dds,.jpg,.jpeg,.webp"> <button id="f_killfeed_clear" class="sm">remove</button></span></div>
+            <div class="row"><label>Preview</label><span style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><canvas id="cardcv" width="220" height="300" aria-label="Item card preview"></canvas>
+              <span style="display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--dim);font-size:11px"><canvas id="killcv" width="200" height="40" aria-label="Kill-feed preview"></canvas>kill feed</span></span></div>
+            <div class="note" id="card-note">Rarity and the kill-feed icon go into both exports. "Obtained from" is the line KotK ends a skin's description with; it shows in Z1BR (custom text), not in the Steam pack2.</div>
+          </fieldset></details>
+          <details class="icon-options"><summary>Inventory icon</summary><fieldset><legend>Icon appearance</legend>
+            <div class="row"><label>Tint colour</label><input id="i_color" type="color" value="#ffc828"></div>
+            <div class="row"><label>Tint strength</label><div class="flt"><input id="i_strength" type="range" min="0" max="1" step="0.01"><input id="i_strength_n" type="text"></div></div>
+            <div class="row"><label>Brightness</label><div class="flt"><input id="i_brightness" type="range" min="0.3" max="2.5" step="0.01"><input id="i_brightness_n" type="text"></div></div>
+            <div class="row"><label>Shadow lift</label><div class="flt"><input id="i_lift" type="range" min="0" max="0.5" step="0.01"><input id="i_lift_n" type="text"></div></div>
+            <div class="row"><label>Icon source</label><span><button id="i_render" class="sm">Use 3D render as icon</button> <button id="i_clear" class="sm">Tinted base icon</button><br><input id="i_file" type="file" accept=".dds,image/*" style="margin-top:4px"></span></div>
+          </fieldset></details>
+        </div>
+        <div id="smprev">
+          <div class="hd"><span>Live skin preview</span><span id="meshinfo" style="font-weight:400;color:var(--dim);font-size:11px"></span></div>
+          <div id="viewwrap"><canvas id="glcv"></canvas><div id="iconbox"><canvas id="iconcv" width="128" height="128"></canvas>inventory icon</div><div id="vinfo">click a part = paint it · drag = rotate · wheel = zoom · right-drag = pan</div><div id="vload">loading model…</div></div>
+          <div class="vbar">
+            <button id="v_spin" class="sm on">Turntable</button><button id="v_fx" class="sm on">Skin effect</button><button id="v_regions" class="sm">Show regions</button><button id="v_mask" class="sm">Show coverage</button><button id="v_wire" class="sm">Base only</button>
+            <button id="v_nrm" class="sm on">Normal map</button><label style="color:var(--dim)">View <select id="v_variant"><option value="3p">third-person model</option><option value="1p">first-person model (high detail)</option></select></label>
+            <label style="color:var(--dim)">Exposure <input id="v_exp" type="range" min="0.4" max="2.5" step="0.01" value="1" style="width:70px"></label><label style="color:var(--dim)">Light <input id="v_light" type="range" min="0" max="6.28" step="0.01" value="0.9" style="width:90px"></label>
+            <label style="color:var(--dim)">Backdrop <select id="v_bg"><option value="studio">studio</option><option value="dark">dark</option><option value="light">light</option><option value="green">green screen</option></select></label>
+            <span style="margin-left:auto"></span><button id="v_icon" class="sm" title="Set the inventory icon from the in-game icon pose">In-game icon</button><button id="v_reset" class="sm">Reset view</button><button id="v_shot" class="sm">Screenshot PNG</button><button id="v_rec" class="sm">Record 6 s clip</button>
+          </div>
+          <pre id="buildout" hidden></pre>
+        </div>
+        <aside id="inspector" aria-label="Skin properties">
+          <div id="inspector-lead"></div>
+          <div class="tabs" role="tablist" aria-label="Property groups">
+            <button role="tab" data-tab="setup" id="tab-setup">Setup</button>
+            <button role="tab" data-tab="paint" id="tab-paint">Paint</button>
+            <button role="tab" data-tab="layers" id="tab-layers">Layers</button>
+            <button role="tab" data-tab="finish" id="tab-finish">Finish</button>
+            <button role="tab" data-tab="icon" id="tab-icon">Icon</button>
+          </div>
+          <section class="pane" role="tabpanel" data-pane="setup" aria-labelledby="tab-setup"></section>
+          <section class="pane" role="tabpanel" data-pane="paint" aria-labelledby="tab-paint"></section>
+          <section class="pane" role="tabpanel" data-pane="layers" aria-labelledby="tab-layers"></section>
+          <section class="pane" role="tabpanel" data-pane="finish" aria-labelledby="tab-finish"></section>
+          <section class="pane" role="tabpanel" data-pane="icon" aria-labelledby="tab-icon"></section>
+        </aside>
+      </div>
+    </div>
+    <div id="tool-transfer" style="display:none;flex-direction:column;flex:1;min-height:0">
+      <div class="bar">
+        <b style="color:#fff">Skin Transfer</b><span id="xmsg" class="note" style="margin:0"></span><span style="margin-left:auto"></span>
+        <button id="xf_go" class="primary" title="Reshape the skin onto the chosen model and open it in Skin Maker">Transfer onto this model</button>
+        <button id="xf_run" title="Work out the transfer and show the maps and notes, without opening it">Analyse only</button>
+        <button id="xf_draft">Open in Skin Maker</button>
+        <button id="xf_pkg">Download transfer package</button>
+      </div>
+      <div id="xf">
+        <div>
+          <div class="hd"><span>1 &middot; Skin to move</span></div>
+          <div style="padding:0 10px">
+            <div class="xrow"><label>Where from</label><select id="xf_kind">
+              <option value="effect">Shipped animated finish</option>
+              <option value="appearance">Cosmetic variant (native shader)</option>
+              <option value="project">One of my drafts</option></select></div>
+            <div class="xrow"><label>Search</label><input id="xf_sfilter" type="text" placeholder="imperial, dragon, gold…"></div>
+            <select id="xf_src" class="pick" size="14"></select>
+            <div class="xrow"><label>Authored on</label><input id="xf_srcactor" type="text" list="xf_actorlist" placeholder="weapons_riotshotgun_3p.adr" autocomplete="off"><datalist id="xf_actorlist"></datalist></div>
+            <div class="note">The model a finish was painted for decides which of its layers are model specific, which cosmetic
+            carries its part colours, and which way its animation ran. Change it only if the guess is wrong.</div>
+          </div>
+        </div>
+        <div>
+          <div class="hd"><span>2 &middot; Model to move it onto</span></div>
+          <div style="padding:0 10px">
+            <div class="xrow"><label>Category</label><select id="xf_cat"><option value="">All</option></select></div>
+            <div class="xrow"><label>Search</label><input id="xf_tfilter" type="text" placeholder="atv, offroader, hoodie…"></div>
+            <select id="xf_tgt" class="pick" size="14"></select>
+          </div>
+          <fieldset><legend>Projection</legend>
+            <div class="xrow"><label title="How a model-specific layer is carried across">Method</label><select id="xf_projection">
+              <option value="channel" selected>Fit to this model (recommended): colours on its own parts, decals in its own decal layout</option>
+              <option value="surface">Copy exact placement (surface match, can look chopped on different shapes)</option>
+              <option value="uv">Same UV layout (related models only)</option>
+              <option value="tile">Repeat across the target</option></select></div>
+            <div class="xrow"><label title="How the two models are lined up before matching">Alignment</label><select id="xf_fit">
+              <option value="parts" selected>Match parts (grip to grip, muzzle to muzzle)</option>
+              <option value="box">Stretch to fill (box)</option>
+              <option value="uniform">Keep proportions (uniform)</option></select></div>
+            <div class="xrow"><label title="Which target axis feeds each source axis when the two shapes are lined up. This aims the artwork, not the animation - use Flow direction for that.">Shape axes</label><input id="xf_axes" type="text" value="xyz"></div>
+            <div class="xrow"><label>Map size</label><select id="xf_size">
+              <option value="">Match the target texture</option>
+              <option value="256">256</option><option value="512">512</option>
+              <option value="1024">1024</option><option value="2048">2048</option></select></div>
+            <div class="xrow"><label>Layers</label><select id="xf_layers">
+              <option value="auto">Move only model-specific layers</option>
+              <option value="project">Move every layer</option>
+              <option value="keep">Keep every layer, rescale only</option></select></div>
+            <div class="xrow"><label title="Which way the animation runs on the target">Flow direction</label><select id="xf_flow">
+              <option value="auto">Aim from the measured UV frames</option>
+              <option value="keep">Keep the source numbers</option>
+              <option value="flip-u">Flip U</option>
+              <option value="flip-v">Flip V</option>
+              <option value="reverse">Reverse</option>
+              <option value="swap">Swap U and V</option></select></div>
+            <div class="xrow"><label title="Whether uvScroll is periods per second or raw UV per second">Scroll speed</label><select id="xf_scroll">
+              <option value="cycles">Periods per second (leave alone)</option>
+              <option value="uv">Raw UV per second (rescale)</option></select></div>
+            <div class="xrow"><label title="Move the part colours of the cosmetic this finish belongs to">Base colours</label><span><input id="xf_base" type="checkbox" checked> move the skin's part colours too</span></div>
+            <div class="xrow"><label title="Slower, approximate, and replaces the flat part colours">Bake colour map</label><span><input id="xf_bake" type="checkbox" checked> compose every layer onto the target</span></div>
+          </fieldset>
+        </div>
+        <div>
+          <div class="hd"><span>3 &middot; What the move does</span><span id="xf_time" class="note" style="margin:0"></span></div>
+          <div id="xf_out" style="padding:10px">
+            <div class="note">Pick a skin and a model, then press <b>Analyse transfer</b>. Nothing is written until you open the
+            result in Skin Maker and build; the game's own packs are never edited.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <iframe id="tool-studio" title="Asset Studio (AS1, current client)" hidden></iframe>
+    <iframe id="tool-studio2" title="Asset Studio 2 (AS2, KotK console-era .pack)" hidden></iframe>
+    <iframe id="tool-studio3" title="Asset Studio 3 (AS3, Just Survive .pack)" hidden></iframe>
+    <iframe id="tool-library" title="Unified Asset Library" hidden></iframe>
+    <iframe id="tool-workbench" title="Asset Workbench" hidden></iframe>
+    <iframe id="tool-terrain" title="Terrain (beta)" hidden></iframe>
+    <iframe id="tool-z1brskins" title="Z1BR skins: created and fixed" hidden></iframe>
+    <div id="tool-soon" class="soonpage" hidden><h2 id="soontitle"></h2><p id="soontext"></p></div>
+  </div>
+</div>
+<div id="opening-skin" role="status" hidden><b id="opening-name">Opening Skin Maker…</b><small>Loading your saved project and this skin's textures. Large projects can take a moment.</small></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,opts){
+ const r=await fetch(path,opts);let text;
+ try{text=await r.text();}catch(e){throw Error('The server connection was interrupted. Keep this tab open; your edits remain here. Try Save again before building.');}
+ let data;try{data=JSON.parse(text);}catch(e){throw Error(`The server returned ${text.trim()?'an incomplete':'an empty'} response (${r.status}) for ${path.split('?')[0]}. Keep this tab open and retry; your edits have not been cleared.`);}
+ if(!r.ok)throw Error(data.error||r.statusText||'Request failed');return data;
+}
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json',...(B.token?{'X-Studio-Token':B.token}:{})},body:JSON.stringify(b)});
+function msg(t,cls){ const m=$('#msg'); m.textContent=t||''; m.className=cls||''; }
+const download=(url,name)=>{ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); };
+
+// ---------------------------------------------------------------- navigation
+const SOON={zone:['Zone Editor','Top-down map of every placed object in a .zone file with move / delete / add, written back to the pack. The decoder already reads all instances.'],
+  tables:['Table Relations','Follow IDs across the data tables: item → image set → icon → model rows → effects, with validation of dangling references.'],
+  validate:['Pack Validator','Check a built pack before it reaches the game: referenced meshes, textures and effects exist, no ID collisions, CRCs valid.'],
+  server:['Server Tools','Generate server-side item rows from skin projects, inspect login/game packets, and an admin console for the local server.']};
+document.querySelectorAll('#nav .item').forEach(el=>el.onclick=()=>{ const t=el.dataset.tool;if(t==='skin')ensureHub(); document.querySelectorAll('#nav .item').forEach(x=>x.classList.toggle('on',x===el));
+  $('#tool-skin').style.display=t==='skin'?'flex':'none'; $('#tool-transfer').style.display=t==='transfer'?'flex':'none'; if(t==='transfer') ensureHub().then(()=>X.open());
+  const library=$('#tool-library'); library.hidden=t!=='library'; if(t==='library'&&!library.src) library.src='/library/';
+  const wb=$('#tool-workbench'); wb.hidden=t!=='workbench'; if(t==='workbench'&&!wb.src) wb.src='/workbench';
+  const studio=$('#tool-studio'); studio.hidden=t!=='studio'; if(t==='studio'&&!studio.src) studio.src='/studio/';
+  const studio2=$('#tool-studio2'); studio2.hidden=t!=='studio2'; if(t==='studio2'&&!studio2.src) studio2.src='/studio2/';
+  const studio3=$('#tool-studio3'); studio3.hidden=t!=='studio3'; if(t==='studio3'&&!studio3.src) studio3.src='/studio3/';
+  const terrainFrame=$('#tool-terrain'); terrainFrame.hidden=t!=='terrain'; if(t==='terrain'&&!terrainFrame.src) terrainFrame.src='/terrain/';
+  const skinsFrame=$('#tool-z1brskins'); skinsFrame.hidden=t!=='z1brskins'; if(t==='z1brskins') skinsFrame.src='/z1br-skins';
+  history.replaceState(null,'','/?tool='+t);
+  const soon=$('#tool-soon'); soon.hidden=!SOON[t]; if(SOON[t]){ $('#soontitle').textContent=SOON[t][0]; $('#soontext').textContent=SOON[t][1]; } });
+
+// ---------------------------------------------------------------- state
+const B={weapons:[],effects:[],textures:[],actors:[],project:{skins:[]},tintDefault:{}}; let cur=null; const imgCache=new Map();
+// '' for the installed client, 'pack' for a console-depot model. Every asset
+// fetch for the preview has to agree with the draft, or it silently mixes builds.
+const requestedSkin=new URLSearchParams(location.search).get('skin');
+let assetSource=''; let savedSignature=''; let buildBusy=false;
+function signature(){return cur?JSON.stringify(clean(cur)):'';}
+function loadImg(url){ if(imgCache.has(url)) return imgCache.get(url); const pr=new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>{imgCache.delete(url);rej(new Error('Image failed: '+url));}; im.src=url; }); imgCache.set(url,pr); return pr; }
+const texUrl=(n,max=256,source='')=>`/api/skin/texture?name=${encodeURIComponent(n)}&max=${max}${source?'&source='+encodeURIComponent(source):''}`;
+function blank(){ return {id:null,name:'',base_item:(B.weapons.find(w=>/magnum/i.test(w.icon)&&!w.is_skin)||B.weapons[0])?.item_id,actor:null,template_effect:(B.effects.find(e=>/Magnum_GoldGlint/i.test(e.name))||B.effects[0])?.name,params:{maskSelector:'1.000000 1.000000 1.000000 0.000000'},icon_tint:{...B.tintDefault},icon_pixels:null,custom_textures:[],as_skin_class:false}; }
+
+
+
+async function boot(){
+  msg('loading game data… (first run indexes all packs)');
+  // This page came off disk just now; the server did not. Say so loudly rather than
+  // letting a new page quietly ask an old server for things it cannot send.
+  try{ const h=await api('/api/health');
+    if(h && h.stale){ const bar=document.createElement('div');
+      bar.style.cssText='position:fixed;inset:0 0 auto 0;z-index:9999;background:#8a1f1f;color:#fff;padding:10px 14px;font-size:13px;line-height:1.5;box-shadow:0 2px 10px #0008';
+      bar.innerHTML='<b>This hub is running older code than the files on disk.</b> The page reloads from disk, the server does not — '+
+        'so anything added since it started will not work here. Stop the hub and start it again; reloading this page will not help.';
+      document.body.appendChild(bar); document.body.style.paddingTop='46px'; }
+  }catch(e){}
+  const d=await api('/api/skin/bootstrap'); Object.assign(B,{weapons:d.weapons,effects:d.effects,textures:d.textures,project:d.project,tintDefault:d.icon_tint_default});
+  B.token=d.studio_token; B.actors=(await api('/api/skin/actors')).actors;
+  $('#f_family').innerHTML='<option value="">All items</option>'+[...new Set(B.weapons.map(w=>w.family))].sort().map(f=>`<option>${esc(f)}</option>`).join('');
+  $('#foot').textContent=d.assets_dir; setInstalled(d.installed);
+  const fams={}; for(const w of B.weapons) (fams[w.family]=fams[w.family]||[]).push(w);
+  $('#f_base').innerHTML='<option value="">(no client item &mdash; asset-only transfer)</option>'+Object.keys(fams).sort().map(f=>`<optgroup label="${esc(f)}">${fams[f].map(w=>`<option value="${w.item_id}">${esc(w.label)} · item ${w.item_id}${w.is_skin?' (skin)':''}</option>`).join('')}</optgroup>`).join('');
+  $('#f_tmpl').innerHTML=B.effects.map(e=>`<option value="${esc(e.name)}">${esc(e.name.replace(/^Skin_/,''))} · id ${e.id}</option>`).join('');
+  $('#f_actor').innerHTML='<option value="">(auto)</option>'+B.actors.map(a=>`<option>${esc(a)}</option>`).join('');
+  renderList();let lastSkin=requestedSkin;try{lastSkin||=localStorage.getItem('h1z1-last-skin');}catch(e){}await edit(B.project.skins.find(s=>s.id===lastSkin)||B.project.skins.slice().sort((a,b)=>(b.updated||'').localeCompare(a.updated||''))[0]||blank()); msg(`${B.weapons.length} weapons · ${B.effects.length} effect templates · ${B.textures.length} pattern textures`,'ok');
+  renderAnimChips();   // after the draft is on screen, not competing with its model and textures
+}
+function setInstalled(v){ const b=$('#instbadge'); b.textContent=v?'overlay copied; registration separate':'not installed'; b.className='badge '+(v?'ok':'warn'); }
+function renderList(){ const el=$('#sklist'),search=($('#saved-search')?.value||'').trim().toLowerCase(),rows=B.project.skins.filter(s=>(s.name+' '+(s.actor||'')).toLowerCase().includes(search)).slice().sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));$('#saved-count').textContent=search?rows.length+' / '+B.project.skins.length:B.project.skins.length;el.innerHTML=rows.map(s=>{ const w=B.weapons.find(x=>x.item_id==s.base_item);
+    const where=w?w.label:(s.base_item?'item '+s.base_item:(s.actor||'no client item')+' · asset only');
+    return `<div class="sk ${cur&&cur.id===s.id?'on':''}" data-id="${s.id}"><canvas width="80" height="80" data-ic="${s.id}"></canvas><div>${esc(s.name)}<small>${esc(where)}${s.item_id?' · item '+s.item_id:''}${s.transfer?' · transferred':''}</small><small>Saved ${esc(s.updated||s.created||'earlier')}</small></div></div>`; }).join('')||'<div class="note" style="padding:10px">'+(search?'No saved skins match this search.':'No saved skins yet. Create a skin and press Save.')+'</div>';
+  el.querySelectorAll('.sk').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');n.onclick=()=>openSavedSkin(B.project.skins.find(s=>s.id===n.dataset.id));n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click();}};});
+  for(const s of B.project.skins){ const c=el.querySelector(`canvas[data-ic="${s.id}"]`); if(c) drawIconInto(c,s).catch(()=>{}); } }
+
+function canLeaveDraft(){return !cur||signature()===savedSignature||confirm('This draft has unsaved changes. Discard them and open another skin? Choose Cancel to keep working, then Save.');}
+function openSavedSkin(s){if(canLeaveDraft())return edit(s);}
+$('#saved-search').oninput=renderList;
+window.addEventListener('beforeunload',e=>{if(cur&&signature()!==savedSignature){e.preventDefault();e.returnValue='';}});
+// ---------------------------------------------------------------- editing
+async function edit(s){if(s.id){try{localStorage.setItem('h1z1-last-skin',s.id);}catch(e){}}
+  // The project arrives without any skin's texture pixels - all of them together
+  // are more than a browser can hold in one reply - so they are fetched here, for
+  // the one skin being opened.
+  if(s._slim&&s.id){ msg('loading this skin’s textures…'); s=(await api('/api/skin/get?id='+encodeURIComponent(s.id))).skin; msg(''); }
+  cur=JSON.parse(JSON.stringify(s)); cur.params=cur.params||{}; cur.icon_tint={...B.tintDefault,...(cur.icon_tint||{})}; cur.custom_textures=cur.custom_textures||[];
+  window.lastRegions=null; window.lastMotion=null;
+  $('#edtitle').textContent=cur.id?(cur.name||'Untitled skin'):'New skin'; $('#f_name').value=cur.name||''; $('#f_base').value=cur.base_item||''; renderFix(); $('#f_tmpl').value=cur.template_effect; $('#f_class').value='0'; cur.as_skin_class=false; $('#f_actor').value=cur.actor||'';
+  $('#i_color').value=cur.icon_tint.color; for(const k of ['strength','brightness','lift']){ $('#i_'+k).value=cur.icon_tint[k]; $('#i_'+k+'_n').value=cur.icon_tint[k]; }
+  if(cur.actor && !B.actors.some(a=>a.toLowerCase()===String(cur.actor).toLowerCase())){
+    const o=document.createElement('option'); o.value=cur.actor; o.textContent=cur.actor+(cur.actor_source==='pack'?'  (console depot)':''); $('#f_actor').prepend(o); }
+  $('#f_actor').value=cur.actor||''; $('#f_parts').value=cur.part_count>=4096?'max':String(cur.part_count||3);
+  $('#delbtn').hidden=$('#dupbtn').hidden=!cur.id; syncQC(); autoFinishParts(); renderParams(); renderCustomTex(); renderBaseColor(); renderDepot(); renderList(); drawIcon(); renderCard();
+  $('#f_mode').value=cur.native_import?'native':'custom'; renderWorkflow(); filterBaseItems(); drawTintSwatches(); readFinishTint(); readMotion(); await loadModel(); syncEffect(); savedSignature=signature(); }
+function renderDepot(){ const el=$('#depotnote'); if(!el) return; el.hidden=!cur.actor_source||cur.actor_source==='client';
+  if(!el.hidden) el.innerHTML=`Editing a <b>${esc(cur.actor_source==='studio3'?'Just Survive':cur.actor_source==='studio2'?'King of the Kill':cur.actor_source)}</b> asset on its original model. Choose <b>Equip as</b> when you're ready to export it for the game.`; }
+function tmpl(){ return B.effects.find(e=>e.name===cur.template_effect)||B.effects[0]; }
+const STOCK_FX=new Set(['squashX','squashY','squashZ','alphaX','alphaY','alphaZ','flowPulse','flowPeriod']);
+const BLANK_TEX=new Set(['','white.dds','white_square.dds','black.dds','grey.dds','no_flow.dds']);
+function shortFx(n){ return String(n).replace(/^Skin_/,'').replace(/_/g,' '); }
+function fxNum(e,n){ const q=e.params.find(x=>x.name===n); return q?String(q.value).trim().split(/\s+/).map(Number):[]; }
+function fxStr(e,n){ const q=e.params.find(x=>x.name===n); return q?String(q.value):''; }
+function borrowable(){
+  // Finishes whose SECOND layer actually does something: a real pattern, and
+  // motion of its own. Ones that move are listed first and labelled with the
+  // texture they bring, because the name alone does not say what you get -
+  // "Nemesis RiotShotgun Caustics" is the Nautilus, and it is the clearest
+  // example there is: the same caustics twice, tiled and scrolled differently.
+  const rows=(B.effects||[]).filter(e=>!BLANK_TEX.has(fxStr(e,'patternTexture2').toLowerCase()))
+    .map(e=>{ const sc=fxNum(e,'uvScroll');
+      return {e, moves:Math.abs(sc[2]||0)+Math.abs(sc[3]||0) > 0.0001,
+              tex:fxStr(e,'patternTexture2').replace(/\.dds$/i,'')}; })
+    .filter(r=>r.moves || parseFloat(fxStr(r.e,'brightness2')||0) > 1);
+  rows.sort((a,b)=> (b.moves-a.moves) || a.e.name.localeCompare(b.e.name));
+  return rows;
+}
+function pval(name){ const e=tmpl(), t=e&&e.params?e.params.find(p=>p.name===name):null; return STOCK_FX.has(name)?(t?t.value:''):(cur.params[name]??(t?t.value:'')); }
+function renderParams(){
+  const t=tmpl()||{params:[]}; const texOpts=[...cur.custom_textures.map(x=>x.name),...B.textures];
+  // Multiscroll is two animated layers over one mask. Layer 1 is patternTexture
+  // with uvScroll/uvTiling .xy, tint1 and brightness1; layer 2 is patternTexture2
+  // with the .zw halves, tint2 and brightness2. 12 of the 98 shipped finishes
+  // drive both; the Unicorn AR-15's purple sparkles ARE its layer 2. Listing the
+  // parameters flat hid that, so they are grouped and labelled here.
+  const LAYER1=new Set(['patternTexture','tint1','brightness1']);
+  const LAYER2=new Set(['patternTexture2','tint2','brightness2']);
+  const SHARED_VEC=new Set(['uvScroll','uvTiling','uvOffset']);
+  const layerOf=n=>LAYER1.has(n)?1:LAYER2.has(n)?2:0;
+  const render=p=>{ const v=cur.params[p.name]??p.value;
+    if(p.type==='texture'){ const seen=new Map(); for(const o of [v,...texOpts]) if(o&&!seen.has(String(o).toLowerCase())) seen.set(String(o).toLowerCase(),o);
+      /* one entry per texture: the list and the game spell names differently */ const opts=[...seen.values()]; return `<div class="row"><label title="${esc(p.name)}">${esc(p.name)}</label><div class="texrow"><select data-p="${esc(p.name)}" data-t="texture">${opts.map(o=>`<option ${o.toLowerCase()===String(v).toLowerCase()?'selected':''}>${esc(o)}</option>`).join('')}</select><img data-tp="${esc(p.name)}"></div></div>`; }
+    if(p.type==='vector4'){ const a=String(v).trim().split(/\s+/).map(Number); const isCol=/^tint/i.test(p.name); const hex='#'+a.slice(0,3).map(x=>Math.max(0,Math.min(255,Math.round(x*255))).toString(16).padStart(2,'0')).join('');
+      return `<div class="row"><label title="${esc(p.name)}">${esc(p.name)}</label><div class="vec" data-p="${esc(p.name)}" data-t="vector4">${a.map((x,i)=>`<input type="text" data-i="${i}" value="${+x.toFixed(4)}">`).join('')}${isCol?`<input type="color" value="${hex}">`:'<span></span>'}</div></div>`; }
+    const n=parseFloat(v)||0; const max=Math.max(10,Math.abs(n)*3); return `<div class="row"><label title="${esc(p.name)}">${esc(p.name)}</label><div class="flt"><input type="range" min="${n<0?-max:0}" max="${max}" step="0.01" value="${n}" data-p="${esc(p.name)}" data-t="float"><input type="text" value="${+n.toFixed(4)}" data-p="${esc(p.name)}" data-t="floatn"></div></div>`; };
+  const shown=t.params.filter(p=>!STOCK_FX.has(p.name)&&p.name!=='maskSelector');
+  const group=n=>shown.filter(p=>layerOf(p.name)===n).map(render).join('');
+  const live2=p2=>{ const tx=String(cur.params.patternTexture2??(t.params.find(x=>x.name==='patternTexture2')||{}).value??'').toLowerCase();
+    return tx && !['white.dds','white_square.dds','black.dds','grey.dds',''].includes(tx); };
+  const vec=n=>{ const a=String(cur.params.uvScroll??(t.params.find(x=>x.name==='uvScroll')||{}).value??'0 0 0 0').trim().split(/\s+/).map(Number); return n===1?a.slice(0,2):a.slice(2,4); };
+  const moving=n=>vec(n).some(x=>Math.abs(x)>0.0001);
+  const badge=n=>`<small style="opacity:.65">${moving(n)?'moving':'still'}${n===2&&!live2()?' · no pattern set':''}</small>`;
+  $('#params').innerHTML=
+    `<div class="fxlayer"><b>Animation 1</b> ${badge(1)}</div>`+group(1)+
+    `<div class="fxlayer"><b>Animation 2</b> ${badge(2)}<select id="fx_borrow2" class="mini" title="Copy the second animation from a finish the game ships"><option value="">borrow from…</option>${borrowable().map(r=>`<option value="${esc(r.e.name)}">${r.moves?'':'(still) '}${esc(shortFx(r.e.name))} — ${esc(r.tex)}</option>`).join('')}</select></div>`+group(2)+
+    `<div class="fxlayer"><b>Shared</b> <small style="opacity:.65">both animations use these; the first two numbers are Animation 1, the last two Animation 2</small></div>`+
+    shown.filter(p=>layerOf(p.name)===0).map(render).join('');
+  $('#params').querySelectorAll('img[data-tp]').forEach(im=>setTexThumb(im,pval(im.dataset.tp)));
+  const borrow=$('#fx_borrow2'); if(borrow) borrow.onchange=e=>{
+    // Copy only the second layer, leaving Animation 1 exactly as it is. The
+    // Nautilus shotgun is the clearest example: the same caustics texture
+    // twice, tiled and scrolled differently, tinted blue and teal.
+    const src=B.effects.find(x=>x.name===e.target.value); if(!src) return;
+    const val=n=>{ const q=src.params.find(x=>x.name===n); return q?q.value:''; };
+    const half=(name,fallback)=>{ const mine=String(cur.params[name]??(t.params.find(x=>x.name===name)||{}).value??fallback).trim().split(/\s+/).map(Number);
+      const theirs=String(val(name)||fallback).trim().split(/\s+/).map(Number);
+      return [mine[0]??0,mine[1]??0,theirs[2]??0,theirs[3]??0].map(x=>(+x||0).toFixed(6)).join(' '); };
+    cur.params.patternTexture2=val('patternTexture2')||'white.dds';
+    if(val('tint2')) cur.params.tint2=val('tint2');
+    if(val('brightness2')) cur.params.brightness2=val('brightness2');
+    cur.params.uvScroll=half('uvScroll','0 0 0 0');
+    cur.params.uvTiling=half('uvTiling','1 1 1 1');
+    cur.params.uvOffset=half('uvOffset','0 0 0 0');
+    renderParams(); syncEffect();
+    msg('Animation 2 copied from '+shortFx(src.name)+'. Animation 1 is untouched.','ok'); };
+}
+function customPreview(c){ if(c.preview) return c.preview; const bin=atob(c.rgba); const d=new Uint8ClampedArray(bin.length); for(let i=0;i<bin.length;i++) d[i]=bin.charCodeAt(i);
+  const cv=document.createElement('canvas'); cv.width=c.w; cv.height=c.h; cv.getContext('2d').putImageData(new ImageData(d,c.w,c.h),0,0); c.preview=cv.toDataURL(); return c.preview; }
+function setTexThumb(im,name){ const c=cur.custom_textures.find(x=>x.name.toLowerCase()===String(name).toLowerCase()); if(c){ im.src=customPreview(c); return; } im.onerror=()=>im.removeAttribute('src'); im.src=texUrl(name,64); }
+$('#params').addEventListener('input',ev=>{ const el=ev.target; const host=el.closest('[data-p]'); if(!host) return; const name=host.dataset.p, type=host.dataset.t;
+  if(type==='texture'){ cur.params[name]=el.value; setTexThumb($(`img[data-tp="${name}"]`),el.value); }
+  else if(type==='vector4'){ const ins=[...host.querySelectorAll('input[type=text]')]; if(el.type==='color'){ const h=el.value; [0,1,2].forEach(i=>ins[i].value=(parseInt(h.substr(1+i*2,2),16)/255).toFixed(4)); }
+    cur.params[name]=ins.map(i=>(+i.value||0).toFixed(6)).join(' '); const cp=host.querySelector('input[type=color]'); if(cp&&el.type!=='color') cp.value='#'+ins.slice(0,3).map(i=>Math.max(0,Math.min(255,Math.round((+i.value||0)*255))).toString(16).padStart(2,'0')).join(''); }
+  else { const v=(+el.value||0).toFixed(6); cur.params[name]=v; el.closest('.flt').querySelectorAll('input').forEach(i=>{ if(i!==el) i.value=+v; }); }
+  syncEffect(); });
+$('#presets').onclick=ev=>{ const b=ev.target.closest('[data-anim]'); if(b) openAnims(b.dataset.anim); };
+$('#resetp').onclick=()=>{ cur.params={}; renderParams(); syncEffect(); readFinishTint(); readMotion(); };
+$('#f_tmpl').onchange=e=>{ cur.template_effect=e.target.value; cur.params={}; renderParams(); syncEffect(); readFinishTint(); readMotion(); };
+function filterBaseItems(){const family=$('#f_family').value;for(const opt of $('#f_base').options){const w=B.weapons.find(x=>String(x.item_id)===opt.value);opt.hidden=!!family&&!!w&&w.family!==family&&opt.value!==String(cur?.base_item);}}
+$('#f_family').onchange=filterBaseItems;
+function renderWorkflow(){
+  const native=!!cur.native_import;
+  $('#look-editor').hidden=native;$('#native-note').hidden=!native;
+  $('#saved-finish-note').hidden=!cur.custom_finish;
+  $('#f_actor').disabled=native||!!cur.actor_source_root;
+  V.S.fx=!native;$('#v_fx').classList.toggle('on',!native);
+  $('#vinfo').innerHTML=(native?'<span>Original appearance</span>':'<kbd>Click</kbd> paint a part')+' <kbd>Drag</kbd> orbit <kbd>Shift</kbd> drag pan <kbd>Wheel</kbd> zoom <kbd>F</kbd> frame';
+}
+const FINISH_KEYS=['template_effect','params','region_colors','anim_parts','base_color','texture_override','paint_mask','custom_textures','part_count','flow_together','ignore_template_mask','transfer'];
+function enableEditing(s){
+  if(s.custom_finish){Object.assign(s,s.custom_finish);delete s.custom_finish;}
+  if(!s.template_effect){
+    // A template supplies the paint shader; all animation is off until chosen.
+    s.template_effect=blank().template_effect;
+    s.params={maskSelector:'0 0 0 0',brightness1:'0.000000',brightness2:'0.000000'};
+    s.anim_parts=[];
+  }
+  s.native_import=false;
+  return s;
+}
+async function changeMode(native){
+  if(native===!!cur.native_import)return;
+  if(native){
+    cur.actor=cur.actor||(await api('/api/skin/actors?item='+cur.base_item)).guess;
+    cur.custom_finish=Object.fromEntries(FINISH_KEYS.filter(k=>k in cur).map(k=>[k,cur[k]]));
+    for(const k of FINISH_KEYS)delete cur[k];
+    Object.assign(cur,{native_import:true,template_effect:null,params:{},region_colors:[],anim_parts:[],custom_textures:[]});
+  }else enableEditing(cur);
+  // Re-render all controls as well as the model; leave the saved signature intact.
+  const before=savedSignature;
+  await edit(cur);savedSignature=before;
+  if(!native){$('#look-editor').scrollIntoView({block:'start',behavior:'smooth'});msg('Ready to paint. Pick a colour, then click a model part. Save keeps your edited copy.','ok');}
+}
+$('#f_mode').onchange=e=>changeMode(e.target.value==='native').catch(err=>msg(err.message,'err'));
+$('#edit-original').onclick=()=>changeMode(false).catch(err=>msg(err.message,'err'));
+// "Fix skin": only offered when Equip as is an existing skin. The build then repaints that skin
+// in Z1BR (new) - same item, name, icon and menu slot - instead of being added as a new one.
+function renderFix(){ const w=B.weapons.find(x=>String(x.item_id)===String(cur?.base_item)), skin=!!(w&&w.is_skin);
+  $('#f_fix_row').hidden=!skin; if(!skin&&cur) delete cur.fix_in_place; $('#f_fix').checked=!!(skin&&cur?.fix_in_place); if(typeof renderFixCard==='function') renderFixCard(); }
+// ---------------------------------------------------------------- "Fix a game skin" picker
+// One click picks the skin to repaint (by its icon), ticks Fix skin, and puts the classic
+// third-person gun in the 3D view - the model Z1BR (new) shows every gun on.
+// The hub's families come from icon names ("AR-15" and "AR15", "Riot Shotgun" and "RiotShotgun"), so
+// the picker groups them per gun. `classic` is the 2016 third-person model Z1BR (new) shows that gun on.
+const FIX_GUNS=[
+  {gun:'AR-15',families:['AR-15','AR15'],classic:'Weapons_M16A4_3P.adr'},
+  {gun:'AK-47',families:['AK-47','AK47'],classic:'Weapons_AK47Classic_3P.adr'},
+  {gun:'Shotgun',families:['Riot Shotgun','RiotShotgun'],classic:'Weapons_PumpShotgun01_3P.adr'},
+  {gun:'Magnum',families:['Magnum'],classic:'Weapons_Pistol_44Magnum01_3P.adr'},
+  {gun:'M9',families:['M9'],classic:'Weapons_M9Auto_3P.adr'},
+  {gun:'Sniper Rifle',families:['Sniper Rifle','M40Sniper'],classic:'Weapon_M24_3P.adr'},
+  {gun:'Crossbow',families:['Crossbow'],classic:'Weapons_Crossbow01_3P.adr'},
+  {gun:'Bow',families:['Recurve Bow'],classic:'Weapons_Bow01_3P.adr'},
+  {gun:'Combat Knife',families:['Combat Knife'],classic:'Weapons_CombatKnife01_3P.adr'},
+  // Later guns: no 2016 model exists, so they keep their own (3D model stays automatic).
+  {gun:'Hellfire SMG',families:['Hellfire 4-6','M1911A1']},
+  {gun:'MK46',families:['MK46']},{gun:'KH-43',families:['KH43']},{gun:'Desert Eagle',families:['DesertEagle']},
+  {gun:'CNQ-09',families:['CNQ_Black']},{gun:'Socom',families:['Socom']},{gun:'Marauder',families:['Marauder']},{gun:'RPG',families:['RPG7']}];
+const gunOf=family=>FIX_GUNS.find(g=>g.families.includes(family));
+const classicActor=w=>{ const want=gunOf(w?.family)?.classic; return want&&(B.actors.find(a=>a.toLowerCase()===want.toLowerCase())||null); };
+function renderFixCard(){ const w=cur?.fix_in_place&&B.weapons.find(x=>String(x.item_id)===String(cur.base_item));
+  $('#fixcard-off').hidden=!!w; $('#fixcard-on').hidden=!w; if(!w) return;
+  $('#fixname').textContent=w.label; $('#fixmeta').textContent=`${gunOf(w.family)?.gun||w.family} · item ${w.item_id} · ${cur.actor||'model: auto'}`;
+  const im=$('#fixicon'); im.onerror=()=>im.removeAttribute('src'); im.src=texUrl(w.icon,64); }
+function fixSkinsFor(choice){ if(choice==='*') return B.weapons.filter(w=>w.is_skin);
+  const g=FIX_GUNS.find(x=>x.gun===choice); return B.weapons.filter(w=>w.is_skin&&(!g||g.families.includes(w.family))); }
+function renderFixGrid(){ const fam=$('#fixdlg-family').value, q=$('#fixdlg-q').value.trim().toLowerCase();
+  const list=fixSkinsFor(fam).filter(w=>!q||w.label.toLowerCase().includes(q));
+  const shown=list.slice(0,200);
+  $('#fixdlg-grid').innerHTML=shown.length?shown.map(w=>`<button type="button" role="option" class="fixdlg-item${String(w.item_id)===String(cur?.base_item)&&cur?.fix_in_place?' on':''}" data-item="${w.item_id}" title="${esc(w.label)} · item ${w.item_id}"><img alt="" data-icon="${esc(w.icon)}"><span>${esc(w.label)}</span></button>`).join('')
+    +(list.length>shown.length?`<p class="fixdlg-more">${list.length-shown.length} more — search to narrow down</p>`:'')
+    :'<p class="fixdlg-more">No skins match.</p>';
+  $('#fixdlg-grid').querySelectorAll('img[data-icon]').forEach(im=>{ im.onerror=()=>im.removeAttribute('src'); im.src=texUrl(im.dataset.icon,64); }); }
+function openFixPicker(){ if(!cur){ msg('Open or create a skin first.','err'); return; }
+  const mine=gunOf(B.weapons.find(x=>String(x.item_id)===String(cur.base_item))?.family)?.gun||'AR-15';
+  const guns=FIX_GUNS.filter(g=>fixSkinsFor(g.gun).length);
+  $('#fixdlg-family').innerHTML=guns.map(g=>`<option value="${esc(g.gun)}"${g.gun===mine?' selected':''}>${esc(g.gun)} (${fixSkinsFor(g.gun).length})</option>`).join('')+'<option value="*">All skins (clothing too)</option>';
+  $('#fixdlg-q').value=''; renderFixGrid(); $('#fixdlg').showModal(); $('#fixdlg-q').focus(); }
+async function pickFixSkin(item){ const w=B.weapons.find(x=>String(x.item_id)===String(item)); if(!w) return;
+  $('#fixdlg').close(); cur.base_item=w.item_id; cur.asset_only=false; cur.fix_in_place=true;
+  const actor=classicActor(w); if(actor&&!cur.actor_source&&!cur.native_import) cur.actor=actor;
+  if(!cur.name?.trim()){ cur.name=w.label+' fix'; $('#f_name').value=cur.name; }
+  $('#f_base').value=w.item_id; $('#f_actor').value=cur.actor||''; renderFix(); renderFixCard();
+  msg(`Fixing "${w.label}" on the classic model. Paint it, then press Export.`,'ok'); await loadModel(); }
+$('#fixpick').onclick=openFixPicker; $('#fixchange').onclick=openFixPicker;
+$('#fixclear').onclick=()=>{ if(!cur) return; delete cur.fix_in_place; renderFix(); renderFixCard(); msg('No longer fixing a skin: this will be added as a new skin.','ok'); };
+$('#fixexport').onclick=()=>exportSkin();
+$('#fixdlg-family').onchange=renderFixGrid; $('#fixdlg-q').oninput=renderFixGrid;
+$('#fixdlg-close').onclick=()=>$('#fixdlg').close();
+$('#fixdlg-grid').onclick=e=>{ const b=e.target.closest('[data-item]'); if(b) pickFixSkin(b.dataset.item); };
+$('#f_fix').onchange=e=>{ if(!cur) return; if(e.target.checked) cur.fix_in_place=true; else delete cur.fix_in_place;
+  renderFixCard(); msg(e.target.checked?'Fix skin: this build will update the chosen skin in game (same item, name and icon)':'This build will be added as a new skin','ok'); };
+$('#f_base').onchange=async e=>{cur.base_item=e.target.value||null;cur.asset_only=!e.target.value;renderFix();if(cur.asset_only)delete cur.icon_pixels;if(!cur.actor_source&&!cur.native_import){cur.actor=cur.asset_only?cur.actor:null;delete cur.source_catalogue_id;delete cur.source_icon;$('#f_actor').value=cur.actor||'';}drawIcon();await loadModel();};
+$('#f_actor').onchange=async e=>{delete cur.source_catalogue_id;delete cur.source_icon;delete cur.native_binding;cur.actor=e.target.value||null;if(!cur.actor||B.actors.includes(cur.actor))delete cur.actor_source;renderDepot();await loadModel();};
+$('#f_name').oninput=e=>{ cur.name=e.target.value; };
+$('#f_class').onchange=e=>{ cur.as_skin_class=e.target.value==='1'; };
+$('#i_color').oninput=e=>{ cur.icon_tint.color=e.target.value; drawIcon(); };
+for(const k of ['strength','brightness','lift']){ $('#i_'+k).oninput=e=>{ cur.icon_tint[k]=+e.target.value; $('#i_'+k+'_n').value=e.target.value; drawIcon(); }; $('#i_'+k+'_n').onchange=e=>{ cur.icon_tint[k]=+e.target.value||0; $('#i_'+k).value=cur.icon_tint[k]; drawIcon(); }; }
+function canvasToPixels(c){ const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let bin=''; for(let i=0;i<d.length;i+=0x8000) bin+=String.fromCharCode.apply(null,d.subarray(i,i+0x8000)); return {w:c.width,h:c.height,rgba:btoa(bin),preview:c.toDataURL()}; }
+// A .dds is what every texture in this game actually is, so a file the user
+// already has is usually one. The browser cannot decode it - an <img> refuses it
+// outright, which is why the picker was limited to image/* - but the decoder used
+// for textures pulled from the packs works just as well on a file from disk.
+async function sourceToCanvas(file){
+  if(/\.dds$/i.test(file.name) || file.type === 'image/vnd-ms.dds'){
+    const img = decodeDDS(await file.arrayBuffer());
+    const c = document.createElement('canvas'); c.width=img.w; c.height=img.h;
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.data), img.w, img.h), 0, 0);
+    return c;
+  }
+  const url=URL.createObjectURL(file);
+  try{const im = await loadImg(url);
+    const c = document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight;
+    c.getContext('2d').drawImage(im,0,0);return c;
+  }finally{URL.revokeObjectURL(url);imgCache.delete(url);}
+}
+async function fileToRGBA(file,maxDim,pow2){ const im=await sourceToCanvas(file); let w=im.width,h=im.height; const s=Math.min(1,maxDim/Math.max(w,h)); w=Math.max(4,Math.round(w*s)); h=Math.max(4,Math.round(h*s));
+  if(pow2){ w=2**Math.round(Math.log2(w)); h=2**Math.round(Math.log2(h)); } else { w-=w%4; h-=h%4; } const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(im,0,0,w,h); return canvasToPixels(c); }
+$('#i_file').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; cur.icon_pixels=await fileToRGBA(f,256,false); drawIcon(); msg('custom icon loaded','ok'); };
+$('#i_clear').onclick=()=>{ cur.icon_pixels=null; $('#i_file').value=''; drawIcon(); };
+$('#i_render').onclick=()=>{ const c=V.snapshot(256,256,true); cur.icon_pixels=canvasToPixels(c); drawIcon(); msg('icon captured from the 3D view (transparent background)','ok'); };
+// ---------------------------------------------------------------- the in-game item card
+// Icon pose, rarity (ClientItemDefinitions.RARITY 5-8, itemrarity.txt), where the skin came from
+// (KotK ends a skin's description with "Obtained from: ...") and its kill-feed icon (HUD image set).
+const RARITY={common:{label:'Common',c:'#4caf50'},uncommon:{label:'Uncommon',c:'#2f8fe8'},rare:{label:'Rare',c:'#a052e6'},ultra:{label:'Ultra Rare',c:'#f2c230'}};
+const defaultTilt=()=>/m16|ar-?15/i.test(((cur&&cur.actor)||'')+' '+((B.weapons.find(w=>w.item_id==cur?.base_item)||{}).label||''))?33:44;
+function setIngameIcon(){ if(!cur) return; const tilt=Math.max(0,Math.min(90,+$('#i_tilt').value||defaultTilt())); const c=V.iconShot(256,tilt,0.03);
+  if(!c){ msg('Load a model first, then set the in-game icon.','err'); return; } cur.icon_pixels=canvasToPixels(c); cur.icon_tilt=tilt;
+  const kf=!cur.killfeed_pixels&&V.killfeedShot(); if(kf) cur.killfeed_pixels=canvasToPixels(kf);
+  drawIcon(); msg('in-game icon set (side view, '+tilt+'°, like the game\'s own skin icons)'+(kf?' · kill-feed icon generated too':''),'ok'); }
+$('#i_ingame').onclick=setIngameIcon; $('#v_icon').onclick=setIngameIcon;
+// Kill-feed icon from the model: level side view, muzzle right, stock left, a wide strip.
+$('#f_killfeed_gen').onclick=()=>{ if(!cur) return; const c=V.killfeedShot(); if(!c){ msg('Load a model first, then generate the kill-feed icon.','err'); return; }
+  cur.killfeed_pixels=canvasToPixels(c); $('#f_killfeed').value=''; drawCard(); msg('kill-feed icon generated from the model (side view, muzzle right)','ok'); };
+$('#i_tilt').onchange=()=>{ if(cur){ cur.icon_tilt=+$('#i_tilt').value||undefined; if(cur.icon_tilt===undefined) delete cur.icon_tilt; } };
+$('#f_rarity').onclick=e=>{ const b=e.target.closest('button[data-r]'); if(!b||!cur) return; if(b.dataset.r) cur.rarity=b.dataset.r; else delete cur.rarity; renderCard(); };
+$('#f_source').oninput=e=>{ if(!cur) return; const v=e.target.value; if(v.trim()) cur.source_text=v; else delete cur.source_text; drawCard(); };
+function imageField(input,clear,field,max){
+  $(input).onchange=async e=>{ const f=e.target.files[0]; if(!f||!cur) return; try{ cur[field]=await fileToRGBA(f,max,false); drawCard(); msg('image loaded','ok'); }catch(err){ msg(err.message,'err'); } };
+  $(clear).onclick=()=>{ if(!cur) return; cur[field]=null; $(input).value=''; drawCard(); }; }
+imageField('#f_source_img','#f_source_clear','source_pixels',256); imageField('#f_killfeed','#f_killfeed_clear','killfeed_pixels',128);
+function renderCard(){ if(!cur) return; $('#f_rarity').querySelectorAll('button').forEach(b=>{ const on=(b.dataset.r||'')===(cur.rarity||''); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  $('#f_source').value=cur.source_text||''; $('#i_tilt').value=cur.icon_tilt||defaultTilt(); drawCard(); }
+const pixelsImage=p=>p&&(p.rgba||p.preview)?loadImg(p.preview||customPreview(p)):null;
+function fitDraw(x,img,l,t,w,h){ const k=Math.min(w/img.width,h/img.height); x.drawImage(img,l+(w-img.width*k)/2,t+(h-img.height*k)/2,img.width*k,img.height*k); }
+async function drawCardNow(){ const cv=$('#cardcv'), x=cv.getContext('2d'), W=cv.width, H=cv.height, s=cur; if(!s) return;
+  const r=RARITY[s.rarity], col=r?r.c:'#8a8f98';
+  x.clearRect(0,0,W,H); x.fillStyle='#16181d'; x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W/2,96,10,W/2,96,150); g.addColorStop(0,col+'66'); g.addColorStop(1,'#16181d00'); x.fillStyle=g; x.fillRect(0,0,W,200);
+  x.fillStyle=col; x.fillRect(0,196,W,3);
+  const icon=await iconCanvas(s).catch(()=>null); if(icon) fitDraw(x,icon,14,8,W-28,184);
+  x.textBaseline='top'; x.fillStyle='#f2f2f2'; x.font='600 14px system-ui,sans-serif'; x.fillText((s.name||'Untitled skin').slice(0,28),10,208);
+  x.fillStyle=col; x.font='700 11px system-ui,sans-serif'; x.fillText((r?r.label:'Stock rarity').toUpperCase(),10,228);
+  const src=await pixelsImage(s.source_pixels)?.catch?.(()=>null);
+  if(s.source_text||src){ x.fillStyle='#2a2d34'; x.fillRect(0,H-52,W,52); if(src) fitDraw(x,src,8,H-46,40,40);
+    x.fillStyle='#9aa0aa'; x.font='11px system-ui,sans-serif'; x.fillText('Obtained from:',src?54:10,H-42); x.fillStyle='#f2f2f2'; x.font='600 12px system-ui,sans-serif'; x.fillText((s.source_text||'').slice(0,26),src?54:10,H-26); }
+  const k=$('#killcv'), kx=k.getContext('2d'); kx.clearRect(0,0,k.width,k.height); kx.fillStyle='#000000aa'; kx.fillRect(0,4,k.width,32);
+  kx.textBaseline='middle'; kx.font='600 12px system-ui,sans-serif'; kx.fillStyle='#7fd0ff'; kx.fillText('You',8,20); kx.fillStyle='#ff7a6b'; kx.textAlign='right'; kx.fillText('Enemy',k.width-8,20); kx.textAlign='left';
+  const kf=await pixelsImage(s.killfeed_pixels)?.catch?.(()=>null); if(kf) fitDraw(kx,kf,48,6,k.width-110,28); else { kx.fillStyle='#9aa0aa'; kx.font='11px system-ui,sans-serif'; kx.fillText('no kill-feed icon',62,20); } }
+function drawCard(){ drawCardNow().catch(()=>{}); }
+$('#t_file').onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+  let t; try{ t=await fileToRGBA(f,1024,true); }
+  catch(err){ msg('could not read '+f.name+': '+err.message,'err'); e.target.value=''; return; } t.name='Custom_'+f.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_]+/g,'_')+'.dds'; cur.custom_textures=cur.custom_textures.filter(x=>x.name!==t.name); cur.custom_textures.push(t); renderParams(); renderCustomTex(); msg(`texture ${t.name} added; pick it in a texture parameter`,'ok'); e.target.value=''; };
+// ---------------------------------------------------------------- start from
+// Both of these existed already and neither could be found: the texture upload
+// was inside a collapsed "Advanced" section, and the 3,149 skins the game ships
+// were only reachable from the Skin Transfer screen, which is a different tab.
+// They are the first thing you do to a skin, so they belong at the top of it.
+let INGAME = null;          // the catalogue's cosmetics, fetched once
+let INGAME_TOKEN = '';      // creating a draft is a mutation and needs the studio token
+let ingamePlan = null;      // the plan behind whatever is previewed right now
+
+function ingameDialog(){
+  const wrap = document.createElement('div');
+  wrap.id = 'ingamewrap';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:center;justify-content:center';
+  wrap.innerHTML = `<div style="background:var(--bg2,#1b1e24);border:1px solid #fff2;border-radius:10px;width:min(900px,94vw);height:min(660px,92vh);display:flex;flex-direction:column;box-shadow:0 10px 40px #000a">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #fff2">
+        <b style="color:#fff">Use an in-game skin</b>
+        <span class="note" id="ig_count" style="margin:0"></span>
+        <span style="margin-left:auto"></span>
+        <button class="sm" id="ig_close">Close</button>
+      </div>
+      <div style="display:flex;gap:10px;padding:10px 14px;align-items:center">
+        <input id="ig_search" type="text" placeholder="patriotic, dragon, gold, ak-47…" style="flex:1">
+        <label class="note" style="margin:0;white-space:nowrap"><input type="checkbox" id="ig_same"> Weapon skins only</label>
+        <label class="note" style="margin:0">for <b id="ig_target"></b></label>
+      </div>
+      <div style="display:flex;flex:1;min-height:0">
+        <div id="ig_list" style="width:340px;overflow:auto;border-right:1px solid #fff2"></div>
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+          <div id="ig_preview" class="note" style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px"></div>
+          <div style="padding:10px 14px;border-top:1px solid #fff2;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button class="sm" id="ig_prev">Preview on this model</button>
+            <button class="sm primary" id="ig_apply" disabled>Use it</button>
+            <span class="note" id="ig_note" style="margin:0"></span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+  return wrap;
+}
+
+function ingameRender(filter){
+  const list = $('#ig_list');
+  const want = (filter || '').trim().toLowerCase();
+  // a gun takes gun skins best: clothing artwork has nothing to line up with
+  const weaponsOnly = $('#ig_same')?.checked;
+  const rows = (INGAME || []).filter(r => (!weaponsOnly || /^weapons?_/i.test(String(r.actor || '')))
+    && (!want || r.label.toLowerCase().includes(want) || String(r.actor || '').toLowerCase().includes(want)));
+  $('#ig_count').textContent = `${rows.length} of ${(INGAME || []).length}`;
+  list.innerHTML = rows.slice(0, 400).map((r, i) =>
+    `<div class="sk" data-ig="${r.id}" style="display:flex;gap:8px;align-items:center;padding:6px 10px;cursor:pointer;border-bottom:1px solid #fff1">
+       <img data-igicon="${r.id}" style="width:44px;height:44px;object-fit:contain;background:#0004;border-radius:4px">
+       <div style="min-width:0"><div style="font-size:12px;color:#fff">${esc(r.label)}</div>
+       <small style="color:var(--dim)">${esc(String(r.actor || '').replace(/\.adr$/i, ''))}</small></div>
+     </div>`).join('') || '<div class="note" style="padding:12px">Nothing matches that.</div>';
+  if (rows.length > 400) list.insertAdjacentHTML('beforeend',
+    `<div class="note" style="padding:8px 10px">…and ${rows.length - 400} more. Narrow the search to see them.</div>`);
+  for (const row of rows.slice(0, 400)) {
+    const im = list.querySelector(`img[data-igicon="${row.id}"]`);
+    if (im && row.icon) { im.onerror = () => im.removeAttribute('src'); im.src = texUrl(row.icon, 64); }
+  }
+  list.querySelectorAll('[data-ig]').forEach(n => n.onclick = () => ingameSelect(n.dataset.ig));
+}
+
+let ingameChosen = null;
+function ingameSelect(id){
+  ingameChosen = (INGAME || []).find(r => r.id === id) || null;
+  $('#ig_list').querySelectorAll('[data-ig]').forEach(n =>
+    n.style.background = n.dataset.ig === id ? '#ffffff14' : '');
+  ingamePlan = null;
+  $('#ig_apply').disabled = true;
+  $('#ig_note').textContent = '';
+  $('#ig_preview').innerHTML = ingameChosen
+    ? `<div><b style="color:#fff">${esc(ingameChosen.label)}</b><br><span class="note">Authored on ${esc(String(ingameChosen.actor || '').replace(/\.adr$/i, ''))}.<br>Press <b>Preview on this model</b> to see it on ${esc(String(cur.actor || 'the current model').replace(/\.adr$/i, ''))}.</span></div>`
+    : '';
+}
+
+// A transfer runs as a background job on the server (10-40 s of geometry), so
+// the page shows real stages and a percentage instead of one frozen line.
+// Only one transfer runs at a time: starting another (clicking the next skin's
+// Preview) cancels the one before, instead of leaving several to share one CPU
+// and all crawl - which is what made previews look stuck.
+let transferJob = null;
+function cancelTransfer(){
+  if(!transferJob) return;
+  const id = transferJob; transferJob = null;
+  post('/api/transfer/cancel', {job: id}).catch(() => {});
+}
+// Closing or reloading the page leaves nobody to show a transfer to; stop it now
+// rather than letting it hold the hub for the next page load.
+addEventListener('pagehide', () => {
+  if (!transferJob) return;
+  try { fetch('/api/transfer/cancel', { method: 'POST', keepalive: true,
+    headers: { 'content-type': 'application/json', ...(B.token ? { 'X-Studio-Token': B.token } : {}) },
+    body: JSON.stringify({ job: transferJob }) }); } catch (e) {}
+});
+async function planWithProgress(body, onStage){
+  cancelTransfer();
+  const {job} = await post('/api/transfer/start', body);
+  transferJob = job;
+  for(;;){
+    await new Promise(r => setTimeout(r, 400));
+    if(transferJob !== job) throw new Error('Cancelled: another transfer was started.');
+    const s = await api('/api/transfer/job?id=' + encodeURIComponent(job));
+    if(onStage) onStage(s.stage, s.progress, s.seconds);
+    if(s.error){ if(transferJob === job) transferJob = null; throw new Error(s.error); }
+    if(s.done){ if(transferJob === job) transferJob = null; return s.result; }
+  }
+}
+function progressHTML(stage, fraction, seconds){
+  const pct = Math.round((fraction || 0) * 100);
+  return `<div class="xprog"><div class="xprog-bar"><i style="width:${pct}%"></i></div><div class="xprog-text"><span>${esc(stage || 'Starting')}…</span><span>${pct}%${seconds ? ' · ' + Math.round(seconds) + ' s' : ''}</span></div></div>`;
+}
+
+async function ingamePreview(){
+  if (!ingameChosen) { msg('pick a skin from the list first', 'err'); return; }
+  if (!cur.actor) { $('#ig_note').textContent = 'This draft has no 3D model selected yet.'; return; }
+  const box = $('#ig_preview');
+  box.innerHTML = progressHTML('Starting', 0);
+  $('#ig_apply').disabled = true;
+  try {
+    const plan = await planWithProgress({
+      source: { kind: 'appearance', catalogueId: ingameChosen.catalogueId, actor: ingameChosen.actor },
+      target: { actor: cur.actor },
+      options: { projection: 'channel', fit: 'parts', bakeColour: true, baseColours: true, maxSize: 1024 },
+    }, (stage, f, s) => { box.innerHTML = progressHTML(stage, f, s); });
+    ingamePlan = plan;
+    const shown = plan.baseColour || (plan.textures && plan.textures[0] && plan.textures[0].name);
+    box.innerHTML = shown
+      ? `<div><img src="/api/transfer/preview?plan=${encodeURIComponent(plan.id)}&name=${encodeURIComponent(shown)}&view=rgb"
+            style="max-width:100%;max-height:340px;image-rendering:pixelated;border-radius:6px;background:#0006">
+         <div class="note" style="margin-top:6px">${esc(shown)} &mdash; the colour map this would give ${esc(String(cur.actor).replace(/\.adr$/i, ''))}.</div></div>`
+      : '<span class="note">This skin produced no colour map to show.</span>';
+    const warn = (plan.notes || []).filter(n => /not placed|not projected|left alone|could not/i.test(n));
+    $('#ig_note').textContent = warn.length ? warn[0] : `solved in ${plan.seconds}s`;
+    $('#ig_apply').disabled = false;
+  } catch (err) {
+    box.innerHTML = `<span class="note" style="color:#e08">${esc(err.message)}</span>`;
+    $('#ig_note').textContent = '';
+  }
+}
+
+async function ingameApply(){
+  if (!ingamePlan) { msg('preview it first so you can see what you are taking', 'err'); return; }
+  $('#ig_apply').disabled = true;
+  $('#ig_note').textContent = 'creating the draft…';
+  try {
+    const out = await api('/api/transfer/draft', { method: 'POST',
+      headers: { 'content-type': 'application/json', 'X-Studio-Token': INGAME_TOKEN },
+      body: JSON.stringify({ planId: ingamePlan.id }) });
+    B.project = out.project;
+    document.querySelector('#ingamewrap')?.remove();
+    renderList();
+    await edit(out.skin);
+    msg(`${ingamePlan.label} applied to ${String(cur.actor || '').replace(/\.adr$/i, '')}`, 'ok');
+  } catch (err) {
+    $('#ig_note').textContent = err.message;
+    $('#ig_apply').disabled = false;
+  }
+}
+
+async function openIngame(){
+  const wrap = ingameDialog();
+  $('#ig_target').textContent = String(cur.actor || '(no model selected)').replace(/\.adr$/i, '');
+  $('#ig_close').onclick = () => { cancelTransfer(); wrap.remove(); };
+  wrap.onclick = e => { if (e.target === wrap) { cancelTransfer(); wrap.remove(); } };
+  $('#ig_same').checked = /^weapons?_/i.test(String(cur.actor || ''));
+  $('#ig_same').onchange = () => ingameRender($('#ig_search').value);
+  $('#ig_prev').onclick = ingamePreview;
+  $('#ig_apply').onclick = ingameApply;
+  $('#ig_search').oninput = e => ingameRender(e.target.value);
+  $('#ig_list').innerHTML = '<div class="note" style="padding:12px">loading the catalogue…</div>';
+  if (!INGAME) {
+    try {
+      const src = await api('/api/transfer/sources');
+      INGAME_TOKEN = src.token || '';
+      INGAME = (src.appearances || []).map(a => ({
+        id: a.id, label: a.label, actor: a.actor, icon: a.icon,
+        catalogueId: String(a.id).replace(/^appearance:/, ''),
+      }));
+    } catch (err) {
+      $('#ig_list').innerHTML = `<div class="note" style="padding:12px;color:#e08">${esc(err.message)}</div>`;
+      return;
+    }
+  }
+  ingameRender('');
+  $('#ig_search').focus();
+}
+
+$('#pick_ingame').onclick = () => openIngame();
+
+// ---------------------------------------------------------------- the game's own animated finishes
+// Every moving Skin_* finish in ActorModelMaterialDefinitions.xml, decoded by the
+// hub with its pattern textures, tints, glow and scroll, the gun it was made for
+// and the cosmetic (ITEM_APPEARANCE data) that gives it its base colours. "Make
+// full skin" runs the transfer engine, which rebuilds all of that on each chosen
+// gun: the effect's parameters retargeted to the gun's size, masks refit to its
+// paint mask, and the cosmetic's colours baked onto its colour map.
+let ANIMS = null, ANIMS_TOKEN = '', ANIM_GUNS = null, animChosen = null, animBusy = false;
+(function(){ const st = document.createElement('style'); st.textContent =
+  `.animsw{position:relative;overflow:hidden;background:#07070a;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px #fff1}
+   .animsw i{position:absolute;inset:0;background-blend-mode:multiply;mix-blend-mode:screen;animation:animscroll linear infinite}
+   @keyframes animscroll{from{background-position:0 0}to{background-position:var(--dx) var(--dy)}}
+   .animcard{display:flex;gap:10px;align-items:center;padding:7px 10px;cursor:pointer;border-bottom:1px solid #fff1}
+   .animcard:hover{background:#ffffff0a}.animcard.on{background:#ffffff16}
+   .animcard b{display:block;font-size:12px;color:#fff;font-weight:600}.animcard small{color:var(--dim);font-size:11px}
+   .animlayers{width:100%;border-collapse:collapse;font-size:12px}.animlayers td{padding:4px 6px;border-top:1px solid #fff1;vertical-align:middle}
+   .animlayers img{width:34px;height:34px;object-fit:cover;border-radius:4px;background:#0006;display:block}
+   .animdot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;box-shadow:inset 0 0 0 1px #fff3}
+   .animguns{display:flex;flex-wrap:wrap;gap:4px 12px;max-height:120px;overflow:auto;font-size:12px}
+   .animchip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 2px}`;
+  document.head.appendChild(st); })();
+
+async function loadAnims(){
+  if (ANIMS) return ANIMS;
+  const r = await api('/api/transfer/presets');
+  ANIMS = r.presets || []; ANIMS_TOKEN = r.token || '';
+  return ANIMS;
+}
+const actorShort = a => String(a || '').replace(/\.adr$/i, '').replace(/^Weapons?_/i, '').replace(/_3P$/i, '');
+
+// A CSS stand-in for the Multiscroll shader: each layer is its pattern texture,
+// multiplied by its tint, added on top (screen), and slid at its own uvScroll.
+function animSwatch(p, size){
+  return `<div class="animsw" style="width:${size}px;height:${size}px">${(p.layers || []).map(l => {
+    const tile = Math.max(10, size / Math.max(0.25, l.tiling[0] || 1)), dur = 10;
+    const moving = Math.abs(l.scroll[0] || 0) + Math.abs(l.scroll[1] || 0) > 1e-4;
+    const glow = Math.min(2.4, 0.8 + Math.log10(1 + (l.brightness || 0)) * 0.75);
+    return `<i style="background-image:url('${texUrl(l.texture, 128)}');background-size:${tile.toFixed(1)}px;background-color:${l.tint};filter:brightness(${glow.toFixed(2)});`+
+      `--dx:${(-(l.scroll[0] || 0) * tile * dur).toFixed(1)}px;--dy:${(-(l.scroll[1] || 0) * tile * dur).toFixed(1)}px;animation-duration:${dur}s;${moving ? '' : 'animation:none'}"></i>`;
+  }).join('')}</div>`;
+}
+
+async function renderAnimChips(){
+  const host = $('#presets'); if (!host) return;
+  host.innerHTML = '<span class="note" style="margin:0">reading the game’s animated finishes…</span>';
+  try {
+    const rows = (await loadAnims()).filter(p => p.weapon && p.shippedOn && p.label === p.shippedOn);
+    host.innerHTML = rows.map(p => `<button class="sm animchip" data-anim="${esc(p.effect)}" title="${esc(p.label)} — ${esc(p.finish)}">${animSwatch(p, 22)}${esc(p.label)}</button>`).join('') +
+      `<button class="sm" data-anim="">All ${ANIMS.length} in-game animations…</button>`;
+  } catch (err) { host.innerHTML = `<span class="note" style="margin:0">${esc(err.message)}</span>`; }
+}
+
+function animDialog(){
+  const wrap = document.createElement('div');
+  wrap.id = 'animwrap';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:center;justify-content:center';
+  wrap.innerHTML = `<div style="background:var(--bg2,#1b1e24);border:1px solid #fff2;border-radius:10px;width:min(1040px,96vw);height:min(720px,94vh);display:flex;flex-direction:column;box-shadow:0 10px 40px #000a">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #fff2">
+        <b style="color:#fff">In-game animations</b><span class="note" id="an_count" style="margin:0"></span>
+        <span style="margin-left:auto"></span><button class="sm" id="an_close">Close</button></div>
+      <div style="display:flex;gap:10px;padding:10px 14px;align-items:center;flex-wrap:wrap">
+        <input id="an_search" type="text" placeholder="fire, ice, gold, unicorn, lava…" style="flex:1;min-width:180px">
+        <select id="an_gun"><option value="">every gun</option></select>
+        <label class="note" style="margin:0;white-space:nowrap"><input type="checkbox" id="an_weapons" checked> Weapon skins only</label></div>
+      <div style="display:flex;flex:1;min-height:0">
+        <div id="an_list" style="width:330px;overflow:auto;border-right:1px solid #fff2"></div>
+        <div id="an_detail" style="flex:1;overflow:auto;padding:14px 16px;min-width:0"></div>
+      </div></div>`;
+  document.body.appendChild(wrap);
+  return wrap;
+}
+
+async function openAnims(effect){
+  const wrap = animDialog();
+  const close = () => { if (animBusy) return; cancelTransfer(); wrap.remove(); };
+  $('#an_close').onclick = close;
+  wrap.onclick = e => { if (e.target === wrap) close(); };
+  $('#an_list').innerHTML = '<div class="note" style="padding:12px">reading the game’s animated finishes…</div>';
+  try { await loadAnims(); } catch (err) { $('#an_list').innerHTML = `<div class="note" style="padding:12px;color:#e08">${esc(err.message)}</div>`; return; }
+  const guns = [...new Set(ANIMS.map(p => p.gun).filter(Boolean))].sort();
+  $('#an_gun').innerHTML = '<option value="">every gun</option>' + guns.map(g => `<option>${esc(g)}</option>`).join('');
+  const render = () => {
+    const q = $('#an_search').value.trim().toLowerCase(), gun = $('#an_gun').value, weapons = $('#an_weapons').checked;
+    const rows = ANIMS.filter(p => (!weapons || p.weapon) && (!gun || p.gun === gun) &&
+      (!q || [p.label, p.finish, p.effect, p.gun, ...(p.layers || []).map(l => l.texture)].join(' ').toLowerCase().includes(q)));
+    $('#an_count').textContent = `${rows.length} of ${ANIMS.length}, decoded from ActorModelMaterialDefinitions.xml`;
+    $('#an_list').innerHTML = rows.map(p => `<div class="animcard${animChosen && animChosen.effect === p.effect ? ' on' : ''}" data-e="${esc(p.effect)}">${animSwatch(p, 54)}
+        <div style="min-width:0"><b>${esc(p.label)}</b><small>${esc(p.gun || 'any model')}${p.label !== p.finish ? ' · ' + esc(p.finish) : ''}</small><br>
+        <small>${(p.layers || []).map(l => `<span class="animdot" style="background:${l.tint}"></span>`).join('')}${p.shippedOn ? 'with its base colours' : 'animation only'}</small></div></div>`).join('')
+      || '<div class="note" style="padding:12px">Nothing matches that.</div>';
+    $('#an_list').querySelectorAll('[data-e]').forEach(n => n.onclick = () => { animChosen = ANIMS.find(p => p.effect === n.dataset.e); render(); animDetail(); });
+  };
+  $('#an_search').oninput = render; $('#an_gun').onchange = render; $('#an_weapons').onchange = render;
+  animChosen = (effect && ANIMS.find(p => p.effect === effect)) || null;
+  if (animChosen && !animChosen.weapon) $('#an_weapons').checked = false;
+  render(); animDetail();
+  $('#an_search').focus();
+}
+
+async function animGuns(){
+  if (ANIM_GUNS) return ANIM_GUNS;
+  const r = await api('/api/transfer/targets');
+  ANIM_GUNS = (r.targets || []).map(t => t.actor).filter(a => /^weapons?_.*_3p\.adr$/i.test(a))
+    .filter((a, i, all) => all.findIndex(b => b.toLowerCase() === a.toLowerCase()) === i).sort((a, b) => actorShort(a).localeCompare(actorShort(b)));
+  return ANIM_GUNS;
+}
+
+async function currentActor(){
+  return cur.actor || (cur.base_item ? (await api('/api/skin/actors?item=' + cur.base_item)).guess : null);
+}
+
+async function animDetail(){
+  const box = $('#an_detail'), p = animChosen;
+  if (!p) { box.innerHTML = '<div class="note">Pick an animation on the left. Each one is a finish the game ships, with the textures, colours and motion it has in game.</div>'; return; }
+  const here = await currentActor();
+  const lay = (p.layers || []).map((l, i) => `<tr><td><img src="${texUrl(l.texture, 64)}"></td><td><b style="color:#fff">Layer ${i + 1}</b><br><small style="color:var(--dim)">${esc(l.texture)}</small></td>
+      <td><span class="animdot" style="background:${l.tint}"></span>${esc(l.tint)}</td><td>glow ×${l.brightness}</td>
+      <td>${Math.abs(l.scroll[0]) + Math.abs(l.scroll[1]) > 1e-4 ? `scrolls ${l.scroll[0]}, ${l.scroll[1]}` : 'still'}</td><td>tiled ${l.tiling[0]} × ${l.tiling[1]}</td></tr>`).join('');
+  box.innerHTML = `<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">${animSwatch(p, 168)}
+      <div style="flex:1;min-width:240px"><div style="font-size:18px;color:#fff;font-weight:600">${esc(p.label)}</div>
+        <div class="note" style="margin:4px 0">${esc(p.finish)} · <code>${esc(p.effect)}</code> (effect ${p.id})</div>
+        <div class="note" style="margin:4px 0">Made for the <b>${esc(p.gun || 'any model')}</b>${p.gun ? ` (${esc(actorShort(p.sourceActor))})` : ' — a tiling pattern, laid out as on the AR-15'}.</div>
+        <div class="note" style="margin:4px 0">${p.shippedOn
+          ? `Base colours from the game's <b>${esc(p.shippedOn)}</b> (item ${esc(p.itemId)}), whose name shares <i>${esc((p.matchedOn || []).join(', '))}</i> with this finish. The game keeps no table from a skin item to its finish (the server sent it), so this pairing is by name.`
+          : 'No cosmetic in the game data carries this finish’s name, so it comes over as the animation alone: the gun keeps its own base colours.'}</div>
+        ${p.flowMap ? `<div class="note" style="margin:4px 0">Flow map <code>${esc(p.flowMap)}</code> bends the motion.</div>` : ''}</div></div>
+    <table class="animlayers" style="margin-top:12px">${lay}</table>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #fff2">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="sm" id="an_try" title="Put the finish on the open draft right now, exactly as the game defines it. Nothing is saved.">Quick try on this gun</button>
+        <span class="note" style="margin:0">animation only, instant, not saved</span></div>
+      <div style="margin-top:12px"><b style="color:#fff">Make the full skin</b> <span class="note" style="margin:0">— effect, every texture, masks refit to each gun, part colours and a baked colour map. One saved draft per gun, ready to Build.</span></div>
+      <div class="animguns" id="an_guns" style="margin-top:8px"><span class="note">loading guns…</span></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
+        <button class="sm primary" id="an_make">Make full skin</button><span class="note" id="an_note" style="margin:0"></span></div>
+      <div id="an_prog" style="margin-top:8px"></div></div>`;
+  $('#an_try').onclick = () => animTry(p);
+  $('#an_make').onclick = () => animMake(p);
+  try {
+    const guns = await animGuns();
+    const first = here ? [here, ...guns.filter(g => g.toLowerCase() !== here.toLowerCase())] : guns;
+    $('#an_guns').innerHTML = first.map(a => `<label><input type="checkbox" value="${esc(a)}" ${here && a === here ? 'checked' : ''}> ${esc(actorShort(a))}${here && a === here ? ' <b>(this draft)</b>' : ''}${a.toLowerCase() === String(p.sourceActor).toLowerCase() ? ' <small style="color:var(--acc2)">made for it</small>' : ''}</label>`).join('');
+  } catch (err) { $('#an_guns').innerHTML = `<span class="note">${esc(err.message)}</span>`; }
+}
+
+function animTry(p){
+  const e = B.effects.find(x => x.name === p.effect);
+  if (!e) { msg('game effect ' + p.effect + ' is not in this install', 'err'); return; }
+  cur.template_effect = e.name; $('#f_tmpl').value = e.name;
+  cur.params = {};                                   // the game's values, nothing overridden
+  cur.anim_parts = Array(partCount()).fill(true);
+  const tint = (p.layers[0] || {}).tint; if (tint) { cur.icon_tint.color = tint; $('#i_color').value = tint; }
+  autoFinishParts(); renderParams(); syncEffect(); readFinishTint(); readMotion(); drawIcon();
+  $('#an_note').textContent = 'On the open draft now. Close this window to look; Make full skin for the colours and textures too.';
+  msg(`${p.label}: the game's ${e.name} (effect ${e.id}) with its own values`, 'ok');
+}
+
+async function animMake(p){
+  if (animBusy) return;
+  const targets = [...document.querySelectorAll('#an_guns input:checked')].map(i => i.value);
+  if (!targets.length) { $('#an_note').textContent = 'Tick at least one gun.'; return; }
+  const here = await currentActor();
+  animBusy = true; $('#an_make').disabled = true;
+  const made = [], failed = [];
+  try {
+    for (const [n, actor] of targets.entries()) {
+      const head = `${n + 1} of ${targets.length} · ${esc(actorShort(actor))}`;
+      try {
+        const plan = await planWithProgress({
+          source: { kind: 'effect', effect: p.effect, actor: p.sourceActor },
+          target: { actor },
+          // maxSize: a first-person model's 2048 map takes ~4x as long to bake for no visible gain on a 3P gun
+          options: { projection: 'channel', fit: 'parts', bakeColour: true, baseColours: true, maxSize: 1024 },
+        }, (stage, f, s) => { $('#an_prog').innerHTML = `<div class="note" style="margin:0 0 4px">${head}</div>` + progressHTML(stage, f, s); });
+        const overrides = { name: `${p.label} — ${actorShort(actor)}` };
+        if (here && actor.toLowerCase() === here.toLowerCase() && cur.base_item) overrides.base_item = cur.base_item;
+        const out = await api('/api/transfer/draft', { method: 'POST',
+          headers: { 'content-type': 'application/json', 'X-Studio-Token': ANIMS_TOKEN },
+          body: JSON.stringify({ planId: plan.id, overrides }) });
+        B.project = out.project;
+        made.push({ actor, skin: out.skin });
+      } catch (err) { failed.push(`${actorShort(actor)}: ${err.message}`); }
+    }
+  } finally { animBusy = false; const b = $('#an_make'); if (b) b.disabled = false; }
+  renderList();
+  $('#an_prog').innerHTML = '';
+  $('#an_note').textContent = `${made.length} skin${made.length === 1 ? '' : 's'} made${failed.length ? ' · failed: ' + failed.join('; ') : ''}`;
+  if (made.length) {
+    const open = made.find(m => here && m.actor.toLowerCase() === here.toLowerCase()) || made[0];
+    document.querySelector('#animwrap')?.remove();
+    await edit(open.skin);
+    msg(`${p.label}: ${made.length} full skin${made.length === 1 ? '' : 's'} saved to your drafts${failed.length ? ' (' + failed.length + ' failed)' : ''}`, failed.length ? 'err' : 'ok');
+  }
+}
+$('#pick_anim').onclick = () => openAnims(null);
+$('#movebtn').onclick = () => {
+  // Skin Transfer already lists every draft as a source; this just walks you there
+  // with yours picked, instead of leaving you to find it among 3,149 entries.
+  showTool('transfer');
+  const kind = $('#xf_kind'), pick = $('#xf_src');
+  if (kind && cur && cur.id) {
+    kind.value = 'project'; kind.dispatchEvent(new Event('change'));
+    setTimeout(() => { if (pick) { pick.value = 'project:' + cur.id; pick.dispatchEvent(new Event('change')); } }, 250);
+  }
+  msg('choose the model to move it onto, then Analyse transfer', 'ok');
+};
+$('#pick_texture').onclick=()=>$('#base_texture_file').click();
+$('#native-textures').onclick=async()=>{
+  const button=$('#native-textures');button.disabled=true;msg('Extracting full-size native colour maps, source DDS and UV guides…');
+  try{const actor=cur.source_catalogue_id||cur.actor||(await api('/api/skin/actors?item='+cur.base_item)).guess;
+    if(!actor)throw Error('Choose a model first');
+    const r=await post('/api/imports/textures',{source:cur.actor_source||'client',actor});
+    download(r.download,'native-skin-textures.zip');msg('Native textures extracted. Edit a PNG in editable/, then use Apply my texture. Saved to '+r.folder,'ok');
+  }catch(e){msg(e.message,'err');}finally{button.disabled=false;}
+};
+async function applyColorTexture(texture){
+  cur.base_color=texture.name;cur.texture_override=true;
+  // Paint and animated overlays would hide the newly applied image.
+  cur.region_colors=qcDefault();cur.anim_parts=Array(partCount()).fill(false);
+  autoFinishParts();syncQC();renderParams();renderCustomTex();renderBaseColor();
+  V.S.baseOnly=false;V.S.regions=false;V.S.mask=false;
+  for(const id of ['v_wire','v_regions','v_mask'])$('#'+id).classList.remove('on');
+  await loadModel();
+  msg(`Applied ${texture.original_name||texture.name} (${texture.w} × ${texture.h}) to the model. Paint overlays cleared; Save keeps this texture.`,'ok');
+}
+$('#base_texture_file').onchange=async e=>{
+  const file=e.target.files[0],draft=cur;if(!file)return;
+  const button=$('#pick_texture');button.disabled=true;msg('Reading '+file.name+'…');
+  try{
+    const texture=await fileToRGBA(file,2048,true);
+    if(cur!==draft)throw Error('The selected skin changed. Choose the texture again for this skin.');
+    texture.name='Custom_'+crypto.randomUUID().replace(/-/g,'')+'_'+file.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9_]+/g,'_').slice(0,70)+'.dds';
+    texture.original_name=file.name;
+    cur.custom_textures.push(texture);await applyColorTexture(texture);
+  }catch(err){msg('Could not apply '+file.name+': '+err.message,'err');}
+  finally{button.disabled=false;e.target.value='';}
+};
+
+function renderBaseColor(){ const el=$('#basecolor'); if(!el) return;
+  el.hidden=!cur.base_color;
+  if(cur.base_color){const texture=cur.custom_textures.find(t=>t.name===cur.base_color);
+    el.innerHTML=(texture?`<img src="${customPreview(texture)}" alt="Applied colour texture" style="width:64px;height:64px;object-fit:contain;float:left;margin:0 10px 8px 0">`:'')+`Applied texture: <b>${esc(texture?.original_name||cur.base_color)}</b>${texture?` · ${texture.w} × ${texture.h}`:''}<br>Mapped to the model's existing UV layout. <button class="sm" id="basecolor_off">Restore original texture</button><div style="clear:both"></div>`;
+  }
+  const off=$('#basecolor_off'); if(off) off.onclick=async()=>{delete cur.base_color;delete cur.texture_override;renderBaseColor();renderCustomTex();await loadModel();msg('Original model colours restored.','ok');}; }
+function renderCustomTex(){
+  $('#customtex').innerHTML=cur.custom_textures.length?'Texture files: '+cur.custom_textures.map(t=>`${esc(t.original_name||t.name)} (${t.w}×${t.h}) ${t.name===cur.base_color?'· applied to model':`<button class="sm" data-apply="${esc(t.name)}">Apply to model</button>`} <button class="sm" data-rm="${esc(t.name)}">remove</button>`).join(' · '):'Advanced texture uploads are added to the parameter list. Use Apply my texture above to change the model colour directly.';
+  $('#customtex').querySelectorAll('[data-apply]').forEach(b=>b.onclick=()=>applyColorTexture(cur.custom_textures.find(t=>t.name===b.dataset.apply)).catch(err=>msg(err.message,'err')));
+  $('#customtex').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{
+    const name=b.dataset.rm;cur.custom_textures=cur.custom_textures.filter(x=>x.name!==name);
+    for(const [key,value] of Object.entries(cur.params))if(value===name)delete cur.params[key];
+    if(cur.base_color===name){delete cur.base_color;delete cur.texture_override;renderBaseColor();await loadModel();}
+    renderParams();renderCustomTex();syncEffect();
+  });
+}
+
+// ---------------------------------------------------------------- icon preview
+function tintPixels(d,t){ const c=t.color, cr=parseInt(c.substr(1,2),16), cg=parseInt(c.substr(3,2),16), cb=parseInt(c.substr(5,2),16); const s=Math.max(0,Math.min(1,t.strength));
+  for(let i=0;i<d.length;i+=4){ const lum=Math.min(1,(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255*t.brightness+t.lift); d[i]=d[i]*(1-s)+cr*lum*s; d[i+1]=d[i+1]*(1-s)+cg*lum*s; d[i+2]=d[i+2]*(1-s)+cb*lum*s; } }
+async function iconCanvas(s){ const c=document.createElement('canvas'); if(s.icon_pixels){ const im=await loadImg(s.icon_pixels.preview||customPreview(s.icon_pixels)); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); return c; }
+  const w=B.weapons.find(x=>x.item_id==s.base_item);
+  // A transfer onto a model that owns no client item has no inventory icon to tint.
+  if(!w&&!s.source_icon) return null;
+  const im=await loadImg(texUrl(s.source_icon||w.icon,256,s.source_icon?s.source_icon_source:'')); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0);
+  const id=x.getImageData(0,0,c.width,c.height); tintPixels(id.data,{...B.tintDefault,...(s.icon_tint||{})}); x.putImageData(id,0,0); return c; }
+async function drawIconInto(cv,s){ const ic=await iconCanvas(s); const x=cv.getContext('2d'); x.clearRect(0,0,cv.width,cv.height); if(!ic) return; const k=Math.min(cv.width/ic.width,cv.height/ic.height); x.drawImage(ic,(cv.width-ic.width*k)/2,(cv.height-ic.height*k)/2,ic.width*k,ic.height*k); }
+function drawIcon(){ drawIconInto($('#iconcv'),cur).catch(e=>msg(e.message,'err')); drawCard(); }
+
+// ---------------------------------------------------------------- DDS decoding (browser side, for full-size weapon textures)
+function decodeDDS(buf){ const dv=new DataView(buf); if(dv.getUint32(0,true)!==0x20534444) throw new Error('not DDS'); const h=dv.getUint32(12,true), w=dv.getUint32(16,true), pf=dv.getUint32(80,true);
+  const cc=String.fromCharCode(dv.getUint8(84),dv.getUint8(85),dv.getUint8(86),dv.getUint8(87)); const out=new Uint8Array(w*h*4); const u8=new Uint8Array(buf,128);
+  if(pf&4){ const mode={DXT1:1,DXT3:2,DXT5:3}[cc]; if(!mode) throw new Error('DDS '+cc); const bs=mode===1?8:16; let p=0; const c565=v=>[((v>>11)&31)*255/31|0,((v>>5)&63)*255/63|0,(v&31)*255/31|0];
+    for(let by=0;by<((h+3)>>2);by++) for(let bx=0;bx<((w+3)>>2);bx++,p+=bs){ const co=mode===1?p:p+8; const c0=u8[co]|(u8[co+1]<<8), c1=u8[co+2]|(u8[co+3]<<8); const a=c565(c0), b=c565(c1); const four=c0>c1||mode!==1;
+      const cs=four?[a,b,[(2*a[0]+b[0])/3|0,(2*a[1]+b[1])/3|0,(2*a[2]+b[2])/3|0],[(a[0]+2*b[0])/3|0,(a[1]+2*b[1])/3|0,(a[2]+2*b[2])/3|0]]:[a,b,[(a[0]+b[0])>>1,(a[1]+b[1])>>1,(a[2]+b[2])>>1],[0,0,0]];
+      let al=null; if(mode===3){ const a0=u8[p],a1=u8[p+1]; const t=[a0,a1]; if(a0>a1) for(let i=1;i<7;i++) t.push(((7-i)*a0+i*a1)/7|0); else { for(let i=1;i<5;i++) t.push(((5-i)*a0+i*a1)/5|0); t.push(0,255); } al=[]; let lo=u8[p+2]|(u8[p+3]<<8)|(u8[p+4]<<16), hi=u8[p+5]|(u8[p+6]<<8)|(u8[p+7]<<16); for(let i=0;i<16;i++){ al.push(t[i<8?(lo>>(3*i))&7:(hi>>(3*(i-8)))&7]); } }
+      for(let i=0;i<16;i++){ const px=bx*4+(i&3), py=by*4+(i>>2); if(px>=w||py>=h) continue; const ix=(u8[co+4+(i>>2)]>>((i&3)*2))&3; const c=cs[ix]; const o=(py*w+px)*4; out[o]=c[0]; out[o+1]=c[1]; out[o+2]=c[2];
+        out[o+3]=mode===3?al[i]:mode===2?((u8[p+(i>>1)]>>((i&1)*4))&15)*17:(!four&&ix===3?0:255); } } }
+  else { const bits=dv.getUint32(88,true);
+    if(bits!==32) throw new Error('uncompressed DDS is '+bits+'-bit; only 32-bit and DXT1/3/5 can be read');
+    for(let i=0;i<w*h;i++){ out[i*4]=u8[i*4+2]; out[i*4+1]=u8[i*4+1]; out[i*4+2]=u8[i*4]; out[i*4+3]=u8[i*4+3]; } }
+  return {w,h,data:out}; }
+
+// ---------------------------------------------------------------- WebGL showcase viewer
+const V=(()=>{
+  const cv=$('#glcv'); const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:true,alpha:true}); gl.getExtension('OES_element_index_uint'); gl.getExtension('OES_standard_derivatives');
+  const VS=`attribute vec3 aPos; attribute vec2 aUV; attribute vec3 aNrm; uniform mat4 uMVP; uniform mat4 uModel; uniform vec3 uCtr; uniform float uInvR; varying vec2 vUV; varying vec3 vN; varying vec3 vP; varying vec3 vO; varying vec3 vM;
+    void main(){ vUV=aUV; vM=aPos; vO=(aPos-uCtr)*uInvR; vN=mat3(uModel)*aNrm; vec4 wp=uModel*vec4(aPos,1.); vP=wp.xyz; gl_Position=uMVP*vec4(aPos,1.); }`;
+  const FS=`#extension GL_OES_standard_derivatives : enable
+    precision highp float; varying vec2 vUV; varying vec3 vN; varying vec3 vP; varying vec3 vO; varying vec3 vM; uniform vec3 uAxU,uAxV;
+    uniform sampler2D uDec; uniform float uDecOn; uniform vec4 uDecT,uDecR; uniform vec3 uDecI,uDecJ,uDecS,uDecM,uDecH; uniform float uFlowMesh; uniform float uPaintBaked;
+    uniform sampler2D uC,uS,uPM,uP1,uP2,uMask,uN,uIDX,uPAL; uniform float uNReg; uniform vec4 uTil,uScr,uOff,uT1,uT2,uSel,uMSO; uniform float uOver,uB1,uB2,uBloom,uTime,uFx,uShowMask,uRoll,uRegions,uNrmOn,uExposure,uMeshId; uniform vec3 uLight,uEye;
+    vec3 toLin(vec3 c){ return pow(max(c,vec3(1e-4)),vec3(2.2)); }
+    vec3 envMap(vec3 r,float rough){ vec3 sky=mix(vec3(0.05,0.053,0.06),vec3(0.36,0.38,0.42),smoothstep(-0.5,0.7,r.y));
+      float k=rough*0.55; float b1=smoothstep(0.80-k,0.985,dot(r,normalize(vec3(0.45,0.78,0.42)))); float b2=smoothstep(0.84-k,0.985,dot(r,normalize(vec3(-0.75,0.30,0.35))));
+      float b3=smoothstep(0.86-k,0.99,dot(r,normalize(vec3(0.1,-0.2,-0.95)))); float strip=pow(max(0.,1.-abs(r.y-0.12)*3.2),2.)*0.22;
+      vec3 c=sky+vec3(1.9,1.85,1.75)*b1+vec3(0.9,1.0,1.15)*b2+vec3(0.8)*b3+vec3(strip); return mix(c,vec3(0.17,0.18,0.20)+0.10*smoothstep(-0.4,0.8,r.y),rough*rough*0.85); }
+    float ggx(float NoH,float a){ float a2=a*a; float d=NoH*NoH*(a2-1.)+1.; return a2/(3.14159*d*d+1e-5); }
+    float smith(float NoV,float NoL,float a){ float k=(a+1.)*(a+1.)/8.; return (NoV/(NoV*(1.-k)+k))*(NoL/(NoL*(1.-k)+k)); }
+    void main(){ if(uRegions>2.5){ vec2 t=fract(vUV); float pu=floor(t.x*4095.+.5), pv=floor(t.y*4095.+.5); gl_FragColor=vec4(floor(pu/16.)/255.,(mod(pu,16.)*16.+floor(pv/256.))/255.,mod(pv,256.)/255.,(255.-uMeshId)/255.); return; } vec3 Ng=normalize(vN); if(dot(Ng,uEye-vP)<0.) Ng=-Ng; vec3 N=Ng;
+      if(uNrmOn>0.5){ vec3 dp1=dFdx(vP), dp2=dFdy(vP); vec2 du1=dFdx(vUV), du2=dFdy(vUV); vec3 dp2p=cross(dp2,Ng), dp1p=cross(Ng,dp1); vec3 T=dp2p*du1.x+dp1p*du2.x; vec3 Bt=dp2p*du1.y+dp1p*du2.y;
+        float inv=inversesqrt(max(max(dot(T,T),dot(Bt,Bt)),1e-12)); vec4 nt=texture2D(uN,vUV); vec2 nxy=vec2(nt.a,nt.g)*2.-1.; float nz=sqrt(max(0.,1.-dot(nxy,nxy))); N=normalize(T*inv*nxy.x+Bt*inv*nxy.y+Ng*nz); }
+      vec3 V=normalize(uEye-vP); float NoV=max(dot(N,V),1e-3);
+      vec3 albedo=toLin(texture2D(uC,vUV).rgb); vec4 sp=texture2D(uS,vUV); vec4 pm=texture2D(uPM,vUV);
+      float metal=clamp(sp.r,0.,1.); float gloss=sp.a; float rough=clamp(1.-gloss*0.93,0.07,1.); float a=rough*rough;
+      // Which part this texel belongs to, read as a level rather than a channel.
+      vec4 ixs=texture2D(uIDX,vUV);
+      float ridx=floor(ixs.r*255.0+0.5)+floor(ixs.g*255.0+0.5)*256.0;
+      // No index map means the three channels of the paint mask ARE the part list:
+      // a hand-authored _PM.dds has no index map, and neither does a server running
+      // code from before it existed. Depending on the texture being there made every
+      // part match nothing and silently removed all paint from the model.
+      if(ridx<0.5) ridx=pm.r>0.5?1.0:(pm.g>0.5?2.0:(pm.b>0.5?3.0:0.0));
+      // The part's colour comes from a 256x1 palette indexed by the part number.
+      // A uniform array and a loop over it cannot go where these models go - 206
+      // parts is 206 vec4s of uniform storage and 206 iterations per fragment -
+      // and a texture lookup is one fetch however many parts there are.
+      vec4 pc = ridx>0.5 ? texture2D(uPAL, vec2((mod(ridx,256.0)+0.5)/256.0,
+                                               (floor(ridx/256.0)+0.5)/256.0)) : vec4(0.);
+      // alpha carries two flags at 64 apart, which NEAREST sampling keeps exact:
+      // 1 = plays the animated finish, 2 = painted, 3 = both.
+      float flags=floor(pc.a*255.0/64.0+0.5);
+      float painted=floor(mod(flags,4.0)/2.0); float animOn=mod(flags,2.0);
+      vec3 partCol=pc.rgb; float partAny=step(0.5,ridx);
+      // Which parts the finish plays on. maskSelector can only name the three
+      // channels of a paint mask, so past three parts it cannot say "this one";
+      // where there is a part index, the per-part flag says it instead.
+      float sel=ridx>0.5?animOn:0.; vec2 muv=(abs(uMSO.x)+abs(uMSO.y)>0.0001)?vUV*uMSO.xy+uMSO.zw:vUV; float mk=texture2D(uMask,muv).r; float m=sel*mk*uFx*(1.-painted*(1.-uOver))*clamp(uB1+uB2,0.,1.);
+      float cr=cos(uRoll), sr=sin(uRoll); mat2 R=mat2(cr,sr,-sr,cr);
+      // quick region colours (solid paint per paint-mask region, keeps the texture's surface detail)
+      float lum0=dot(albedo,vec3(0.3,0.59,0.11)); float det=clamp(0.42+lum0*1.15,0.,1.25);
+      albedo=mix(albedo,toLin(partCol)*det,painted*(1.-uPaintBaked));
+      // A logo the game projects through the model (Unicorn, Ninja, Mr Grimmz): model-space position
+      // -> planar coords -> (coord - translation) / scale, rotated, optionally flipped; it lands on both
+      // sides, the far one mirrored, exactly as in game. Coloured through the decal tint ramp.
+      if(uDecOn>0.5){ float du=dot(vM,uDecI)/uDecR.w, dv=dot(vM,uDecJ)/uDecR.w; float dx=(du-uDecT.x)/uDecT.z, dy=(dv-uDecT.y)/uDecT.w;
+        float rx=dx*uDecR.x-dy*uDecR.y, ry=dx*uDecR.y+dy*uDecR.x; vec2 duv=vec2(uDecR.z>0.5?0.5-rx:0.5+rx,0.5+ry);
+        if(duv.x>=0.&&duv.x<1.&&duv.y>=0.&&duv.y<1.){ vec4 dt=texture2D(uDec,duv); vec3 q=dt.rgb; vec3 rc=(1.-q)*(1.-q)*uDecS+2.*(1.-q)*q*uDecM+q*q*uDecH;
+          albedo=mix(albedo,toLin(clamp(rc,0.,1.)),dt.a); } }
+      // pattern layers: intensity from the textures, hue from the tints (so bright settings never wash out to white)
+      vec2 fuv=uFlowMesh>0.5?vec2(dot(vO,uAxU),dot(vO,uAxV))*0.5+0.5:vUV; vec4 s1=texture2D(uP1,R*(fuv*uTil.xy)+uScr.xy*uTime+uOff.xy), s2=texture2D(uP2,fuv*uTil.zw+uScr.zw*uTime+uOff.zw); vec3 r1=toLin(s1.rgb)*s1.a; vec3 r2=toLin(s2.rgb)*s2.a;
+      float i1=dot(r1,vec3(0.3,0.59,0.11)), i2=dot(r2,vec3(0.3,0.59,0.11)); float w1=uB1/max(uB1+uB2,1e-4);
+      vec3 c1=mix(toLin(uT1.rgb),toLin(uT1.rgb)*r1/max(i1,1e-3),0.5), c2=mix(toLin(uT2.rgb),toLin(uT2.rgb)*r2/max(i2,1e-3),0.5);
+      float inten=clamp(i1*w1+i2*(1.-w1),0.,1.); float k1=i1*w1+0.02*w1+1e-4, k2=i2*(1.-w1)+0.02*(1.-w1)+1e-4; vec3 hue=(c1*k1+c2*k2)/(k1+k2);
+      float glow=clamp((uB1+uB2)/max(uBloom,1.)/45.,0.,1.4);
+      vec3 fxAlb=clamp(hue*(0.5+0.5*inten),0.,1.); vec3 fx=hue*inten*glow;
+      // Approximate emission; retain the authored intensity and bloom control instead of hiding it behind a fixed 0.06 multiplier.
+      fx=(r1*toLin(uT1.rgb)*uT1.a*uB1+r2*toLin(uT2.rgb)*uT2.a*uB2)/max(uBloom,1.);
+      vec3 F0=mix(vec3(0.04),albedo,metal); vec3 diffc=albedo*(1.-metal);
+      vec3 col=vec3(0.);
+      for(int i=0;i<2;i++){ vec3 L=i==0?normalize(uLight):normalize(vec3(-uLight.x*0.8,0.25,-0.35+uLight.z*0.2)); vec3 lc=i==0?vec3(1.7,1.65,1.55):vec3(0.4,0.45,0.55);
+        float NoL=max(dot(N,L),0.); vec3 H=normalize(L+V); float NoH=max(dot(N,H),0.); float VoH=max(dot(V,H),0.); vec3 F=F0+(1.-F0)*pow(1.-VoH,5.);
+        vec3 spec=F*ggx(NoH,a)*smith(NoV,max(NoL,1e-3),rough)/(4.*NoV*max(NoL,1e-3)+1e-4); col+=(diffc/3.14159*(1.-F)+spec)*lc*NoL; } vec3 dbgL=col;
+      vec3 Fe=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-NoV,5.); col+=diffc*mix(vec3(0.10,0.105,0.12),vec3(0.30,0.32,0.36),N.y*0.5+0.5); col+=envMap(reflect(-V,N),rough)*Fe*(0.55+0.45*metal);
+      col+=fx*m;
+      if(uShowMask>4.5){ gl_FragColor=vec4(uShowMask>7.5?Fe:(uShowMask>6.5?dbgL*0.5:(uShowMask>5.5?col*0.5:F0)),1.); return; }
+      if(uShowMask>2.5){ gl_FragColor=vec4(uShowMask>3.5?vec3(metal,rough,m):(uShowMask>2.9?albedo:hue),1.); return; }
+      if(uShowMask>0.5){ col=mix(vec3(0.012),vec3(1.,0.55,0.03),m/max(uFx,0.001)); }
+      if(uRegions>0.5){ float h=(ridx-1.)/max(uNReg,1.); vec3 rc=clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);
+        float dl=0.3+0.7*max(dot(N,normalize(uLight)),0.); col=mix(vec3(0.04)*dl,rc*dl,clamp(partAny,0.,1.)); }
+      col*=uExposure; col=(col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14);
+      vec3 outc=pow(clamp(col,0.,1.),vec3(1./2.2)); if(uRegions>1.5) outc=vec3(mod(ridx,256.)/255.,floor(ridx/256.)/255.,0.);
+      gl_FragColor=vec4(outc,1.); }`;
+  const sh=(t,s)=>{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const prog=gl.createProgram(); gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(prog); gl.useProgram(prog);
+  const U={}; for(const n of ['uMVP','uModel','uC','uS','uPM','uP1','uP2','uMask','uTil','uScr','uOff','uT1','uT2','uSel','uMSO','uNReg','uIDX','uPAL','uOver','uCtr','uInvR','uAxU','uAxV','uFlowMesh','uPaintBaked','uB1','uB2','uBloom','uTime','uFx','uShowMask','uRoll','uRegions','uNrmOn','uExposure','uN','uLight','uEye','uMeshId','uDec','uDecOn','uDecT','uDecR','uDecI','uDecJ','uDecS','uDecM','uDecH']) U[n]=gl.getUniformLocation(prog,n);
+  const A={pos:gl.getAttribLocation(prog,'aPos'),uv:gl.getAttribLocation(prog,'aUV'),nrm:gl.getAttribLocation(prog,'aNrm')};
+  const solid=(r,g,b,a=255)=>{ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([r,g,b,a])); return t; };
+  const WHITE=solid(255,255,255), GREY=solid(128,128,128), BLACK=solid(0,0,0), FLATN=solid(128,128,255,128), DEFSPEC=solid(0,255,0,90);
+  const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+  const texCache=new Map(); const pot=n=>(n&(n-1))===0;
+  // An index texture stores a part NUMBER, not a colour, so it must never be
+  // filtered or mipmapped: averaging 3 and 5 gives 4, which is a different part,
+  // and a mip chain does that across the whole surface as soon as the model is
+  // not filling the screen. Everything else still wants smooth filtering.
+  function upload(w,h,data,exact){ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+    if(exact){ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); return t; }
+    if(pot(w)&&pot(h)){ gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); if(aniso) gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT); }
+    else { gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); } return t; }
+  async function texture(name,custom,exact,source=assetSource){ if(!name) return null; const k=(exact?'exact:':'')+(source||'client')+':'+name.toLowerCase();
+    // Match on the texture's own name. `k` is the CACHE key and carries a source
+    // prefix, so comparing a name against it never matched - which meant a skin's
+    // own uploaded or transferred maps were never found, and the viewer quietly
+    // showed the model's shipped colours instead of the skin being edited.
+    const c=custom&&custom.find(x=>String(x.name).toLowerCase()===name.toLowerCase());
+    if(c){ const key='custom:'+k+':'+c.rgba; if(texCache.has(key)) return texCache.get(key); const bin=atob(c.rgba); const d=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) d[i]=bin.charCodeAt(i); const t=upload(c.w,c.h,d,exact); texCache.set(key,t); return t; }
+    if(texCache.has(k)) return texCache.get(k);
+    const pr=(async()=>{ try{ const r=await fetch(`/api/skin/raw?name=${encodeURIComponent(name)}&max=2048${source?'&source='+encodeURIComponent(source):''}`); if(!r.ok){texCache.delete(k);throw new Error('Texture unavailable: '+name+' ('+(source||'client')+')');} const img=decodeDDS(await r.arrayBuffer()); return upload(img.w,img.h,img.data,exact); }catch(e){ texCache.delete(k); console.warn('texture',name,e); return null; } })(); texCache.set(k,pr); return pr; }
+  let palTex=null;
+  function setPalette(colours){
+    // One texel per part in a 256x256 grid, so the part number is not capped at a
+    // byte: rgb is the colour, alpha packs "painted" and "plays the finish".
+    const d=new Uint8Array(256*256*4);
+    for(let i=0;i<colours.length && i+1<256*256;i++){ const c=colours[i]; const at=(i+1)*4;
+      d[at]=c[0]; d[at+1]=c[1]; d[at+2]=c[2]; d[at+3]=c[3]; }
+    if(!palTex){ palTex=gl.createTexture(); }
+    gl.bindTexture(gl.TEXTURE_2D,palTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,d);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  }
+  let decal=null;   // {tex, t:[tx,ty,sx,sy], r:[cos,sin,flip,size], i:[..], j:[..], s,m,h}
+  let meshes=[], center=[0,0,0], radius=1, tex={}, meshTex=[], fxTex={}, P={til:[1,1,1,1],scr:[0,0,0,0],off:[0,0,0,0],t1:[1,1,1,1],t2:[1,1,1,1],sel:[0,0,0,0],b1:1,b2:1,bloom:1,roll:0,nreg:3};
+  const S={yaw:0.6,pitch:0.15,dist:2.6,panX:0,panY:0,spin:true,fx:true,mask:false,baseOnly:false,regions:false,normals:true,exposure:1.0,light:0.9,bg:'studio'}; let pickMode=false;
+  function setModel(m){ S.visibleMeshes=null; for(const o of meshes){ gl.deleteBuffer(o.pos); gl.deleteBuffer(o.uv); gl.deleteBuffer(o.nrm); gl.deleteBuffer(o.idx); } meshes=[]; let mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9]; const allPos=[];
+    const b64=(s,T)=>{ const bin=atob(s); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new T(u.buffer); };
+    for(const me of m.meshes){ const pos=b64(me.positions,Float32Array); allPos.push(pos); const idx=b64(me.indices,Uint32Array), uv=me.uvs?b64(me.uvs,Float32Array):new Float32Array(pos.length/3*2); const nrm=new Float32Array(pos.length);
+      for(let i=0;i<idx.length;i+=3){ const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3; const ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2]; const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx; for(const k of [a,b,c]){ nrm[k]+=nx; nrm[k+1]+=ny; nrm[k+2]+=nz; } }
+      for(let i=0;i<pos.length;i+=3){ const l=Math.hypot(nrm[i],nrm[i+1],nrm[i+2])||1; nrm[i]/=l; nrm[i+1]/=l; nrm[i+2]/=l; for(let k=0;k<3;k++){ mn[k]=Math.min(mn[k],pos[i+k]); mx[k]=Math.max(mx[k],pos[i+k]); } }
+      const mk=(d,t=gl.ARRAY_BUFFER)=>{ const b=gl.createBuffer(); gl.bindBuffer(t,b); gl.bufferData(t,d,gl.STATIC_DRAW); return b; };
+      meshes.push({pos:mk(pos),uv:mk(uv),nrm:mk(nrm),idx:mk(idx,gl.ELEMENT_ARRAY_BUFFER),count:idx.length}); }
+    center=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2]; { const ext=[0,1,2].map(k=>mx[k]-mn[k]); const ord=[0,1,2].sort((a,b)=>ext[b]-ext[a]); axU=[0,0,0]; axV=[0,0,0]; axU[ord[0]]=1; axV[ord[1]]=1; V_meshLen=ext[ord[0]]; } radius=Math.max(0.001,Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2);
+    // For the in-game icon pose: guns are Y-up and run along their longer horizontal axis; the
+    // stock is the taller end (skin_transfer._stock_end - the MP7 runs the other way round).
+    { const along=(mx[0]-mn[0])>=(mx[2]-mn[2])?0:2, span=mx[along]-mn[along]||1; const tall=(a0,a1)=>{ let lo=1e9,hi=-1e9; for(const p of allPos) for(let i=0;i<p.length;i+=3){ const a=p[i+along]; if(a>=a0&&a<=a1){ lo=Math.min(lo,p[i+1]); hi=Math.max(hi,p[i+1]); } } return hi>lo?hi-lo:0; };
+      iconInfo={along,stock:tall(mx[along]-span*.25,mx[along])>tall(mn[along],mn[along]+span*.25)?1:-1}; } }
+  let axU=[1,0,0], axV=[0,1,0], V_meshLen=1, iconInfo={along:2,stock:1};
+  const ortho=(h,n,f,asp=1)=>new Float32Array([1/(h*asp),0,0,0, 0,1/h,0,0, 0,0,-2/(f-n),0, 0,0,-(f+n)/(f-n),1]);
+  // The in-game inventory icon pose, measured from the KotK depot's own skin icons: a side view,
+  // muzzle to the upper left and stock to the lower right, tilted ~44 degrees (~33 for the long
+  // AR-15), orthographic, filling the square with a ~3% margin on a transparent background.
+  // muzzleRight: the kill-feed pose - level side view, muzzle to the right, stock to the left.
+  function iconCam(tiltDeg,half,ox,oy,asp=1,muzzleRight=false){ const a=iconInfo.along, rx=[0,0,0]; rx[a]=muzzleRight?-iconInfo.stock:iconInfo.stock; const ry=[0,1,0];
+    const rz=[rx[1]*ry[2]-rx[2]*ry[1], rx[2]*ry[0]-rx[0]*ry[2], rx[0]*ry[1]-rx[1]*ry[0]];
+    const basis=new Float32Array([rx[0],ry[0],rz[0],0, rx[1],ry[1],rz[1],0, rx[2],ry[2],rz[2],0, 0,0,0,1]);
+    const t=-tiltDeg*Math.PI/180, spin=new Float32Array([Math.cos(t),Math.sin(t),0,0, -Math.sin(t),Math.cos(t),0,0, 0,0,1,0, 0,0,0,1]);
+    return {model:mul(spin,mul(basis,trans(-center[0],-center[1],-center[2]))), view:trans(ox,oy,-3*radius), proj:ortho(half,radius*.2,radius*6,asp)}; }
+  const mul=(a,b)=>{ const o=new Float32Array(16); for(let r=0;r<4;r++) for(let c=0;c<4;c++){ let s=0; for(let k=0;k<4;k++) s+=a[k*4+r]*b[c*4+k]; o[c*4+r]=s; } return o; };
+  const persp=(fov,asp,n,f)=>{ const t=1/Math.tan(fov/2); return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0]); };
+  const rotY=a=>new Float32Array([Math.cos(a),0,-Math.sin(a),0, 0,1,0,0, Math.sin(a),0,Math.cos(a),0, 0,0,0,1]); const rotX=a=>new Float32Array([1,0,0,0, 0,Math.cos(a),Math.sin(a),0, 0,-Math.sin(a),Math.cos(a),0, 0,0,0,1]);
+  const trans=(x,y,z)=>new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]);
+  const BG={studio:[.075,.082,.1,1],dark:[.02,.02,.025,1],light:[.78,.8,.84,1],green:[0,.85,0,1]};
+  function draw(ts,transparent,cam){ const w=cv.clientWidth|0,h=cv.clientHeight|0; if(!transparent&&(cv.width!==w||cv.height!==h)&&w>0&&h>0){ cv.width=w; cv.height=h; } gl.viewport(0,0,cv.width,cv.height);
+    const bg=transparent?[0,0,0,0]:BG[S.bg]; gl.clearColor(bg[0],bg[1],bg[2],bg[3]); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); if(!meshes.length) return;
+    const aspFit=Math.max(1,cv.height/cv.width); const model=cam?cam.model:mul(rotX(S.pitch),mul(rotY(S.yaw),trans(-center[0],-center[1],-center[2]))); const view=cam?cam.view:trans(S.panX*radius,S.panY*radius,-S.dist*radius*aspFit); const mvp=mul(cam?cam.proj:persp(0.62,cv.width/cv.height,radius*0.05,radius*40),mul(view,model));
+    gl.uniformMatrix4fv(U.uMVP,false,mvp); gl.uniformMatrix4fv(U.uModel,false,mul(view,model)); gl.uniform3f(U.uLight,Math.sin(S.light)*0.8,0.62,Math.cos(S.light)*0.8+0.25); gl.uniform3f(U.uEye,0,0,0);
+    const bind=(unit,loc,t,fb)=>{ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,t||fb); gl.uniform1i(loc,unit); };
+    bind(0,U.uC,tex.color,GREY); bind(1,U.uS,tex.spec,DEFSPEC); bind(6,U.uN,tex.normal,FLATN); bind(2,U.uPM,tex.paintmask,WHITE); bind(3,U.uP1,fxTex.p1,WHITE); bind(4,U.uP2,fxTex.p2,WHITE); bind(5,U.uMask,fxTex.mask,WHITE); bind(7,U.uIDX,tex.index,BLACK); bind(8,U.uPAL,palTex,BLACK); bind(9,U.uDec,decal&&decal.tex,BLACK);
+    gl.uniform1f(U.uDecOn,decal&&decal.tex&&!S.baseOnly?1:0); if(decal){ gl.uniform4fv(U.uDecT,decal.t); gl.uniform4fv(U.uDecR,decal.r); gl.uniform3fv(U.uDecI,decal.i); gl.uniform3fv(U.uDecJ,decal.j); gl.uniform3fv(U.uDecS,decal.s); gl.uniform3fv(U.uDecM,decal.m); gl.uniform3fv(U.uDecH,decal.h); }
+    gl.uniform4fv(U.uTil,P.til); gl.uniform4fv(U.uScr,P.scr); gl.uniform4fv(U.uOff,P.off); gl.uniform4fv(U.uT1,P.t1); gl.uniform4fv(U.uT2,P.t2); gl.uniform4fv(U.uSel,P.sel); gl.uniform4fv(U.uMSO,P.mso||[0,0,0,0]); gl.uniform1f(U.uNReg,P.nreg||3); gl.uniform1f(U.uOver,P.over?1:0); gl.uniform3f(U.uCtr,center[0],center[1],center[2]); gl.uniform1f(U.uInvR,1/radius); gl.uniform3fv(U.uAxU,axU); gl.uniform3fv(U.uAxV,axV); gl.uniform1f(U.uFlowMesh,P.flowMesh?1:0); gl.uniform1f(U.uB1,P.b1); gl.uniform1f(U.uB2,P.b2); gl.uniform1f(U.uBloom,P.bloom); gl.uniform1f(U.uRoll,P.roll);
+    gl.uniform1f(U.uTime,ts/1000); gl.uniform1f(U.uFx,S.fx&&!S.baseOnly?1:0); gl.uniform1f(U.uShowMask,+S.mask); gl.uniform1f(U.uRegions,pickMode==='uv'?3:pickMode?2:(S.regions?1:0)); gl.uniform1f(U.uNrmOn,S.normals?1:0); gl.uniform1f(U.uExposure,S.exposure);
+    for(const [mi,m] of meshes.entries()){ if(S.visibleMeshes&&!S.visibleMeshes.includes(mi))continue; gl.uniform1f(U.uPaintBaked,layerPaintBaked.get(mi)?1:0);gl.uniform1f(U.uMeshId,mi);const mt=meshTex[mi]||tex; bind(0,U.uC,mt.color,GREY);bind(1,U.uS,mt.spec,DEFSPEC);bind(6,U.uN,mt.normal,FLATN); gl.bindBuffer(gl.ARRAY_BUFFER,m.pos); gl.enableVertexAttribArray(A.pos); gl.vertexAttribPointer(A.pos,3,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ARRAY_BUFFER,m.uv); gl.enableVertexAttribArray(A.uv); gl.vertexAttribPointer(A.uv,2,gl.FLOAT,false,0,0);
+      gl.bindBuffer(gl.ARRAY_BUFFER,m.nrm); gl.enableVertexAttribArray(A.nrm); gl.vertexAttribPointer(A.nrm,3,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.idx); gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0); } }
+  // Orbit like a modern DCC viewport: grabbing the model pauses the turntable,
+  // releasing keeps a little momentum, and zoom eases toward its target instead
+  // of jumping. Deltas are applied to S directly so camera presets, which also
+  // write S, never fight a separate target.
+  const inertia={yaw:0,pitch:0,zoom:1};
+  const pauseSpin=()=>{ if(S.spin){ S.spin=false; $('#v_spin')?.classList.remove('on'); } };
+  let last=0; function loop(ts){ requestAnimationFrame(loop); if($('#tool-skin').style.display==='none'){ last=ts; return; } const dt=Math.min(0.05,(ts-last)/1000||0); last=ts;
+    if(S.spin) S.yaw+=dt*0.5;
+    if(!drag&&(Math.abs(inertia.yaw)>1e-4||Math.abs(inertia.pitch)>1e-4)){ S.yaw+=inertia.yaw; S.pitch=Math.max(-1.5,Math.min(1.5,S.pitch+inertia.pitch)); const k=Math.pow(0.0025,dt); inertia.yaw*=k; inertia.pitch*=k; }
+    if(Math.abs(inertia.zoom-1)>1e-4){ const step=Math.pow(inertia.zoom,Math.min(1,dt*14)); S.dist=Math.max(0.15,Math.min(20,S.dist*step)); inertia.zoom/=step; }
+    draw(ts,false); } requestAnimationFrame(loop);
+  let drag=null; cv.addEventListener('mousedown',e=>{ const pan=e.button===2||e.button===1||(e.button===0&&e.shiftKey); drag={x:e.clientX,y:e.clientY,pan}; inertia.yaw=inertia.pitch=0; e.preventDefault(); cv.focus({preventScroll:true}); }); cv.addEventListener('contextmenu',e=>e.preventDefault());
+  window.addEventListener('mouseup',()=>{ drag=null; cv.classList.remove('orbiting','panning'); }); window.addEventListener('mousemove',e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(!dx&&!dy) return; drag.x=e.clientX; drag.y=e.clientY; pauseSpin(); cv.classList.add(drag.pan?'panning':'orbiting');
+    if(drag.pan){ const k=S.dist/Math.max(200,cv.clientHeight)*1.1; S.panX+=dx*k; S.panY-=dy*k; } else { S.yaw+=dx*0.008; S.pitch=Math.max(-1.5,Math.min(1.5,S.pitch+dy*0.008)); inertia.yaw=dx*0.008*0.35; inertia.pitch=dy*0.008*0.35; } });
+  cv.addEventListener('wheel',e=>{ const d=e.deltaMode===1?e.deltaY*16:e.deltaY; inertia.zoom*=Math.exp(Math.max(-1,Math.min(1,d/500))); e.preventDefault(); },{passive:false});
+  function pick(clientX,clientY){ const r=cv.getBoundingClientRect(); const x=Math.round((clientX-r.left)/r.width*cv.width), y=Math.round((1-(clientY-r.top)/r.height)*cv.height); pickMode=true; draw(performance.now(),true); const px=new Uint8Array(4); gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); pickMode=false; draw(performance.now(),false); if(px[3]<10) return -1; const n=px[0]+px[1]*256; return n>=1?n-1:-1; }
+  let downAt=null; cv.addEventListener('mousedown',e=>{ downAt={x:e.clientX,y:e.clientY,b:e.button}; }); cv.addEventListener('mouseup',e=>{ if(!downAt||downAt.b!==0||Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>4) return; const ch=pick(e.clientX,e.clientY); if(ch>=0&&window.onPartClick) window.onPartClick(ch); }); cv.addEventListener('dblclick',e=>{ const ch=pick(e.clientX,e.clientY); if(ch>=0&&window.onRegionPick) window.onRegionPick(ch,e.shiftKey); });
+  const layerTextures=new Map(),layerOriginals=new Map(),layerPaintBaked=new Map();
+  // Texture coordinate under the cursor, for painting on the model: a pick pass
+  // writes 12-bit U and V into RGB and the mesh index into alpha.
+  function pickUV(clientX,clientY){ const r=cv.getBoundingClientRect(); const x=Math.round((clientX-r.left)/r.width*cv.width), y=Math.round((1-(clientY-r.top)/r.height)*cv.height); pickMode='uv'; draw(performance.now(),true); const px=new Uint8Array(4); gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); pickMode=false; draw(performance.now(),false); if(px[3]<10) return null; const u=px[0]*16+(px[1]>>4), v=(px[1]&15)*256+px[2]; return {u:u/4095,v:v/4095,mesh:255-px[3]}; }
+  return {pickUV,projectionCamera(){const w=cv.clientWidth,h=cv.clientHeight,model=mul(rotX(S.pitch),mul(rotY(S.yaw),trans(-center[0],-center[1],-center[2]))),view=trans(S.panX*radius,S.panY*radius,-S.dist*radius*Math.max(1,h/w));return {matrix:Array.from(mul(persp(.62,w/h,radius*.05,radius*40),mul(view,model))),width:w,height:h,radius,visibleMeshes:S.visibleMeshes};},restoreLayerColors(ids){for(const [i,t] of layerOriginals){if((!ids||ids.includes(i))&&meshTex[i]){meshTex[i].color=t;layerPaintBaked.delete(i);}}},setLayerColor(ids,cv,paintBaked=false){const ctx=cv.getContext('2d');for(const i of ids){layerPaintBaked.set(i,paintBaked);if(!layerOriginals.has(i))layerOriginals.set(i,(meshTex[i]||tex).color);if(layerTextures.has(i))gl.deleteTexture(layerTextures.get(i));const t=upload(cv.width,cv.height,ctx.getImageData(0,0,cv.width,cv.height).data);layerTextures.set(i,t);meshTex[i]={...(meshTex[i]||tex),color:t};}},get meshLen(){ return V_meshLen; },S,P,setModel,texture,async imageTexture(url,exact=false){const im=await loadImg(url);const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;const ctx=cv.getContext('2d');ctx.drawImage(im,0,0);return upload(cv.width,cv.height,ctx.getImageData(0,0,cv.width,cv.height).data,exact);},pick,setPalette,setTextures:(t,perMesh=[])=>{for(const t of layerTextures.values())gl.deleteTexture(t);layerTextures.clear();layerOriginals.clear();layerPaintBaked.clear();tex=t;meshTex=perMesh;},setFx:t=>{fxTex=t;},setDecal:d=>{decal=d;},resetView(){ Object.assign(S,{yaw:0.6,pitch:0.15,dist:2.6,panX:0,panY:0}); Object.assign(inertia,{yaw:0,pitch:0,zoom:1}); },
+    snapshot(w,h,transparent,cam){ const ow=cv.width,oh=cv.height; cv.width=w; cv.height=h; draw(performance.now(),transparent,cam); const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(cv,0,0); cv.width=ow; cv.height=oh; return c; },
+    // The inventory icon as the game frames its own: render once, measure the opaque pixels, then
+    // re-render scaled and centred so the gun fills the square less `margin` on its longest side.
+    iconShot(size=256,tiltDeg=44,margin=0.03,height=size,muzzleRight=false){ if(!meshes.length) return null; const W=size,H=height,asp=W/H,half0=radius;
+      const box=c=>{ const d=c.getContext('2d').getImageData(0,0,W,H).data; let x0=W,y0=H,x1=-1,y1=-1; for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(d[(y*W+x)*4+3]>24){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } return x1<0?null:{x0,y0,x1,y1}; };
+      const b=box(this.snapshot(W,H,true,iconCam(tiltDeg,half0,0,0,asp,muzzleRight))); if(!b) return null;
+      const k=(1-2*margin)/Math.max((b.x1-b.x0+1)/W,(b.y1-b.y0+1)/H);
+      const cx=((b.x0+b.x1+1)/2/W)*2-1, cy=1-((b.y0+b.y1+1)/2/H)*2;
+      return this.snapshot(W,H,true,iconCam(tiltDeg,half0/k,-cx*half0*asp,-cy*half0,asp,muzzleRight)); },
+    // The kill-feed icon: level side view, muzzle right, stock left, in a wide strip.
+    killfeedShot(width=512,height=180){ return this.iconShot(width,0,0.03,height,true); },canvas:cv}; })();
+
+let modelToken=0;
+// A transferred logo that the game projects through the model (decal_overlay on the draft,
+// written by the transfer): drawn live by the viewer's shader, as the game draws it.
+async function liveDecal(ov,token){
+  const p=ov.parameters||{}, f=(n,d)=>{ const r=p[n]||{}; return [0,1,2,3].map(i=>{ const v=r['FLOAT'+(i+1)+'_DEFAULT']; return v==null?d[i]:+v; }); };
+  const on=n=>!!(p[n]&&p[n].BOOLEAN_DEFAULT);
+  const axes=on('DecalTintUsePlanarFront')?[1,0]:on('DecalTintUsePlanarTop')?[0,2]:[1,2];
+  const t=f('DecalTintTranslation',[0,0,0,0]), s=f('DecalTintScale',[1,1,0,0]), a=f('DecalTintRotation',[0,0,0,0])[0], size=f('DecalTintModelSize',[100,0,0,0])[0]*0.01;
+  const mask=k=>[0,1,2].map(x=>x===k?1:0);
+  const tx=await V.texture(ov.texture,null,false,''); if(token!==modelToken) return;
+  V.setDecal({tex:tx,t:[t[0],t[1],s[0],s[1]],r:[Math.cos(a),Math.sin(a),on('DecalTintFlipU')?1:0,Math.max(1e-6,size)],i:mask(axes[0]),j:mask(axes[1]),
+    s:f('DecalTintShadow',[0,0,0,0]).slice(0,3),m:f('DecalTintMidtone',[.5,.5,.5,0]).slice(0,3),h:f('DecalTintHighlight',[1,1,1,0]).slice(0,3)});
+}
+async function loadModel(){ window.SkinStudio?.beginLoad(); const token=++modelToken; $('#vload').hidden=false; $('#vload').textContent='loading model…';
+  try{ let actor=cur.actor; if(!actor){ actor=(await api('/api/skin/actors?item='+cur.base_item)).guess; if(actor&&$('#v_variant').value==='1p'){ const fp=actor.replace(/_3p\.adr$/i,'.adr'); if(B.actors.includes(fp)) actor=fp; } } if(!actor) throw new Error('no 3D model found for this base weapon; pick one in "3D model"');
+    assetSource = cur?.actor_source && cur.actor_source!=='client' ? cur.actor_source : ''; const modelSource=assetSource;
+    const want=cur.part_count||3;
+    // A cosmetic's colours are composed on the hub the first time it is opened
+    // (cached on disk after that); say so rather than showing a bare "loading".
+    const slow=setTimeout(()=>{ if(token===modelToken&&!$('#vload').hidden) $('#vload').textContent=cur.source_catalogue_id
+      ? 'loading model… composing this cosmetic’s colours on the hub (first open only, up to ~15 s)'
+      : 'loading model… still waiting for the hub'; },4000);
+    let m; try{ m=await api('/api/skin/model?actor='+encodeURIComponent(cur.source_catalogue_id||actor)+(assetSource?'&source='+assetSource:'')+'&regions='+want+(cur.native_import?'&native=1':'')); } finally { clearTimeout(slow); } if(token!==modelToken) return;
+    const meshEdit=cur.model_edits?.[m.mesh];if(meshEdit){const checked=await post('/api/skin/weapon-import',{source:cur.actor_source||'client',actor:m.actor,obj:meshEdit.obj,maxDistance:meshEdit.maxDistance,regions:cur.part_count||3});if(token!==modelToken)return;m={...m,meshes:checked.meshes,bbox:checked.bbox,customMask:checked.maskPNG,customIndex:checked.indexPNG,indexMap:checked.indexPNG,regions:checked.maskReport.regions.map(r=>r.shareOfUvArea),generatedPaintMask:checked.maskReport};}
+    window.lastRegions=m.regions||[]; window.lastMotion=m.motion||null; window.lastIndexMap=m.indexMap||null;
+    window.lastPieces=(m.generatedPaintMask&&m.generatedPaintMask.parts)||null; syncQC(); V.setModel(m); $('#meshinfo').textContent=`${m.mesh} · ${m.meshes.reduce((n,x)=>n+x.vertices,0).toLocaleString()} verts${m.meshes.some(x=>!x.uvs)?' · no UVs found':''}`;
+    [0,1,2].forEach(i=>{ $('#rg'+i).textContent=m.regions?`(${Math.round(m.regions[i]*100)}% of texture)`:''; }); if(cur.native_import)msg('Original source materials loaded. Save the draft or build its native assets.','ok');else if(!m.regions)msg('This model has no paint mask.','ok');
+    V.setDecal(null); if(cur&&cur.decal_overlay&&!cur.native_import) liveDecal(cur.decal_overlay,token).catch(e=>console.warn('logo',e));
+    $('#vload').textContent='loading textures…'; const t={}; for(const k of ['color','spec','paintmask','normal']) t[k]=await V.texture(m.textures[k],null,false,modelSource);
+    t.index=m.customIndex?await V.imageTexture(m.customIndex,true):m.indexMap?await V.texture(m.indexMap,null,true,modelSource):null;if(m.customMask)t.paintmask=await V.imageTexture(m.customMask,true);   // exact: it holds part numbers
+    // A transferred skin carries its own base colour map; the model's installed one
+    // has none of the skin's part colours on it.
+    if(cur&&cur.base_color)t.color=await V.texture(cur.base_color,cur.custom_textures,false,modelSource)||t.color; const perMesh=await Promise.all((m.meshTextures||[]).map(async (names,mi)=>{const mt={...t};for(const k of ['color','spec','normal']){if(names[k])mt[k]=await V.texture(names[k],null,false,modelSource);}if(cur?.base_color)mt.color=t.color;if(m.appearancePreview?.[mi]&&!cur?.base_color)mt.color=await V.imageTexture(m.appearancePreview[mi]);return mt;}));if(meshEdit?.neutralSurfaceMaps){t.normal=null;t.spec=null;for(const mt of perMesh){mt.normal=null;mt.spec=null;}}if(token!==modelToken)return;V.setTextures(t,perMesh); cur._pm=m.textures.paintmask||''; $('#vload').hidden=true; await syncEffect();if(token!==modelToken)return; readMotion(); if(window.SkinStudio)await SkinStudio.modelLoaded(m);
+  }catch(err){if(token===modelToken){$('#vload').textContent=err.message;window.SkinStudio?.loadFailed();}} }
+function vec(name,def){ const v=String(pval(name)||'').trim().split(/\s+/).map(Number); return v.length===4&&v.every(x=>!isNaN(x))?v:def; }
+let fxToken=0;
+async function syncEffect(){ if(!cur)return;if(cur.native_import){++fxToken;V.S.fx=false;V.setFx({});return;}
+  // No finish chosen (a transferred cosmetic, say): play none, rather than
+  // whichever template happens to be first in the list.
+  if(!cur.template_effect){++fxToken;V.P.b1=V.P.b2=0;V.setFx({});return;} const P=V.P; P.til=vec('uvTiling',[1,1,1,1]); P.scr=vec('uvScroll',[0,0,0,0]); P.off=vec('uvOffset',[0,0,0,0]); P.t1=vec('tint1',[1,1,1,1]); P.t2=vec('tint2',[1,1,1,1]); P.sel=vec('maskSelector',[0,0,0,0]); P.mso=vec('maskScaleOffset',[0,0,0,0]);
+  const nz=(v,d)=>{ v=parseFloat(v); return isNaN(v)?d:v; }; P.b1=nz(pval('brightness1'),1); P.b2=nz(pval('brightness2'),1); P.bloom=nz(pval('bloomReduction'),1); P.roll=parseFloat(pval('textureRoll'))||0;
+  syncRegionBoxes(); const token=++fxToken; const t={p1:await V.texture(pval('patternTexture'),cur.custom_textures,false,''),p2:await V.texture(pval('patternTexture2'),cur.custom_textures,false,''),mask:await V.texture(pval('maskTexture'),cur.custom_textures,false,'')}; if(token===fxToken) V.setFx(t); }
+const tog=(id,key)=>{ $(id).onclick=()=>{ V.S[key]=!V.S[key]; $(id).classList.toggle('on',V.S[key]); }; }; tog('#v_spin','spin'); tog('#v_fx','fx'); tog('#v_mask','mask'); tog('#v_wire','baseOnly'); tog('#v_regions','regions'); tog('#v_nrm','normals'); $('#v_exp').oninput=e=>V.S.exposure=+e.target.value; $('#v_variant').onchange=()=>loadModel();
+// ---- target regions (maskSelector picks paint-mask channels)
+// ---- simple paint tool
+const PALETTE=[['Gold','#d4a017'],['Steel','#b9bec6'],['Black','#121212'],['White','#f2f2f2'],['Red','#b3191f'],['Orange','#e0701a'],['Yellow','#f0d020'],['Green','#2f8f3a'],['Olive','#5a6332'],['Teal','#18a0a0'],['Blue','#1f55c8'],['Purple','#7a2fc0'],['Pink','#e0569a'],['Tan','#b89a6a']];
+let brush='#d4a017';
+function drawPalette(){ const el=$('#palette'); el.innerHTML=''; for(const [n,c] of PALETTE){ const b=document.createElement('button'); b.className='sw'+(brush===c?' on':''); b.style.background=c; b.title=n; b.onclick=()=>{ brush=c; drawPalette(); }; el.append(b); }
+  const ci=document.createElement('input'); ci.type='color'; ci.title='custom colour'; ci.value=brush&&brush[0]==='#'?brush:'#d4a017'; ci.style.cssText='width:34px;height:32px;padding:0;border:0;background:none;cursor:pointer'; ci.oninput=()=>{ brush=ci.value; el.querySelectorAll('.sw').forEach(x=>x.classList.remove('on')); }; el.append(ci);
+  const er=document.createElement('button'); er.className='sw erase'+(brush===null?' on':''); er.textContent='\u00d7'; er.title='Eraser: click a part to remove its paint'; er.onclick=()=>{ brush=null; drawPalette(); }; el.append(er);
+  const all=document.createElement('button'); all.className='sm'; all.textContent='Paint whole gun'; all.onclick=()=>{ Array.from({length:partCount()},(_,i)=>i).forEach(paintPart); }; el.append(all); }
+// ---------------------------------------------------------------- pattern motion
+// uvScroll is two 2D vectors in *tile* space, not an xyz direction: the shader
+// samples pattern(R*(uv*tiling) + scroll*t + offset). The same four numbers
+// therefore run muzzle-ward on one gun and stock-ward on another, change speed
+// whenever the pattern is resized, and ignore textureRoll completely - which is
+// why setting them by hand never pointed where it looked like it should. The
+// dial is a direction on the model; these solve it into the numbers, taking the
+// direction from the frame measured off the mesh and leaving the magnitude in
+// the units the shipped effects already use (every one of them is 0.03 to 1.0).
+const FINISH_TINTS=[['Gold','#ffb42a'],['Ember','#ff5a10'],['Blood','#c81028'],['Toxic','#7aff28'],
+  ['Ice','#3ab4ff'],['Deep blue','#1f3ae0'],['Violet','#9a3aff'],['Magenta','#ff3ab4'],
+  ['Mint','#28ffc8'],['Bone','#f0e6d2'],['Gunmetal','#8a94a6']];
+function inv2(m){ const d=m[0][0]*m[1][1]-m[0][1]*m[1][0]; return Math.abs(d)<1e-12?null:[[m[1][1]/d,-m[0][1]/d],[-m[1][0]/d,m[0][0]/d]]; }
+function rot2(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0]*c-v[1]*s,v[0]*s+v[1]*c]; }
+function motionFrame(){ const mo=window.lastMotion; if(!mo) return null;
+  return mo.conditioned?Object.assign({},mo,{flow:false}):null; }
+function solveScroll(f,deg,mag,til,roll){ const I=inv2(f.matrix); if(!I) return null;
+  const t=deg*Math.PI/180, w=[Math.cos(t),Math.sin(t)];
+  const uv=[I[0][0]*w[0]+I[0][1]*w[1], I[1][0]*w[0]+I[1][1]*w[1]];
+  const sc=[-uv[0]*(til[0]||1), -uv[1]*(til[1]||1)]; const L=Math.hypot(sc[0],sc[1]); if(L<1e-12) return null;
+  const u=rot2([sc[0]/L,sc[1]/L],roll); return [u[0]*mag,u[1]*mag]; }
+function readScroll(f,scr,til,roll){ const mag=Math.hypot(scr[0],scr[1]); if(mag<1e-12) return {deg:0,mag:0};
+  const ur=rot2([scr[0],scr[1]],-roll), uv=[-ur[0]/(til[0]||1),-ur[1]/(til[1]||1)], m=f.matrix;
+  const mo=[m[0][0]*uv[0]+m[0][1]*uv[1], m[1][0]*uv[0]+m[1][1]*uv[1]];
+  return Math.hypot(mo[0],mo[1])<1e-15?{deg:0,mag:mag}:{deg:(Math.atan2(mo[1],mo[0])*180/Math.PI+360)%360,mag:mag}; }
+function speedCm(f,scr,til){ const uv=[-scr[0]/(til[0]||1),-scr[1]/(til[1]||1)], m=f.matrix;
+  return Math.hypot(m[0][0]*uv[0]+m[0][1]*uv[1], m[1][0]*uv[0]+m[1][1]*uv[1])*100; }
+function tmplVec(name,def){ const t=((tmpl()||{}).params||[]).find(p=>p.name===name); if(!t) return def;
+  const a=String(t.value).trim().split(/\s+/).map(Number); return a.length===4&&a.every(x=>!isNaN(x))?a:def; }
+function hasScroll(){ return ((tmpl()||{}).params||[]).some(function(p){ return p.name==='uvScroll'; }); }
+function motionState(){ if(!cur.motion) cur.motion={deg:0,speed:0.15,size:1,layer:'both',base:null}; return cur.motion; }
+function dirLabel(deg,r){ const a=((deg%360)+360)%360, L=r?r.longAxis:'long', A=r?r.acrossAxis:'short';
+  if(a<22.5||a>=337.5) return 'along the model, toward +'+L;
+  if(a<67.5) return 'diagonally, toward +'+L+' and +'+A;
+  if(a<112.5) return 'across the model, toward +'+A;
+  if(a<157.5) return 'diagonally, toward -'+L+' and +'+A;
+  if(a<202.5) return 'along the model, toward -'+L;
+  if(a<247.5) return 'diagonally, toward -'+L+' and -'+A;
+  if(a<292.5) return 'across the model, toward -'+A;
+  return 'diagonally, toward +'+L+' and -'+A; }
+function drawMotion(){ const M=motionState(), f=motionFrame(), mo=window.lastMotion, r=mo&&mo.reading;
+  const q=$('#m_quick'); const key=r?r.longAxis+r.acrossAxis:'';
+  if(q&&q.dataset.axis!==key){ q.dataset.axis=key;
+    q.innerHTML=[[0,'along +'+(r?r.longAxis:'L')],[180,'along -'+(r?r.longAxis:'L')],
+                 [90,'across +'+(r?r.acrossAxis:'A')],[270,'across -'+(r?r.acrossAxis:'A')]]
+      .map(function(e){ return '<button class="sm" data-deg="'+e[0]+'">'+e[1]+'</button>'; }).join(''); }
+  $('#m_deg').value=Math.round(M.deg); $('#m_speed').value=M.speed; $('#m_speed_n').value=(+M.speed).toFixed(3);
+  $('#m_size').value=M.size; $('#m_size_n').value=(+M.size).toFixed(2)+'×'; $('#m_layer').value=M.layer;
+  const c=$('#m_dial'), g=c.getContext('2d'); g.clearRect(0,0,72,72);
+  g.strokeStyle='#ffffff30'; g.lineWidth=1; g.beginPath(); g.arc(36,36,30,0,6.284); g.stroke();
+  g.strokeStyle='#ffffff22'; g.beginPath(); g.moveTo(4,36); g.lineTo(68,36); g.moveTo(36,6); g.lineTo(36,66); g.stroke();
+  g.fillStyle='#ffffff55'; g.font='9px system-ui'; g.textAlign='center';
+  g.fillText('+'+(r?r.longAxis:'L'),62,33); g.fillText('+'+(r?r.acrossAxis:'A'),36,14);
+  if(M.speed>0.0001){ const a=M.deg*Math.PI/180, x=36+Math.cos(a)*27, y=36-Math.sin(a)*27;
+    g.strokeStyle=f?'#e8a33a':'#888'; g.lineWidth=3; g.beginPath(); g.moveTo(36,36); g.lineTo(x,y); g.stroke();
+    g.fillStyle=f?'#e8a33a':'#888'; g.beginPath(); g.moveTo(x,y);
+    g.lineTo(x-Math.cos(a-0.45)*9,y+Math.sin(a-0.45)*9); g.lineTo(x-Math.cos(a+0.45)*9,y+Math.sin(a+0.45)*9);
+    g.closePath(); g.fill(); }
+  else { g.fillStyle='#888'; g.beginPath(); g.arc(36,36,4,0,6.284); g.fill(); }
+  const read=$('#m_read'), warn=$('#m_warn');
+  if(!hasScroll()){ read.textContent='This finish does not scroll — its template declares no uvScroll.'; warn.hidden=true; return; }
+  if(!f){ read.textContent=mo?'This model’s UV axes are too nearly parallel to measure a direction from — set uvScroll by hand under Advanced.':'Load a model to aim the pattern.';
+    warn.hidden=true; return; }
+  const til=vec('uvTiling',tmplVec('uvTiling',[1,1,1,1])), scr=vec('uvScroll',[0,0,0,0]);
+  const cm=speedCm(f,[scr[0],scr[1]],[til[0],til[1]]);
+  read.innerHTML=(M.speed>0.0001?'Runs <b>'+esc(dirLabel(M.deg,r))+'</b> at '+(+M.speed).toFixed(3)+'/s':'<b>Not moving</b>')+
+    (f.flow?' · projected in object space, so the direction is exact':
+            ' · charts agree '+Math.round((f.coherence||0)*100)+'%')+
+    (M.speed>0.0001?' · about '+cm.toFixed(1)+' cm/s across the surface':'');
+  const weak=!f.flow&&(f.coherence||0)<0.35;
+  warn.hidden=!weak;
+  if(weak) warn.textContent='The model’s UV charts point in different directions. The pattern follows those same charts in the preview and exported game effect.'; }
+function readMotion(){ const M=motionState(), f=motionFrame();
+  const til=vec('uvTiling',tmplVec('uvTiling',[1,1,1,1])), scr=vec('uvScroll',[0,0,0,0]);
+  const roll=parseFloat(pval('textureRoll'))||0;
+  // Re-baseline the size slider on whatever this skin currently is, so scaling is
+  // always relative to its own pattern and its aspect ratio survives untouched.
+  M.base=til.slice(); M.size=1;
+  if(f){ const two=M.layer==='2';
+    const r=readScroll(f,two?[scr[2],scr[3]]:[scr[0],scr[1]],two?[til[2],til[3]]:[til[0],til[1]],two?0:roll);
+    M.deg=+r.deg.toFixed(1); M.speed=Math.max(0,Math.min(1,+r.mag.toFixed(4))); }
+  drawMotion(); }
+function applyMotion(){ const M=motionState(), f=motionFrame();
+  // Not every template is a scrolling one; writing the parameter into an effect
+  // that never declared it would invent a setting the game does not read.
+  if(!hasScroll()){ drawMotion(); return; }
+  const baseT=(M.base&&M.base.length===4)?M.base:vec('uvTiling',tmplVec('uvTiling',[1,1,1,1]));
+  const til=baseT.map(function(x){ return x*M.size; });
+  if(Math.abs(M.size-1)>1e-6||cur.params.uvTiling!==undefined) cur.params.uvTiling=til.map(function(x){ return x.toFixed(6); }).join(' ');
+  const roll=parseFloat(pval('textureRoll'))||0; const scr=vec('uvScroll',[0,0,0,0]).slice();
+  if(f){ if(M.layer!=='2'){ const s=solveScroll(f,M.deg,M.speed,[til[0],til[1]],roll); if(s){ scr[0]=s[0]; scr[1]=s[1]; } }
+         if(M.layer!=='1'){ const s=solveScroll(f,M.deg,M.speed,[til[2],til[3]],0); if(s){ scr[2]=s[0]; scr[3]=s[1]; } } }
+  cur.params.uvScroll=scr.map(function(x){ return (+x).toFixed(6); }).join(' ');
+  renderParams(); syncEffect(); drawMotion(); }
+$('#m_quick').onclick=function(e){ const d=e.target.dataset.deg; if(d===undefined) return; motionState().deg=+d; applyMotion(); };
+$('#m_deg').oninput=function(e){ motionState().deg=((+e.target.value||0)%360+360)%360; applyMotion(); };
+$('#m_speed').oninput=function(e){ motionState().speed=+e.target.value; applyMotion(); };
+$('#m_speed_n').onchange=function(e){ motionState().speed=Math.max(0,Math.min(1,+e.target.value||0)); applyMotion(); };
+$('#m_size').oninput=function(e){ motionState().size=+e.target.value; applyMotion(); };
+$('#m_size_n').onchange=function(e){ motionState().size=Math.max(0.25,Math.min(4,parseFloat(e.target.value)||1)); applyMotion(); };
+$('#m_layer').onchange=function(e){ motionState().layer=e.target.value; readMotion(); };
+$('#m_stop').onclick=function(){ motionState().speed=0; applyMotion(); msg('the finish holds still','ok'); };
+$('#m_dial').addEventListener('mousedown',function(e){ const aim=function(ev){ const r=$('#m_dial').getBoundingClientRect();
+    const dx=(ev.clientX-r.left)/r.width*72-36, dy=36-(ev.clientY-r.top)/r.height*72;
+    if(Math.hypot(dx,dy)<3) return; motionState().deg=((Math.atan2(dy,dx)*180/Math.PI)%360+360)%360; applyMotion(); };
+  aim(e); const mv=function(ev){ aim(ev); }, up=function(){ window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up); };
+  window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); e.preventDefault(); });
+// ---- finish colour: the shipped tints are one colour per effect, so this drives
+// tint1/tint2 and leaves the pattern, speed and direction exactly as they were.
+function drawTintSwatches(){ const el=$('#fin_tint_sw'); if(!el||el.dataset.built) return; el.dataset.built='1';
+  el.innerHTML=FINISH_TINTS.map(function(e){ return '<button class="sw" style="width:22px;height:22px;background:'+e[1]+'" title="'+e[0]+'" data-tint="'+e[1]+'"></button>'; }).join('');
+  el.onclick=function(e){ const c=e.target.dataset.tint; if(c) setFinishTint(c); }; }
+function setFinishTint(hex){ const rgb=[1,3,5].map(function(i){ return parseInt(hex.substr(i,2),16)/255; });
+  for(const n of ['tint1','tint2']){ const c4=vec(n,tmplVec(n,[1,1,1,1]));
+    cur.params[n]=rgb.concat([c4[3]]).map(function(x){ return (+x).toFixed(6); }).join(' '); }
+  $('#fin_tint').value=hex; cur.icon_tint.color=hex; $('#i_color').value=hex;
+  renderParams(); syncEffect(); drawIcon(); msg('finish recoloured '+hex,'ok'); }
+function readFinishTint(){ const t=vec('tint1',tmplVec('tint1',[1,1,1,1]));
+  $('#fin_tint').value='#'+t.slice(0,3).map(function(x){ return Math.max(0,Math.min(255,Math.round(x*255))).toString(16).padStart(2,'0'); }).join(''); }
+$('#fin_tint').oninput=function(e){ setFinishTint(e.target.value); };
+$('#fin_tint_reset').onclick=function(){ delete cur.params.tint1; delete cur.params.tint2; readFinishTint(); renderParams(); syncEffect(); msg('finish colour back to the shipped values','ok'); };
+function drawParts(){ const el=$('#parts'); if(!el||!cur) return; el.innerHTML=''; const cov=(window.lastRegions||[]);
+  const want=partCount(); cur.region_colors=cur.region_colors||qcDefault(want);
+  while(cur.region_colors.length<want){ const i=cur.region_colors.length;
+    cur.region_colors.push({on:false,color:want<=PART_DEFAULTS.length?PART_DEFAULTS[i]:partHue(i)}); }
+  if(cur.region_colors.length>want) cur.region_colors=cur.region_colors.slice(0,want);
+  (cur.region_colors||[]).forEach((r,i)=>{ const d=document.createElement('span'); d.className='part'; d.title='Click to paint this part with the selected colour'; d.innerHTML=`<i style="background:${r.on?r.color:'transparent'}"></i>Part ${partName(i)}${cov[i]!=null?` <small style="opacity:.6">${Math.round(cov[i]*100)}%</small>`:''} <small style="opacity:.7">${r.on?'painted':'original'}</small> <label style="margin-left:4px" title="play the animated finish on this part"><input type="checkbox" data-anim="${i}" ${animParts()[i]?'checked':''}> anim</label>`; d.onclick=()=>paintPart(i); const cb=d.querySelector('[data-anim]'); cb.parentElement.onclick=e=>e.stopPropagation(); cb.onchange=()=>{ cur.anim_parts[i]=cb.checked; autoFinishParts(); syncQC(); }; el.append(d); }); }
+function paintPart(ch){ if(cur.native_import){msg('Click Edit this skin to start painting.','ok');return;} cur.region_colors=cur.region_colors||qcDefault(); if(brush===null){ cur.region_colors[ch].on=false; msg(`Part ${partName(ch)} back to original`,'ok'); } else { cur.region_colors[ch]={on:true,color:brush}; lastQC=brush; msg(`Part ${partName(ch)} painted ${brush}`,'ok'); } syncQC(); autoFinishParts(); }
+function animParts(){ const n=partCount();
+  if(!cur.anim_parts){ const sv=selVec(); cur.anim_parts=sv.slice(0,3).every(x=>x<0.01)?Array(n).fill(true):sv.slice(0,3).map(x=>x>0.01); }
+  while(cur.anim_parts.length<n) cur.anim_parts.push(false);
+  return cur.anim_parts; }
+function autoFinishParts(){
+  V.P.over=true; V.P.flowMesh=!!cur.flow_together; $('#fin_flow').checked=!!cur.flow_together;
+  $('#fin_nomask').checked=!!cur.ignore_template_mask;
+  // Selecting a part changes coverage only. Never resurrect a disabled layer,
+  // discard a custom mask, or change shell expansion while opening a draft.
+  animParts(); syncQC(); renderParams(); syncEffect();
+}
+window.onPartClick=ch=>paintPart(ch);
+$('#fin_nomask').onchange=e=>{ cur.ignore_template_mask=e.target.checked; autoFinishParts();
+  msg(cur.ignore_template_mask?'The finish’s own mask is ignored: your animation covers the whole selected part.':'The finish’s own mask is multiplied into your part selection, as the shipped skin has it.','ok'); };
+$('#fin_flow').onchange=e=>{cur.flow_together=e.target.checked;autoFinishParts();msg(cur.flow_together?'Same flow preview enabled. Game exports still follow the model UVs.':'Animation follows the model UVs.','ok');};
+$('#f_parts').onchange=async e=>{ cur.part_count=e.target.value==='max'?4096:+e.target.value;
+  cur.region_colors=null; cur.anim_parts=null;
+  await loadModel(); syncQC(); autoFinishParts();
+  const got=partCount(), pieces=(window.lastPieces||got), asked=cur.part_count;
+  let note='';
+  if(got<asked && asked<4096) note=`This model is built from ${pieces} piece${pieces===1?'':'s'}, so it cannot be divided into ${asked}. Showing ${got}.`;
+  else if(asked===4096) note=`Every part: ${got} of them.`;
+  note+=' All painted parts bake into the colour map; every selected animation part is included in one mask.';
+  $('#partnote').textContent=note;
+  msg(`divided into ${got} part${got===1?'':'s'}`,'ok'); };
+$('#fin_none').onclick=()=>{ cur.anim_parts=Array(partCount()).fill(false); autoFinishParts(); msg('animated finish removed - only your paint shows','ok'); };
+// ---- quick region colours
+drawPalette(); drawTintSwatches();
+const PART_DEFAULTS=['#1a1a1a','#d4a017','#8a1f1f','#2f6f8f','#6f8f2f','#8f2f6f','#8f6f2f','#2f8f6f','#b05020','#4050b0','#20b090','#b02090'];
+function partName(i){ const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i%26]; return i<26?L:L+(Math.floor(i/26)+1); }
+function partHue(i){ const h=(i*137.508)%360, s=0.55, l=0.45;
+  const f=n=>{ const k=(n+h/30)%12, a=s*Math.min(l,1-l); const v=l-a*Math.max(-1,Math.min(Math.min(k-3,9-k),1));
+    return Math.round(v*255).toString(16).padStart(2,'0'); };
+  return '#'+f(0)+f(8)+f(4); }
+function partCount(){ return Math.max(1,Math.min(4096,(window.lastRegions||[]).length||Math.max(3,cur?.region_colors?.length||0,cur?.anim_parts?.length||0))); }
+function qcDefault(n){ n=n||partCount();
+  return Array.from({length:n},(_, i)=>({on:false,color:n<=PART_DEFAULTS.length?PART_DEFAULTS[i]:partHue(i)})); }
+let lastQC='#d4a017';
+function syncQC(){ cur.region_colors=cur.region_colors||qcDefault(); V.P.nreg=partCount();
+  const anim=animParts();
+  const palette=cur.region_colors.map((r,i)=>{ const h=r.color||'#000000';
+    const flags=(r.on?2:0)|(anim[i]?1:0);
+    return [parseInt(h.substr(1,2),16)||0,parseInt(h.substr(3,2),16)||0,parseInt(h.substr(5,2),16)||0,flags*64]; });
+  V.setPalette(palette);
+  cur.region_colors.forEach((r,i)=>{ const b=$(`[data-qc="${i}"]`), c=$(`[data-qcc="${i}"]`);
+    if(b) b.checked=!!r.on; if(c) c.value=r.color; });
+  drawParts(); window.SkinStudio?.refreshCorrections(); }
+document.querySelectorAll('[data-qc]').forEach(cb=>cb.onchange=()=>{ cur.region_colors[+cb.dataset.qc].on=cb.checked; syncQC(); });
+document.querySelectorAll('[data-qcc]').forEach(ci=>ci.oninput=()=>{ const r=cur.region_colors[+ci.dataset.qcc]; r.color=ci.value; r.on=true; lastQC=ci.value; syncQC(); });
+$('#qc_clear').onclick=()=>{ cur.region_colors=qcDefault(); syncQC(); };
+function selVec(){ return vec('maskSelector',[0,0,0,0]); }
+function syncRegionBoxes(){ const s=cur.anim_parts||selVec(); document.querySelectorAll('#regions input[data-ch]').forEach(cb=>cb.checked=!!s[+cb.dataset.ch]); }
+function setSelector(s){ cur.params.maskSelector=s.map(x=>(+x).toFixed(6)).join(' '); cur.anim_parts=Array.from({length:partCount()},(_,i)=>!!s[i]); syncQC(); renderParams(); syncRegionBoxes(); syncEffect(); }
+document.querySelectorAll('#regions input[data-ch]').forEach(cb=>cb.onchange=()=>{animParts()[+cb.dataset.ch]=cb.checked;autoFinishParts();});
+$('#rg_all').onclick=()=>{cur.anim_parts=Array(partCount()).fill(true);autoFinishParts();};
+window.onRegionPick=(ch,shift)=>{ if(shift){ cur.region_colors[ch]={on:true,color:lastQC}; syncQC(); msg(`Region ${partName(ch)} painted ${lastQC}`,'ok'); return; } const parts=animParts();parts[ch]=!parts[ch];autoFinishParts();msg(`Region ${partName(ch)} ${parts[ch]?'added to':'removed from'} the animation`,'ok'); };
+$('#v_light').oninput=e=>V.S.light=+e.target.value; $('#v_bg').onchange=e=>V.S.bg=e.target.value; $('#v_reset').onclick=()=>V.resetView();
+$('#v_shot').onclick=()=>{ const c=V.snapshot(1920,1080,V.S.bg==='green'?false:false); c.toBlob(b=>download(URL.createObjectURL(b),(cur.name||'skin').replace(/\W+/g,'_')+'.png')); };
+$('#v_rec').onclick=()=>{ if(!window.MediaRecorder){ msg('recording is not supported in this browser','err'); return; } const stream=V.canvas.captureStream(30); const rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm',videoBitsPerSecond:8e6}); const chunks=[]; rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{ download(URL.createObjectURL(new Blob(chunks,{type:'video/webm'})),(cur.name||'skin').replace(/\W+/g,'_')+'_showcase.webm'); $('#v_rec').textContent='Record 6 s clip'; $('#v_rec').disabled=false; msg('clip saved','ok'); };
+  const was=V.S.spin; V.S.spin=true; $('#v_rec').textContent='recording…'; $('#v_rec').disabled=true; rec.start(); setTimeout(()=>{ rec.stop(); V.S.spin=was; },6000); };
+
+// ---------------------------------------------------------------- save / build
+const clean=s=>{ const o={...s}; delete o._pm;delete o.native_binding;delete o._slim; return o; };
+$('#newbtn').onclick=()=>{if(canLeaveDraft())edit(blank());};
+// Preserve the open draft while the save request is in flight. Its reply describes
+// the submitted snapshot, not edits the user made after clicking Save.
+let savePending=null;
+async function persistDraft(){
+ if(savePending)throw Error('A save is already in progress.');
+ const draft=cur,payload=JSON.parse(JSON.stringify(clean(draft)));
+ const request=post('/api/skin/save?compact=1',payload);savePending=request;$('#savebtn').disabled=true;
+ try{const response=await request;if(!response.saved||!response.skin_metadata?.id)throw Error('Save was not acknowledged. Your draft is still open.');const r={skin:{...payload,...response.skin_metadata}};
+  const index=B.project.skins.findIndex(s=>s.id===r.skin.id);if(index<0)B.project.skins.push(r.skin);else B.project.skins[index]=r.skin;
+  for(const k of ['id','created','updated','item_id','image_set_id','image_ids','effect_id','region_effect_ids','native_model_ids'])if(k in r.skin)draft[k]=r.skin[k];
+  if(cur===draft){savedSignature=JSON.stringify(clean(r.skin));window.SkinStudio?.draftSaved(draft);$('#edtitle').textContent=cur.name;$('#delbtn').hidden=$('#dupbtn').hidden=false;}
+  renderList();return {skin:r.skin,changed:cur===draft&&signature()!==savedSignature};
+ }finally{savePending=null;$('#savebtn').disabled=false;}
+}
+$('#savebtn').onclick=async()=>{if(!cur.name.trim()){msg('give the skin a name','err');return;}try{const r=await persistDraft();msg(`Saved "${r.skin.name}"${r.changed?' — newer edits are still unsaved.':''}`,'ok');}catch(err){msg(err.message,'err');}};
+$('#dupbtn').onclick=async()=>{try{const c=clean(cur);for(const k of ['id','item_id','image_set_id','image_ids','effect_id','region_effect_ids','native_model_ids','hud_image_set_id','hud_image_id','created'])delete c[k];c.name=(cur.name||'Skin')+' copy';const r=await post('/api/skin/save?compact=1',c);if(!r.saved||!r.skin_metadata?.id)throw Error('Copy was not acknowledged.');const skin={...c,...r.skin_metadata};B.project.skins.push(skin);await edit(skin);msg('duplicated','ok');}catch(e){msg(e.message,'err');}};
+$('#delbtn').onclick=async()=>{ if(!cur.id||!confirm(`Delete skin "${cur.name}" from the project?`)) return; const r=await post('/api/skin/delete',{id:cur.id}); B.project=r.project; await edit(B.project.skins[0]||blank()); msg('deleted','ok'); };
+async function build(install){if(buildBusy)return;if(!cur?.name?.trim()&&signature()!==savedSignature){msg('Give the current draft a name before building.','err');return;} if(install&&!confirm('Build and copy zz_custom_skins_x64_0.pack2 into the game\'s Assets folder?\nNo game file is modified; remove it again with "Remove from game".')) return;
+  buildBusy=true;$('#buildbtn').disabled=$('#installbtn').disabled=true;msg('Saving changes and building native assets…');try{if(cur?.name?.trim()&&(!cur.id||signature()!==savedSignature)){const saved=await persistDraft();if(saved.changed)throw Error('Your draft changed while saving. Save the latest edits before building.');}if(!B.project.skins.length)throw new Error('Save or import a skin first'); const r=await post('/api/skin/build?compact=1',{install}); const unchanged=signature()===savedSignature;for(const meta of r.saved_metadata||[]){const skin=B.project.skins.find(s=>s.id===meta.id);if(skin)Object.assign(skin,meta);if(cur.id===meta.id)Object.assign(cur,meta);}if(unchanged)savedSignature=signature();if(r.installed)setInstalled(true);renderList(); const out=$('#buildout'); out.hidden=false;
+    out.textContent=`Pack: ${r.pack}  (${r.assets} assets, ${(r.bytes/1024).toFixed(0)} KB)${r.installed?'\nInstalled: '+r.installed:''}\n`+r.skins.map(s=>`• ${s.name}: item ${s.item_id} (copy of ${s.base_item_id}), image set ${s.image_set_id}, effect ${s.material_effect_id} ${s.material_effect_name}`).join('\n')+`\nServer rows: ${r.build_dir}\\server_items.json\nSource packages: each skin includes a source_package entry.\nRuntime registration remains a separate step; see build-manifest.json.`; msg(`Built ${r.skins.length} skin(s). Assets ready; runtime registration is separate.`,'ok');return r;}catch(err){msg(err.message,'err');}finally{buildBusy=false;$('#buildbtn').disabled=$('#installbtn').disabled=false;} }
+$('#buildbtn').onclick=()=>build(false); $('#installbtn').onclick=()=>build(true);
+// Z1BR: build every draft for the local KotK depot client + launcher server, install it,
+// and hand over the install kit. Runs as a job on the hub; this polls its stage.
+async function buildZ1BR(install){
+  if(buildBusy) return;
+  buildBusy=true; const btns=['#z1brbtn','#buildbtn','#installbtn','#z1brnoinstall']; btns.forEach(b=>$(b).disabled=true);
+  const out=$('#buildout'); out.hidden=false; out.textContent='Saving changes…';
+  try{
+    if(cur?.name?.trim()&&(!cur.id||signature()!==savedSignature)){const saved=await persistDraft();if(saved.changed)throw Error('Your draft changed while saving. Save the latest edits before building.');}
+    if(!B.project.skins.length) throw new Error('Save or import a skin first');
+    const {job}=await post('/api/skin/z1br',{install});
+    let s;
+    for(;;){
+      await new Promise(r=>setTimeout(r,700));
+      s=await api('/api/skin/z1brjob?id='+encodeURIComponent(job));
+      out.textContent=`${s.stage}… ${Math.round((s.progress||0)*100)}%  ·  ${Math.round(s.seconds)} s`;
+      msg(`Z1BR build: ${s.stage} (${Math.round((s.progress||0)*100)}%)`);
+      if(s.done) break;
+    }
+    if(s.error) throw new Error(s.error);
+    const r=s.result;
+    out.textContent=`Built ${r.built} skin(s) for Z1BR in ${r.seconds} s  ·  ${r.files} files  ·  ${(r.bytes/1048576).toFixed(1)} MB\n`+
+      (r.installed?`Installed: ${r.installed.client.length} client pack(s), ${r.installed.server.length} server file(s). ${r.installed.restart}\n`:'Not installed (build only).\n')+
+      `Kit: ${r.zip}\n`+
+      r.skins.map(e=>e.recipe?`• ${e.name} (${e.gun}): skin ${e.recipe} → weapon ${e.weapon}${e.effect?', finish '+e.effect:''}${e.notes.length?'\n    '+e.notes.join('\n    '):''}`
+                             :`• ${e.name}: not built — ${e.skipped}`).join('\n');
+    msg(`Z1BR: ${r.built} skin(s) built${r.installed?' and installed':''}. Downloading the install kit…`,'ok');
+    download('/api/skin/z1brzip', r.zip.split(/[\\/]/).pop());
+  }catch(err){ msg(err.message,'err'); out.textContent+='\n'+err.message; }
+  finally{ buildBusy=false; btns.forEach(b=>$(b).disabled=false); }
+}
+// One way out for Z1BR (new): "Send to Z1BR skins" saves the draft, builds the drafts (nothing is
+// installed) and adds this one to the Z1BR skins list, which applies it to the game, plays and
+// exports .zip files. The older clients' builds stay in the menu, labelled by client.
+async function sendToZ1BR(){
+  if(buildBusy) return; if(!cur?.name?.trim()){ msg('Give the skin a name first.','err'); return; }
+  buildBusy=true; $('#sendbtn').disabled=true; const out=$('#buildout'); out.hidden=false; out.textContent='Saving…';
+  try{
+    if(!cur.id||signature()!==savedSignature){ const saved=await persistDraft(); if(saved.changed) throw Error('Your draft changed while saving. Save the latest edits first.'); }
+    const r=await fetch('/api/z1br/action',{method:'POST',headers:{'Content-Type':'application/json','X-Z1BR':'1'},
+      body:JSON.stringify({action:'send',name:cur.name,fixes:cur.fix_in_place?+cur.base_item:null})});
+    const j=await r.json(); if(!r.ok) throw new Error(String(j.error||r.status).replace(/^[A-Za-z]*Error:\s*/,''));
+    let job=j.job;
+    while(job.state==='running'){ out.textContent=job.log.join('\n')||'Working…'; msg(job.kind+'…'); await new Promise(res=>setTimeout(res,1000));
+      job=(await (await fetch('/api/z1br/job')).json()).job; }
+    out.textContent=job.log.join('\n');
+    if(job.state!=='done') throw new Error(job.log[job.log.length-1]||'Sending failed');
+    msg(`"${cur.name}" is in the Z1BR skins list. Open it and press Apply to game.`,'ok');
+    if(confirm(`"${cur.name}" was added to Z1BR skins.\nOpen Z1BR skins now to apply it to the game?`)) showTool('z1brskins');
+  }catch(err){ msg(err.message,'err'); out.textContent+='\n'+err.message; }
+  finally{ buildBusy=false; $('#sendbtn').disabled=false; }
+}
+$('#sendbtn').onclick=sendToZ1BR;
+async function z1brJob(body,out){
+  const r=await fetch('/api/z1br/action',{method:'POST',headers:{'Content-Type':'application/json','X-Z1BR':'1'},body:JSON.stringify(body)});
+  const j=await r.json(); if(!r.ok) throw new Error(String(j.error||r.status).replace(/^[A-Za-z]*Error:\s*/,''));
+  let job=j.job;
+  while(job.state==='running'){ out.textContent=job.log.join('\n')||'Working…'; await new Promise(res=>setTimeout(res,1000)); job=(await (await fetch('/api/z1br/job')).json()).job; }
+  out.textContent=job.log.join('\n');
+  if(job.state!=='done') throw new Error(job.log[job.log.length-1]||'Failed');
+  return job;
+}
+// Export: one button, one file. Saves the skin, builds it and downloads <name>.zip with the draft,
+// its textures/model/icon files and effect, plus the game-ready Z1BR files when it is ready.
+async function exportSkin(){
+  if(buildBusy) return; if(!cur?.name?.trim()){ msg('Give the skin a name first.','err'); return; }
+  buildBusy=true; $('#exportbtn').disabled=true; const out=$('#buildout'); out.hidden=false; out.textContent='Saving…'; msg('Exporting…');
+  try{
+    if(!cur.id||signature()!==savedSignature){ const saved=await persistDraft(); if(saved.changed) throw Error('Your skin changed while saving. Press Export again.'); }
+    const job=await z1brJob({action:'export',name:cur.name},out);
+    const file=job.result.download; download('/api/z1br/download?file='+encodeURIComponent(file),file);
+    msg(`Exported ${file}`,'ok');
+  }catch(err){ msg(err.message,'err'); out.textContent+='\n'+err.message; }
+  finally{ buildBusy=false; $('#exportbtn').disabled=false; }
+}
+$('#exportbtn').onclick=exportSkin;
+$('#openskinsbtn').onclick=()=>showTool('z1brskins');
+$('#z1brbtn').onclick=()=>buildZ1BR(true);
+$('#pack2dlbtn').onclick=()=>download('/api/skin/pack2','zz_custom_skins_x64_0.pack2');
+$('#z1brnoinstall').onclick=()=>buildZ1BR(false);
+$('#z1brzipbtn').onclick=()=>download('/api/skin/z1brzip','Z1BR-custom-skins.zip');
+$('#z1bruninstall').onclick=async()=>{ if(!confirm('Remove the skins this hub installed into Z1BR (Assets_257–261.pack and launcher\\server\\data\\custom)?')) return;
+  try{ const r=await post('/api/skin/z1bruninstall',{}); msg(r.removed.length?`removed ${r.removed.length} file(s)`:'nothing installed','ok'); }catch(err){ msg(err.message,'err'); } };
+$('#uninstallbtn').onclick=async()=>{ if(!confirm('Remove zz_custom_skins_x64_0.pack2 from the game\'s Assets folder?')) return; const r=await post('/api/skin/uninstall',{}); setInstalled(false); msg(r.removed?'removed '+r.removed:'nothing installed','ok'); };
+let hubReady;
+function ensureHub(){if(!hubReady){hubReady=boot();hubReady.catch(err=>msg(err.message,'err'));}return hubReady;}
+
+// ---------------------------------------------------------------- skin transfer
+const X=(()=>{
+  const S={loaded:false,token:null,sources:{effects:[],appearances:[],drafts:[]},targets:[],plan:null,views:{}};
+  const xmsg=(t,cls)=>{ const m=$('#xmsg'); m.textContent=t||''; m.className='note '+(cls||''); m.style.color=cls==='err'?'var(--bad)':cls==='ok'?'var(--ok)':''; };
+  const list=()=>({effect:S.sources.effects,appearance:S.sources.appearances,project:S.sources.drafts}[$('#xf_kind').value]||[]);
+  function fillSources(){ const q=$('#xf_sfilter').value.trim().toLowerCase(); const rows=list().filter(r=>!q||r.label.toLowerCase().includes(q)||(r.actor||'').toLowerCase().includes(q));
+    $('#xf_src').innerHTML=rows.slice(0,400).map(r=>`<option value="${esc(r.id)}">${esc(r.label.replace(/^Skin_/,''))}</option>`).join('')||'<option disabled>no match</option>';
+    $('#xf_src').size=14; if(rows.length) $('#xf_src').value=rows[0].id; syncSourceActor();
+    xmsg(rows.length>400?`${rows.length} matches; showing the first 400`:`${rows.length} skins available`); }
+  function chosenSource(){ return list().find(r=>r.id===$('#xf_src').value); }
+  function syncSourceActor(){ const r=chosenSource(); if(r&&r.actor){ $('#xf_srcactor').value=r.actor.toLowerCase(); fillActors(); } }
+  function fillTargets(){ const q=$('#xf_tfilter').value.trim().toLowerCase(), cat=$('#xf_cat').value;
+    const rows=S.targets.filter(r=>(!cat||r.category===cat)&&(!q||r.label.toLowerCase().includes(q)||r.actor.toLowerCase().includes(q)));
+    $('#xf_tgt').innerHTML=rows.slice(0,400).map(r=>`<option value="${esc(r.actor)}">${esc(r.label)}${r.kind==='recovered'?' \u00b7 recovered':''}</option>`).join('')||'<option disabled>no match</option>';
+    if(rows.length) $('#xf_tgt').value=rows[0].actor; }
+  async function open(){ if(S.loaded) return; S.loaded=true;
+    try{ xmsg('loading transferable skins…'); const d=await api('/api/transfer/sources'); Object.assign(S.sources,d); S.token=d.token;
+      S.targets=(await api('/api/transfer/targets')).targets;
+      $('#xf_cat').innerHTML='<option value="">All</option>'+[...new Set(S.targets.map(r=>r.category))].sort().map(c=>`<option>${esc(c)}</option>`).join('');
+      S.actors=[...new Set([...S.targets.map(r=>r.actor.toLowerCase()),...B.actors])].sort();
+      fillActors(); fillSources(); fillTargets(); }
+    catch(e){ S.loaded=false; xmsg(e.message,'err'); } }
+  // 8k options in one datalist makes the whole page slow to lay out; keep the
+  // list to what the box currently matches.
+  function fillActors(){ const q=$('#xf_srcactor').value.trim().toLowerCase();
+    const rows=(S.actors||[]).filter(a=>!q||a.includes(q)).slice(0,200);
+    $('#xf_actorlist').innerHTML=rows.map(a=>`<option value="${esc(a)}">`).join(''); }
+  function options(){ return {projection:$('#xf_projection').value,fit:$('#xf_fit').value,axes:$('#xf_axes').value.trim()||'xyz',
+    size:$('#xf_size').value?+$('#xf_size').value:null,layers:$('#xf_layers').value,scroll:$('#xf_scroll').value,
+    flow:$('#xf_flow').value,baseColours:$('#xf_base').checked,bakeColour:$('#xf_bake').checked}; }
+  function request(){ const r=chosenSource(); if(!r) throw new Error('choose a skin to move');
+    const target=$('#xf_tgt').value; if(!target) throw new Error('choose a model to move it onto');
+    const source={kind:r.kind,actor:$('#xf_srcactor').value||r.actor};
+    if(r.kind==='effect') source.effect=r.effect;
+    if(r.kind==='appearance') source.catalogueId=r.id.replace(/^appearance:/,'');
+    if(r.kind==='project') source.skinId=r.id.replace(/^project:/,'');
+    return {source,target:{actor:target},options:options()}; }
+  async function run(open=false){ const buttons=[$('#xf_run'),$('#xf_go')]; buttons.forEach(b=>b.disabled=true);
+    try{ const req=request(); xmsg('reshaping the skin onto '+req.target.actor.replace(/\.adr$/i,'')+'…');
+      $('#xf_out').innerHTML=progressHTML('Starting',0);
+      const plan=await planWithProgress(req,(stage,f,s)=>{$('#xf_out').innerHTML=progressHTML(stage,f,s);});
+      S.plan=plan; S.views={}; render(plan);
+      xmsg(`${plan.label.replace(/^Skin_/,'')} → ${plan.targetActor} in ${plan.seconds}s`,'ok');
+      if(open) await draft(); }
+    catch(e){ xmsg(e.message,'err'); $('#xf_out').innerHTML=`<div class="xwarn">${esc(e.message)}</div>`; }
+    finally{ buttons.forEach(b=>b.disabled=false); } }
+  const num=v=>typeof v==='number'?(Math.abs(v)>=100?v.toFixed(0):v.toFixed(4)):v;
+  const swatch=c=>`<i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #0008;vertical-align:-2px;background:${esc(c)}"></i>`;
+  // Which way +U and +V actually lie on the model: the reason a scroll copied by
+  // its numbers alone runs along one gun and across the next.
+  function axisWords(f){ if(!f||!f.matrix) return 'not measured';
+    const m=f.matrix, name=['+U','+V'];
+    return [0,1].map(c=>`${name[c]} ${Math.abs(m[0][c])>=Math.abs(m[1][c])?'along':'across'}`).join(', ')
+      + (f.conditioned?'':' (axes too parallel to trust)'); }
+  function render(p){ const m=p.report, changed=changedParams(p);
+    const stat=(k,v)=>`<div class="xstat"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+    const maps=p.textures.map(t=>`<div class="xmap"><img data-map="${esc(t.name)}" alt="${esc(t.role)}"><div>
+        <b>${esc(t.role)}</b>${t.baked?' <span class="badge">baked</span>':''}<div class="xnote">from ${esc(t.from)}</div>
+        <div class="xnote">${t.size}${t.height&&t.height!==t.size?'×'+t.height:'×'+t.size} in the target UV layout &rarr; ${esc(t.name)}</div>
+        <div style="margin-top:4px">${['rgb','alpha','over'].map(v=>`<button class="sm ${v==='rgb'?'on':''}" data-view="${v}" data-for="${esc(t.name)}">${v}</button>`).join(' ')}</div>
+      </div></div>`).join('')||'<div class="xnote">No layer needed re-projecting; this transfer is parameter values only.</div>';
+    $('#xf_out').innerHTML=`
+      <div class="xcard"><h4>Measured</h4>
+        ${stat('Source UV units per metre',num(p.sourceMetrics.uvPerMetre))}
+        ${stat('Target UV units per metre',num(p.targetMetrics.uvPerMetre))}
+        ${stat('Pattern rescale applied',m.uvScaleRatio+'\u00d7')}
+        ${stat('Source surface',num(p.sourceMetrics.worldArea)+' m\u00b2, '+p.sourceMetrics.triangles.toLocaleString()+' tris')}
+        ${stat('Target surface',num(p.targetMetrics.worldArea)+' m\u00b2, '+p.targetMetrics.triangles.toLocaleString()+' tris')}
+        ${stat('Surface match, mean gap',(p.correspondence.meanNormalisedDistance*100).toFixed(1)+'% of a bounding box')}
+        ${stat('Source UV runs',axisWords(p.uvFrames&&p.uvFrames.source))}
+        ${stat('Target UV runs',axisWords(p.uvFrames&&p.uvFrames.target))}
+        ${stat('Base colours',p.baseAppearance?(p.baseAppearance.label||('shader '+p.baseAppearance.shaderGroup)):'none found for this finish')}
+        ${stat('Map size',p.mapSize+' px, '+p.options.projection+' / '+p.options.fit)}
+        ${stat('Solved in',p.seconds+' s')}
+      </div>
+      ${m.warnings.length?`<div class="xcard"><h4>Check before you build</h4>${m.warnings.map(w=>`<div class="xwarn">${esc(w)}</div>`).join('')}</div>`:''}
+      ${(p.regionColours&&p.regionColours.length)?`<div class="xcard"><h4>Part colours</h4>
+        ${p.regionColours.map(r=>`<div class="xstat"><span>${swatch(r.color)} Region ${esc(r.region)} &middot; tint ramp ${esc(r.ramp||'-')}${r.on?'':' <i>(off)</i>'}</span>
+          <b>${esc(r.color)}${r.alternate&&r.alternate!==r.color?` / ${esc(r.alternate)}`:''}</b></div>`).join('')}
+        <div class="xnote">Each colour is its tint ramp read at that region's own measured brightness. The second value is
+        the other ramp, if you want to swap them; Skin Maker's paint row changes any of them in one click.</div>
+        ${p.baseAppearance&&p.baseAppearance.ramps?`<div class="xnote">Ramp A ${p.baseAppearance.ramps.A.map(swatch).join('')} &nbsp; Ramp B ${p.baseAppearance.ramps.B.map(swatch).join('')}</div>`:''}
+      </div>`:''}
+      <div class="xcard"><h4>Generated maps</h4>${maps}</div>
+      <div class="xcard"><h4>What changed and why</h4>${p.notes.map(n=>`<div class="xnote">${esc(n)}</div>`).join('')}</div>
+      ${p.params?`<div class="xcard"><h4>Retargeted parameters</h4><table class="xp"><tr><th>parameter</th><th>value</th></tr>
+        ${Object.entries(p.params).map(([k,v])=>`<tr class="${changed.has(k)?'ch':''}"><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+        <div class="xnote">Highlighted rows differ from the finish as it ships.</div></div>`:''}
+      ${p.parameters?`<div class="xcard"><h4>Retargeted shader group</h4><table class="xp"><tr><th>semantic</th><th>value</th></tr>
+        ${Object.entries(p.parameters).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(JSON.stringify(v).slice(0,160))}</td></tr>`).join('')}</table>
+        <div class="xnote">A native cosmetic is a server-side shader parameter group, not a pack row. Download the package and apply it to the appearance dataset.</div></div>`:''}`;
+    $('#xf_time').textContent=`${p.sourceActor} \u2192 ${p.targetActor}`;
+    $('#xf_out').querySelectorAll('img[data-map]').forEach(im=>setMap(im,im.dataset.map,'rgb'));
+    $('#xf_out').querySelectorAll('button[data-view]').forEach(b=>b.onclick=()=>{
+      b.parentElement.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));
+      setMap($('#xf_out').querySelector(`img[data-map="${b.dataset.for}"]`),b.dataset.for,b.dataset.view); }); }
+  function setMap(im,name,view){ if(im) im.src=`/api/transfer/preview?plan=${encodeURIComponent(S.plan.id)}&name=${encodeURIComponent(name)}&view=${view}`; }
+  function changedParams(p){ const base=B.effects.find(e=>e.name===p.templateEffect); const out=new Set(); if(!base||!p.params) return out;
+    const orig=Object.fromEntries(base.params.map(x=>[x.name,x.value]));
+    for(const [k,v] of Object.entries(p.params)) if(orig[k]!==undefined&&String(orig[k])!==String(v)) out.add(k);
+    return out; }
+  async function draft(){ if(!S.plan){ xmsg('analyse a transfer first','err'); return; }
+    try{ const r=await api('/api/transfer/draft',{method:'POST',headers:{'content-type':'application/json','X-Studio-Token':S.token||''},body:JSON.stringify({planId:S.plan.id})});
+      B.project=r.project; showTool('skin'); await edit(r.skin);
+      msg(`transferred draft "${r.skin.name}" created`+(r.skin.base_item?'':' (asset-only: the target owns no client item)'),'ok'); }
+    catch(e){ xmsg(e.message,'err'); } }
+  async function pkg(){ if(!S.plan){ xmsg('analyse a transfer first','err'); return; }
+    try{ xmsg('writing the transfer package…'); const r=await api('/api/transfer/package',{method:'POST',headers:{'content-type':'application/json','X-Studio-Token':S.token||''},body:JSON.stringify({planId:S.plan.id})});
+      download(r.download,'h1z1-skin-transfer.zip'); xmsg('saved to '+r.folder,'ok'); }
+    catch(e){ xmsg(e.message,'err'); } }
+  $('#xf_kind').onchange=fillSources; $('#xf_sfilter').oninput=fillSources; $('#xf_src').onchange=syncSourceActor;
+  $('#xf_srcactor').oninput=fillActors;
+  $('#xf_cat').onchange=fillTargets; $('#xf_tfilter').oninput=fillTargets;
+  $('#xf_run').onclick=()=>run(false); $('#xf_go').onclick=()=>run(true); $('#xf_draft').onclick=draft; $('#xf_pkg').onclick=pkg;
+  return {open,run};
+})();
+
+function showTool(t){document.querySelector(`#nav [data-tool="${t}"]`).click();}
+$('#librarybtn').onclick=()=>{$('#tool-library').src='/library/?source=studio3';showTool('library');};
+$('#sourcebtn').onclick=async()=>{const btn=$('#sourcebtn');btn.disabled=true;msg('Extracting full-resolution skin sources…');try{const r=await post('/api/imports/source',{skin:clean(cur)});download(r.download,'h1z1-skin-source.zip');msg(`Extracted ${r.manifest.files.length} files; ${r.manifest.missingDependencies.length} unresolved references. Saved to ${r.folder}`,'ok');}catch(e){msg(e.message,'err');}finally{btn.disabled=false;}};
+async function openStudioSkin(id,base){await ensureHub();showTool('skin');
+  // The item row is always cloned from the installed client; only the MODEL can
+  // come from the console depot, and its files ride along in the overlay pack.
+  // Derived, never branched on a specific studio: every past version of this
+  // line grew a new studio and quietly sent its ids to AS1, which answers
+  // "Choose a catalogue entry" because the id means nothing to it.
+  const api_base = '/api' + (base || '/studio');
+  if(base&&base!=='/studio'){const library=$('#tool-library');library.src='/library/?source='+encodeURIComponent(base.slice(1))+'&actor='+encodeURIComponent(id);showTool('library');return;}
+  try{const r=await api(api_base+'/seed?id='+encodeURIComponent(id));
+    await edit({...blank(),...r.skin});
+    if(r.depot) msg(`${r.note} (${r.depot.filesToAdd.length} files, ${(r.depot.bytes/1048576).toFixed(1)} MB)`,'ok');
+    else msg(r.note,'ok');
+  }catch(e){msg(e.message,'err');}}
+const STUDIO_FRAMES={'#tool-studio':'/studio','#tool-studio2':'/studio2','#tool-studio3':'/studio3'};
+const studioBaseOf=src=>Object.entries(STUDIO_FRAMES).find(([sel])=>$(sel)&&src===$(sel).contentWindow)?.[1];
+async function openImportedSkin(payload){
+  $('#opening-name').textContent='Opening '+(payload.skin.name||'your skin')+'…';$('#opening-skin').hidden=false;
+  try{
+    await ensureHub();showTool('skin');
+    await edit(payload.edit?enableEditing(payload.skin):payload.skin);
+    $('#smedit').scrollTop=0;
+    msg(payload.edit?'Ready to paint. Pick a colour, then click a part. Save keeps your edited copy.':'Original skin loaded. Click Edit this skin to customise it, or Save to keep the original.','ok');
+  }catch(err){msg(err.message,'err');}
+  finally{$('#opening-skin').hidden=true;}
+}
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.source===$('#tool-library').contentWindow&&e.data?.type==='native-draft'){openImportedSkin(e.data);return;}const from=studioBaseOf(e.source);if(!from)return;if(e.data?.type==='studio-skin')openStudioSkin(e.data.id,from);if(e.data?.type==='studio-workbench'&&e.data.url?.startsWith('/workbench?')){$('#tool-workbench').src=e.data.url;showTool('workbench');}});
+const initialQuery=new URLSearchParams(location.search);
+if(initialQuery.has('source'))openStudioSkin(initialQuery.get('source'));
+else if(['skin','library','studio','studio2','studio3','workbench','transfer','terrain','z1brskins'].includes(initialQuery.get('tool')))showTool(initialQuery.get('tool'));
+else showTool('library');
+const pendingNative=sessionStorage.getItem('native-import-draft');
+if(pendingNative){sessionStorage.removeItem('native-import-draft');const pending=JSON.parse(pendingNative);openImportedSkin(pending.skin?pending:{skin:pending,edit:false});}
+</script>
+<script src="/skin-decal.js"></script>
+<script src="/skin-studio.js"></script>
+<script src="/skin-anim-layers.js"></script>
+<script src="/skin-texture-layers.js"></script>
+<script src="/ui-shell.js"></script>
+</body>
+</html>

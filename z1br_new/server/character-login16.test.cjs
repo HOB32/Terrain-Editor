@@ -1,0 +1,55 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {EventEmitter}=require('node:events');
+const {parseRequest,reply,attachGateway}=require('./character-login16.cjs');
+const {Reader}=require('./login16.cjs');
+test('client diagnostics reject malformed records and redact session values',()=>{
+  const {Writer}=require('./login16.cjs');
+  const {clientDiagnostic}=require('./character-login16.cjs');
+  const p=new Writer(0x41).string('Client').string('Failed profile; Ticket = secret, sessionid=other').finish();
+  const result=clientDiagnostic(p);
+  assert.match(result.message,/Failed profile/);
+  assert.ok(!result.message.includes('secret')&&!result.message.includes('other'));
+  for(let i=0;i<p.length;i++) assert.equal(clientDiagnostic(p.subarray(0,i)),undefined);
+});
+const {GatewayProtocol}=require('./local-paths.cjs').h1emuCore();
+test('character-login framing rejects truncation and trailing data',()=>{
+  const data=Buffer.from('070200000000000000010000000000000002000000950c','hex');
+  assert.deepEqual(parseRequest(data),{id:'2',serverId:'1'});
+  for(let n=0;n<data.length;n++) assert.throws(()=>parseRequest(data.subarray(0,n)));
+  assert.throws(()=>parseRequest(Buffer.concat([data,Buffer.from([0])])));
+});
+test('handoff reply matches recovered client field order',()=>{
+  const r=new Reader(reply({id:'2',serverId:'1',name:'admin'},{ticket:'test-ticket',key:Buffer.alloc(32,7)}));
+  assert.equal(r.byte(),8); assert.equal(r.take(8).readBigUInt64LE(),2n);
+  assert.equal(r.take(8).readBigUInt64LE(),1n); assert.equal(r.uint32(),1);
+  const p=new Reader(r.take(r.uint32())); r.end();
+  assert.equal(p.take(2).toString('hex'),'950d'); assert.equal(p.uint32(),0);
+  assert.equal(p.string(),'127.0.0.1:1117'); assert.equal(p.string(),'test-ticket');
+  assert.deepEqual(p.take(p.uint32()),Buffer.alloc(32,7)); assert.equal(p.uint32(),3);
+  assert.equal(p.take(8).readBigUInt64LE(),2n); assert.equal(p.take(8).readBigUInt64LE(),1n);
+  assert.equal(p.string(),'local'); assert.equal(p.string(),'admin'); assert.equal(p.string(),'');
+  assert.equal(p.take(8).readBigUInt64LE(),0n); p.end();
+});
+test('gateway requires matching character, protocol, unexpired one-use ticket before success',()=>{
+  const soe=new EventEmitter(),protocol=new GatewayProtocol(),sent=[],logs=[];
+  let time=1000,encrypted=false;
+  soe.setEncryption=()=>{encrypted=true;}; soe.sendAppData=(c,p)=>sent.push(p);
+  const settings=require('./settings1315.cjs').parseSettings('#*STRING^VALUE^\nModel.DescriptorReplaceString^<faction>^\n');
+  const gateway=attachGateway(soe,protocol,line=>logs.push(JSON.parse(line)),{now:()=>time,settings});
+  const client={},ticket=gateway.issue('2');
+  const login=(id,token,version='ClientProtocol_1315')=>soe.emit('appdata',client,protocol.pack_login_request_packet(BigInt(id),token,version,''),false);
+  login(2,'wrong'); login(3,ticket); login(2,ticket,'ClientProtocol_1080');
+  assert.equal(sent.length,0); assert.equal(encrypted,false);
+  login(2,ticket); assert.equal(sent.length,4); assert.equal(encrypted,true);
+  const initialization=JSON.parse(protocol.parse(sent[1]));
+  assert.equal(initialization.name,'TunnelPacket');
+  const init=new Reader(Buffer.from(initialization.tunnel_data));
+  assert.equal(init.byte(),0x63); assert.equal(init.string(),'LIVE_KOTK');
+  assert.equal(init.string(),'SKU_Is_KotK'); assert.equal(init.uint32(),0); init.end();
+  login(2,ticket); assert.equal(sent.length,4);
+  const expired=gateway.issue('2'); time+=120001; login(2,expired); assert.equal(sent.length,4);
+  assert.equal(logs.filter(x=>x.event==='world-gateway-login').length,1);
+  assert.ok(!JSON.stringify(logs).includes(ticket));
+  protocol.free();
+});

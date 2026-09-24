@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pack2 workbench</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#1b1d22;--bg2:#23262d;--bg3:#2c3038;--fg:#d8dbe2;--dim:#8a909c;--acc:#5aa9ff;--sel:#2f4a6b;--mod:#e0b04a;--new:#5bd07a;--del:#e06060;--border:#363a44;font-size:13px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--fg);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:3px 8px}
+button{cursor:pointer}button:hover{background:#363b45}button:disabled{opacity:.4;cursor:default}
+button.primary{background:#2f5f9c;border-color:#3a70b8}button.primary:hover{background:#3a70b8}
+button.danger{border-color:#7a3a3a}button.danger:hover{background:#5a3030}
+button.sm{padding:1px 6px;font-size:11px}
+input[type=text]{min-width:0}
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+#top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:var(--bg2);border-bottom:1px solid var(--border)}
+#top .grp{display:flex;gap:4px;align-items:center}
+#top .sep{width:1px;height:22px;background:var(--border);margin:0 4px}
+#main{display:grid;grid-template-columns:minmax(300px,40%) 1fr;min-height:0}
+#side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--border)}
+#listhead{display:grid;grid-template-columns:40px 1fr 46px 70px 34px 64px;padding:0 8px;background:var(--bg2);border-bottom:1px solid var(--border);font-weight:600;color:var(--dim);user-select:none}
+#listhead span{padding:4px 2px;cursor:pointer;white-space:nowrap;overflow:hidden}
+#listwrap{flex:1;overflow:auto;position:relative}
+#listpad{position:relative}
+#rows{position:absolute;left:0;right:0;top:0}
+.row{display:grid;grid-template-columns:40px 1fr 46px 70px 34px 64px;align-items:center;padding:0 8px;height:36px;white-space:nowrap;cursor:default;border-bottom:1px solid #22252b}
+.row>span{overflow:hidden;text-overflow:ellipsis;padding:0 2px;line-height:1.25}
+.row .th{width:34px;height:32px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#3a3d45 0 25%,#2a2d33 0 50%) 0 0/8px 8px;border-radius:2px;overflow:hidden}
+.row .th.none{background:none}
+.row .th img,.row .th canvas{max-width:32px;max-height:32px}
+.row .al{display:block;font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.row:hover{background:var(--bg3)}.row.sel{background:var(--sel)}
+.row.modified .nm{color:var(--mod)}.row.new .nm{color:var(--new)}.row.deleted .nm{color:var(--del);text-decoration:line-through}
+.row .num{text-align:right;color:var(--dim)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.dot.todo{background:#e06060}.dot.wip{background:#e0b04a}.dot.done{background:#5bd07a}.dot.note{background:#5aa9ff}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 8px}
+.chip{padding:2px 8px;border:1px solid var(--border);border-radius:11px;font-size:11px;cursor:pointer;background:var(--bg3);user-select:none}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+.rprow{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;margin:4px 0}
+.rprow label{color:var(--dim)}
+.rprow input[type=text],.rprow select{width:100%}
+.rpcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rpstat{display:grid;grid-template-columns:1fr auto;gap:6px;border-bottom:1px solid #22252b;padding:2px 0}
+.rpstat b{color:#fff}
+.rptrack{height:8px;border-radius:5px;background:var(--bg3);overflow:hidden;margin:6px 0}
+.rpfill{height:100%;background:var(--acc);width:0;transition:width .2s}
+.rpnote{color:var(--dim);font-size:11px;margin:4px 0}
+.rpwarn{color:var(--mod);font-size:11px;margin:4px 0}
+#grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;padding:8px;align-content:start}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:4px;cursor:pointer;text-align:center;font-size:11px}
+.card.sel{border-color:var(--acc);background:var(--sel)}
+.card .th{width:120px;height:120px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#3a3d45 0 25%,#2a2d33 0 50%) 0 0/16px 16px}
+.card canvas,.card img{max-width:120px;max-height:120px}
+.card .cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.card .al{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+.card.modified .cn{color:var(--mod)}.card.new .cn{color:var(--new)}
+#catalog{flex:1;overflow:auto;padding:6px 8px}
+#catalog h3{margin:10px 0 4px;font-size:13px;color:#fff;border-bottom:1px solid var(--border);padding-bottom:2px}
+#catalog h3 small{color:var(--dim);font-weight:400}
+.cat{padding:4px 6px;border-radius:3px;cursor:pointer;display:grid;grid-template-columns:200px 1fr;gap:8px}
+.cat:hover{background:var(--bg3)}.cat.sel{background:var(--sel)}
+.cat .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cat .cd{color:var(--dim);font-size:12px}
+.cat.modified .cn{color:var(--mod)}.cat.empty .cn{opacity:.55}
+#view{display:flex;flex-direction:column;min-height:0;min-width:0}
+#info{padding:6px 10px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+#info b{font-weight:600;color:#fff;word-break:break-all}
+#info .k{color:var(--dim)}
+#info .desc{flex-basis:100%;color:#c8ccd6;font-size:12px}
+#info .desc .cat{display:inline;padding:0 6px;background:var(--bg3);border-radius:8px;margin-right:6px;cursor:default}
+#noteline{flex-basis:100%;display:flex;gap:6px;align-items:center}
+#noteline input[type=text]{flex:1}
+#tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--border);background:var(--bg2)}
+#tabs button{border-radius:4px 4px 0 0;border-bottom:none;background:var(--bg)}#tabs button.on{background:var(--bg3);color:#fff}
+#actions{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-bottom:1px solid var(--border)}
+#panel{flex:1;overflow:auto;position:relative;min-height:0}
+#imgwrap{padding:10px;display:inline-block;background:repeating-conic-gradient(#3a3d45 0 25%,#2a2d33 0 50%) 0 0/24px 24px}
+#imgwrap.noalpha{background:#000}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--border);color:var(--dim);flex-wrap:wrap}
+textarea.code{width:100%;background:#15171b;color:#e6e8ee;border:none;padding:8px;font:12px/1.4 Consolas,Menlo,monospace;resize:vertical;white-space:pre;tab-size:4}
+#hex{font:12px/1.35 Consolas,Menlo,monospace;white-space:pre;padding:8px;color:#cfd3db}
+#hex .o{color:var(--dim)}#hex .a{color:#9ad}
+#strings{font:12px/1.4 Consolas,Menlo,monospace;white-space:pre-wrap;padding:8px;word-break:break-all}
+#tree{padding:8px;font:12px/1.5 Consolas,Menlo,monospace}
+#tree details{margin-left:14px}#tree summary{cursor:pointer;color:#cfe}#tree .k{color:#9ad}#tree .s{color:#d9b}#tree .n{color:#ad9}#tree .b{color:#e9a}
+#tree .leaf{margin-left:14px;white-space:pre-wrap;word-break:break-all}
+#tree table{border-collapse:collapse;margin:4px 0 4px 14px}#tree td,#tree th{border:1px solid var(--border);padding:1px 6px;text-align:left}#tree th{color:var(--dim)}
+table.data{border-collapse:collapse;font:12px/1.3 Consolas,Menlo,monospace;margin:0 8px 8px}
+table.data th{position:sticky;top:0;background:var(--bg2);color:#fff;border:1px solid var(--border);padding:2px 6px;text-align:left;white-space:nowrap}
+table.data th.key{color:var(--mod)}
+table.data td{border:1px solid #2a2d33;padding:1px 6px;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+table.data td[contenteditable]{cursor:text}table.data td.dirty{background:#4a3f1e}table.data tr.del td{text-decoration:line-through;opacity:.5}
+table.data td.rn{color:var(--dim);text-align:right}
+.xml{font:12px/1.5 Consolas,Menlo,monospace;padding:8px}.xml details{margin-left:14px}.xml summary{cursor:pointer}.xml .t{color:#8fd}.xml .an{color:#9ad}.xml .av{color:#d9b}.xml .tx{color:#ccc;margin-left:14px;white-space:pre-wrap}
+.badge{display:inline-block;padding:0 6px;border-radius:8px;font-size:11px;background:var(--bg3)}
+.badge.decoded{background:#2d5a3a}.badge.partial{background:#5a4a2d}.badge.header-only,.badge.unknown,.badge.error{background:#5a2d2d}
+.diff{font:12px/1.35 Consolas,Menlo,monospace;border-collapse:collapse;width:100%}
+.diff td{padding:0 6px;vertical-align:top;white-space:pre-wrap;word-break:break-all;border-bottom:1px solid #22252b}
+.diff td.ln{color:var(--dim);text-align:right;width:44px;user-select:none}
+.diff tr.del td.c{background:#4a2626}.diff tr.ins td.c{background:#22432a}.diff tr.rep td.c{background:#4a4126}.diff tr.eq td.c{color:#aab}
+.diff tr.skip td{color:var(--dim);text-align:center;background:var(--bg2)}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10}
+#overlay .box{background:var(--bg2);border:1px solid var(--border);border-radius:6px;width:min(1000px,94vw);max-height:90vh;display:flex;flex-direction:column}
+#overlay .box>.bar{justify-content:space-between}
+#overlay .body{overflow:auto;padding:8px 12px}
+.jl{display:grid;grid-template-columns:130px 150px 90px 1fr;gap:8px;padding:3px 0;border-bottom:1px solid #2a2d33;font-size:12px}
+.jl .act{color:var(--acc)}.jl .act.save{color:var(--new)}.jl .act.delete{color:var(--del)}
+.cmp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.cmp h4{margin:4px 0;color:#fff}.cmp .it{padding:2px 4px;cursor:pointer;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.cmp .it:hover{background:var(--bg3)}
+.reflist{padding:8px}.reflist h4{margin:8px 0 4px;color:#fff}.reflist .it{padding:2px 6px;cursor:pointer;border-radius:3px}.reflist .it:hover{background:var(--bg3)}.reflist .it small{color:var(--dim)}
+#status{padding:4px 10px;background:var(--bg2);border-top:1px solid var(--border);color:var(--dim);display:flex;gap:16px;flex-wrap:wrap}
+#status .warn{color:var(--mod)}
+.empty{color:var(--dim);padding:24px;text-align:center}
+#openpath{width:300px}#search{width:200px}#outdir{width:300px}
+#player{width:100%;height:calc(100% - 34px);min-height:400px;background:#000}
+@media (max-width:640px){#main{grid-template-columns:1fr;grid-template-rows:45vh 1fr}#side{border-right:none;border-bottom:1px solid var(--border)}}
+</style>
+<link rel="stylesheet" href="/ui-frame.css"><script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script></head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="grp"><select id="archsel" title="Loaded archives"></select><button id="archmgr" title="Close packs from the list, or merge several packs into one or more new files">Archives…</button><button id="loadall" title="Load every registered archive (needed for cross-archive search and references)">Load all</button></div>
+    <div class="grp"><button id="browsebtn" class="primary" title="Browse this computer for .pack2 and older .pack archives, .exe and .dll files">Browse…</button><input id="openpath" type="text" placeholder="…or type a path to a .pack2 / .pack file or folder"><button id="openbtn">Open</button></div>
+    <div class="sep"></div>
+    <div class="grp"><input id="search" type="text" placeholder="Filter name, alias, hash, note…"><label><input id="searchall" type="checkbox"> all archives</label>
+      <select id="typesel"><option value="">all types</option></select>
+      <select id="catsel" hidden><option value="">all categories</option></select>
+      <select id="statesel"><option value="">any state</option><option value="modified">modified</option><option value="new">new</option><option value="deleted">deleted</option><option value="todo">to do</option><option value="wip">in progress</option><option value="done">done</option><option value="noted">has note</option></select></div>
+    <div class="sep"></div>
+    <div class="grp"><button id="vlist" class="primary">List</button><button id="vgrid">Icons</button><button id="vcat">Catalog</button></div>
+    <div class="sep"></div>
+    <div class="grp"><button id="extractsel">Extract selected</button><button id="extractall">Extract all</button><button id="pngall" title="Decode every image in the current filter and write PNGs to the extract folder">Export PNGs</button><button id="ripbtn" title="Sweep a whole folder of .pack2 or older .pack archives and write out everything matching a filter">Rip folder…</button><button id="addbtn">Add files…</button><input id="addfile" type="file" multiple hidden></div>
+    <div class="sep"></div>
+    <div class="grp"><button id="changes">Changes</button><button id="compare">Compare…</button><button id="hashbtn" title="Compute the pack2 name hash of any name">Hash…</button></div>
+    <div class="sep"></div>
+    <div class="grp"><button id="savebtn" class="primary">Save</button><button id="saveas">Save as…</button></div>
+  </div>
+  <div id="main">
+    <div id="side">
+      <div id="listhead"><span></span><span data-k="name">Name</span><span data-k="ext">Type</span><span data-k="size">Size</span><span data-k="zip">Zip</span><span data-k="state">State</span></div>
+      <div id="listwrap"><div id="listpad"><div id="rows"></div></div></div>
+      <div id="grid" hidden></div>
+      <div id="catalog" hidden></div>
+    </div>
+    <div id="view">
+      <div id="info"><span class="empty">Select an asset</span></div>
+      <div id="tabs"></div>
+      <div id="actions"></div>
+      <div id="panel"></div>
+    </div>
+  </div>
+  <div id="status"><span id="st1"></span><span id="st2"></span><span id="st3" class="warn"></span><span style="margin-left:auto">Extract to: <input id="outdir" type="text"></span></div>
+</div>
+
+<script>
+"use strict";
+// ------------------------------------------------------------------ state & helpers
+const S = {archives:[], aid:null, entries:[], filtered:[], sel:new Set(), anchor:null, view:'list', sortKey:'name', sortDir:1,
+           cur:null, tab:'preview', lastKind:null, searchAll:false, extractDir:'', aliases:{}, catalog:{}, categories:[], compareB:null};
+const $ = s => document.querySelector(s);
+const fmtSize = n => n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(2)+' MB':(n/1073741824).toFixed(2)+' GB';
+const extOf = n => n && n.includes('.') ? n.split('.').pop().toLowerCase() : '';
+const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path, opts){ const r = await fetch(path, opts); const ct=r.headers.get('content-type')||'';
+  if(!r.ok){ let m=r.statusText; try{ m=(await r.json()).error||m }catch(e){} throw new Error(m); }
+  return ct.includes('json') ? r.json() : r; }
+const post = (path, body) => api(path, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+const postRaw = (path, bytes) => api(path, {method:'POST', body:bytes});
+function status(msg, warn){ $('#st2').textContent = msg||''; $('#st2').className = warn?'warn':''; }
+const key = e => (e.a??S.aid)+':'+e.h;
+const archName = id => (S.archives.find(x=>x.id===id)||{name:'archive'}).name.replace(/\.pack2$/i,'');
+const outDir = () => $('#outdir').value.replace(/[\\/]+$/,'');
+const assetUrl = (e, extra='') => `/api/asset?a=${e.a??S.aid}&h=${e.h}${extra}`;
+const download = (url, name) => { const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); };
+
+// ------------------------------------------------------------------ rip a whole folder
+const RIP = {index:null, job:null, timer:null};
+function ripDialog(){
+  const here = (S.archives.find(a=>a.id===S.aid)||{}).path || '';
+  const folder = here ? here.replace(/[\\/][^\\/]*$/, '') : '';
+  overlay('Rip a folder of packs', `
+    <div class="bar" style="border:none;padding:0 0 8px;gap:8px">
+      <label>Folder <input id="rpRoot" type="text" style="width:360px" value="${esc(folder)}" placeholder="D:\\PS3\\Assets"></label>
+      <button id="rpScan" class="primary">Scan</button>
+      <span id="rpInfo" style="color:var(--dim)">Both generations are read: .pack2 from the current client and the older .pack / .pack0… Which one a file is gets decided by its header, not its name.</span>
+    </div><div id="rpBody"></div>`);
+  $('#rpScan').onclick=ripScan;
+  $('#rpRoot').onkeydown=e=>{ if(e.key==='Enter') ripScan(); };
+  if(folder) ripScan();
+}
+async function ripScan(){
+  const root=$('#rpRoot').value.trim();
+  $('#rpInfo').textContent='reading every pack index…';
+  try{
+    const d=await api('/api/rip/index'+(root?'?root='+encodeURIComponent(root):''));
+    RIP.index=d;
+    const gens=Object.entries(d.formats).map(([k,v])=>`${v.toLocaleString()} in .${k}`).join(' · ');
+    $('#rpInfo').innerHTML=`${d.entries.toLocaleString()} assets · ${fmtSize(d.storedBytes)} · ${esc(gens)}`;
+    ripBody();
+  }catch(e){ $('#rpInfo').innerHTML=`<span style="color:var(--del)">${esc(e.message)}</span>`; $('#rpBody').innerHTML=''; }
+}
+function ripBody(){
+  const d=RIP.index;
+  $('#rpBody').innerHTML=`
+    ${d.skipped.length?`<div class="rpwarn">Skipped: ${d.skipped.map(x=>esc(x.name)+' ('+esc(x.reason)+')').join('; ')}</div>`:''}
+    <div class="rpcols">
+      <div>
+        <h4 style="margin:0 0 4px">What to take</h4>
+        <div class="rprow"><label>Name contains</label><input id="rpQ" type="text" placeholder="riotshotgun"></div>
+        <div class="rprow"><label>Or matches</label><input id="rpRe" type="text" placeholder="^Weapons_.*_C\\.dds$"></div>
+        <div class="rpnote">Kinds</div>
+        <div class="chips" id="rpKinds">${Object.entries(d.kinds).map(([k,v])=>`<span class="chip" data-kind="${esc(k)}">${esc(k)} ${v.entries.toLocaleString()}</span>`).join('')}</div>
+        <div class="rpnote">Extensions &mdash; ctrl-click for several</div>
+        <select id="rpExts" multiple size="8" style="width:100%">${Object.entries(d.extensions).map(([k,v])=>`<option value="${esc(k)}">${esc(k)} · ${v.entries.toLocaleString()} · ${fmtSize(v.storedBytes)}</option>`).join('')}</select>
+        <div class="rpnote">Packs</div>
+        <select id="rpPacks" multiple size="6" style="width:100%">${d.packs.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} · ${x.entries.toLocaleString()} · .${esc(x.format)}</option>`).join('')}</select>
+        <div class="rpnote">Nothing selected means every pack.</div>
+      </div>
+      <div>
+        <h4 style="margin:0 0 4px">Where it goes</h4>
+        <div class="rprow"><label>Folder</label><input id="rpOut" type="text" value="${esc(d.defaultOut)}"></div>
+        <div class="rprow"><label>Arrange by</label><select id="rpLayout">
+          <option value="pack">the pack each asset came from</option>
+          <option value="type">file type</option>
+          <option value="flat">nothing, one folder</option></select></div>
+        <div class="rpnote">Also write, beside each original</div>
+        <div class="chips" id="rpConv">
+          <span class="chip" data-conv="png">DDS → PNG</span><span class="chip" data-conv="obj">DME → OBJ</span>
+          <span class="chip" data-conv="glb">DME → GLB</span><span class="chip" data-conv="swf">GFX → SWF</span></div>
+        <div class="rprow"><label>Original bytes</label><span><input id="rpOrig" type="checkbox" checked> copy the asset itself</span></div>
+        <div class="rprow"><label>Checksums</label><span><input id="rpSums" type="checkbox" checked> SHA-256 in the manifest</span></div>
+        <div class="rprow"><label>Existing files</label><span><input id="rpOver" type="checkbox"> overwrite instead of skip</span></div>
+        <div class="bar" style="border:none;padding:8px 0 0">
+          <button id="rpCount">Count matches</button><button id="rpGo" class="primary">Rip</button>
+          <button id="rpClear" class="sm" title="Drop every filter and start again">Clear filters</button>
+          <button id="rpStop" class="danger" hidden>Stop</button></div>
+        <div class="rpnote" id="rpActive"></div>
+        <div class="rpnote">The packs are only ever read. A folder that already holds pack archives is refused.</div>
+      </div>
+    </div>
+    <div id="rpRes" style="margin-top:10px"></div>`;
+  $('#rpBody').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ c.classList.toggle('on'); ripActive(); });
+  ['#rpQ','#rpRe'].forEach(id=>$(id).oninput=ripActive);
+  ['#rpExts','#rpPacks'].forEach(id=>$(id).onchange=ripActive);
+  $('#rpCount').onclick=ripCount; $('#rpGo').onclick=ripGo;
+  $('#rpClear').onclick=()=>{ $('#rpQ').value=''; $('#rpRe').value='';
+    $('#rpBody').querySelectorAll('.chip').forEach(c=>{ if(c.dataset.kind) c.classList.remove('on'); });
+    [...$('#rpExts').options, ...$('#rpPacks').options].forEach(o=>o.selected=false);
+    ripActive(); $('#rpRes').innerHTML=''; };
+  ripActive();
+  $('#rpStop').onclick=async()=>{ try{ await post('/api/rip/cancel',{job:RIP.job}); }catch(e){ status(e.message,true); } };
+}
+// A selection left behind in one of the multi-selects filters everything out
+// with no sign of why, so what is actually active is always on screen.
+function ripActive(){
+  const f=ripFilters(), parts=[];
+  if(f.query) parts.push(`name contains "${esc(f.query)}"`);
+  if(f.regex) parts.push(`matches /${esc(f.regex)}/`);
+  if(f.kinds.length) parts.push('kind '+f.kinds.map(esc).join(', '));
+  if(f.extensions.length) parts.push('extension '+f.extensions.map(esc).join(', '));
+  if(f.packs.length && RIP.index && f.packs.length!==RIP.index.packs.length)
+    parts.push(`${f.packs.length} of ${RIP.index.packs.length} packs`);
+  const el=$('#rpActive'); if(!el) return parts;
+  el.innerHTML=parts.length?`Filtering on: ${parts.join(' &middot; ')}`:'No filter: every asset in the folder.';
+  return parts;
+}
+const ripPicked=(sel,attr)=>[...document.querySelectorAll(sel)].filter(c=>c.classList.contains('on')).map(c=>c.dataset[attr]);
+function ripFilters(){ return {query:$('#rpQ').value, regex:$('#rpRe').value.trim()||null,
+  kinds:ripPicked('#rpKinds .chip','kind'),
+  extensions:[...$('#rpExts').selectedOptions].map(o=>o.value),
+  packs:[...$('#rpPacks').selectedOptions].map(o=>o.value)}; }
+function ripOptions(){ return {outDir:$('#rpOut').value.trim(), layout:$('#rpLayout').value,
+  convert:ripPicked('#rpConv .chip','conv'), originals:$('#rpOrig').checked,
+  checksums:$('#rpSums').checked, overwrite:$('#rpOver').checked}; }
+const ripReq = extra => ({root:$('#rpRoot').value.trim()||null, filters:ripFilters(), ...extra});
+async function ripCount(){
+  try{ const r=await post('/api/rip/preview', ripReq({}));
+    const active=ripActive();
+    if(!r.entries){ $('#rpRes').innerHTML=`<div class="rpwarn">Nothing matches${active.length?', with '+active.join(' and ')+' all having to hold':''}. Clear filters to start again.</div>`; return; }
+    $('#rpRes').innerHTML=`<div class="rpstat"><span>Assets</span><b>${r.entries.toLocaleString()}</b></div>
+      <div class="rpstat"><span>Size in the packs</span><b>${fmtSize(r.storedBytes)}</b></div>
+      <div class="rpnote">By type: ${Object.entries(r.extensions).slice(0,12).map(([k,v])=>`${esc(k)} ${v.entries.toLocaleString()}`).join(' · ')||'—'}</div>
+      <div class="rpnote">First few: ${r.sample.slice(0,8).map(x=>esc(x.name||x.id)).join(', ')||'—'}${r.truncated?` … and ${r.truncated.toLocaleString()} more`:''}</div>`;
+  }catch(e){ $('#rpRes').innerHTML=`<div style="color:var(--del)">${esc(e.message)}</div>`; }
+}
+async function ripGo(){
+  const o=ripOptions(); if(!o.outDir){ $('#rpRes').innerHTML='<div style="color:var(--del)">Choose a folder to rip into</div>'; return; }
+  try{
+    const pre=await post('/api/rip/preview', ripReq({}));
+    if(!confirm(`Rip ${pre.entries.toLocaleString()} assets (${fmtSize(pre.storedBytes)}) into\n${o.outDir}?\n\nThe packs are only read.`)) return;
+    const job=await post('/api/rip/start', ripReq({options:o}));
+    RIP.job=job.id; $('#rpStop').hidden=false; $('#rpGo').disabled=true; ripPoll();
+  }catch(e){ $('#rpRes').innerHTML=`<div style="color:var(--del)">${esc(e.message)}</div>`; }
+}
+async function ripPoll(){
+  clearTimeout(RIP.timer);
+  try{
+    const j=await api('/api/rip/status?job='+encodeURIComponent(RIP.job));
+    const pct=j.total?Math.round(j.done/j.total*100):0;
+    if($('#rpRes')) $('#rpRes').innerHTML=`
+      <h4 style="margin:0 0 4px">${j.state==='running'?'Ripping':'Rip '+esc(j.state)} · ${j.seconds}s</h4>
+      <div class="rptrack"><div class="rpfill" style="width:${pct}%"></div></div>
+      <div class="rpstat"><span>Assets</span><b>${j.done.toLocaleString()} of ${j.total.toLocaleString()}</b></div>
+      <div class="rpstat"><span>Files written</span><b>${j.written.toLocaleString()}${j.converted?` + ${j.converted.toLocaleString()} converted`:''}</b></div>
+      <div class="rpstat"><span>On disk</span><b>${fmtSize(j.bytes)}</b></div>
+      ${j.skipped?`<div class="rpstat"><span>Already there, left alone</span><b>${j.skipped.toLocaleString()}</b></div>`:''}
+      ${j.current?`<div class="rpnote">${esc(j.current)}</div>`:''}
+      ${j.manifest?`<div class="rpnote">Manifest: ${esc(j.manifest)}</div>`:''}
+      ${j.errors.length?`<div class="rpwarn">${j.errors.map(esc).join('<br>')}</div>`:''}`;
+    if(j.state==='running'){ RIP.timer=setTimeout(ripPoll,700); return; }
+    if($('#rpStop')) $('#rpStop').hidden=true;
+    if($('#rpGo')) $('#rpGo').disabled=false;
+    status(`rip ${j.state}: ${j.written.toLocaleString()} files, ${fmtSize(j.bytes)}`, j.state!=='done');
+  }catch(e){ status(e.message,true); }
+}
+
+// ------------------------------------------------------------------ archives
+async function refreshArchives(){
+  const d = await api('/api/archives'); S.archives = d.archives; S.extractDir = S.extractDir || d.extract_dir;
+  if(!$('#outdir').value) $('#outdir').value = S.extractDir;
+  const sel = $('#archsel'); sel.innerHTML = '';
+  for(const a of S.archives){ const o=document.createElement('option'); o.value=a.id;
+    o.textContent = a.name + (a.count!=null?` (${a.count})`:'') + (a.pending?` • ${a.pending} pending`:''); sel.appendChild(o); }
+  if(S.aid==null && S.archives.length) await loadArchive(S.archives[0].id); else if(S.aid!=null) sel.value=S.aid;
+  updateStatus();
+}
+async function loadArchive(id){
+  status('loading…'); const d = await api('/api/list?a='+id);
+  S.aid = d.id; S.entries = d.entries.map(e => ({...e, ext: e.name ? extOf(e.name) : '', a:d.id, aname:d.name, alias:''}));
+  S.sel.clear(); S.cur=null; S.catalog={}; $('#archsel').value=id; $('#catsel').hidden=true; $('#catsel').value=''; $('#typesel').value=''; S.categories=[];
+  fillTypes(); applyFilter(); renderInfo(null); status(`${d.entries.length} assets in ${d.name}`);
+  const a = S.archives.find(x=>x.id===d.id); if(a){a.loaded=true;a.count=d.entries.length;a.pending=d.pending;}
+  updateStatus(); loadAliases(id); loadCatalog(id);
+}
+async function loadAliases(id){
+  if(!S.entries.some(e=>e.ext==='gfx')) return;
+  try{ const d=await api('/api/aliases?a='+id); if(S.aid!==id) return; S.aliases=d.aliases; let n=0;
+    for(const e of S.entries){ const al=d.aliases[(e.name||'').toLowerCase()]; if(al){ e.alias=(al.names.length?al.names.join(', ')+' · ':'')+'used by '+al.movies.join(', '); e.aliasShort=al.names[0]||al.movies[0]; n++; } }
+    if(n){ status(`${n} hashed textures matched to UI movie names`); render(); }
+  }catch(err){ console.warn('aliases', err); }
+}
+async function loadCatalog(id){
+  if(!S.entries.length) return;
+  try{ const d=await api('/api/catalog?a='+id); if(S.aid!==id) return; S.catalog=d.catalog;
+    for(const e of S.entries){ const c=d.catalog[e.h]; if(c){ e.cat=c.category; e.desc=c.description; e.summary=c.summary; e.tkind=c.text_kind; e.empty=c.stats&&c.stats.empty; e.family=c.family||''; } }
+    const counts={}; for(const e of S.entries) if(e.cat) counts[e.cat]=(counts[e.cat]||0)+1;
+    const assetOrder=['Models','Materials','Textures','Collision','Actors','Effects','UI movies','Animation','Physics','Trees','Terrain','Shaders','Audio'];
+    S.categories=[...d.categories, ...assetOrder].filter((c,i,arr)=>arr.indexOf(c)===i); const extra=Object.keys(counts).filter(c=>!S.categories.includes(c)).sort(); S.categories.push(...extra);
+    const sel=$('#catsel'); sel.innerHTML='<option value="">all categories</option>';
+    for(const c of S.categories) if(counts[c]){ const o=document.createElement('option'); o.value=c; o.textContent=`${c} (${counts[c]})`; sel.appendChild(o); }
+    sel.value=''; sel.hidden=false; if(S.cur) renderInfo(S.cur); if(S.view==='cat') render();
+  }catch(err){ console.warn('catalog', err); }
+}
+function fillTypes(){ const c={}; for(const e of S.entries) c[e.ext||'(none)']=(c[e.ext||'(none)']||0)+1;
+  const sel=$('#typesel'); const v=sel.value; sel.innerHTML='<option value="">all types</option>';
+  for(const k of Object.keys(c).sort()){ const o=document.createElement('option'); o.value=k; o.textContent=`${k} (${c[k]})`; sel.appendChild(o);} sel.value=v; }
+function updateStatus(){ const a=S.archives.find(x=>x.id===S.aid); const pend=S.archives.reduce((n,x)=>n+(x.pending||0),0);
+  $('#st1').textContent = a ? `${a.path}` : 'no archive'; $('#st3').textContent = pend ? `${pend} unsaved change(s)` : ''; }
+
+// ------------------------------------------------------------------ filtering / list / grid / catalog
+async function applyFilter(){
+  const q=$('#search').value.trim().toLowerCase(), t=$('#typesel').value, st=$('#statesel').value, ct=$('#catsel').value;
+  let src = S.entries;
+  if(S.searchAll && q){ const d=await api('/api/search?q='+encodeURIComponent(q)+'&all=1'); src=d.results.map(e=>({...e, ext:e.name?extOf(e.name):'', alias:''})); }
+  const stOk = e => !st || (st==='noted' ? !!(e.note||e.status) : ['todo','wip','done'].includes(st) ? e.status===st : e.state===st);
+  S.filtered = src.filter(e => (!q || (e.name||'').toLowerCase().includes(q) || (e.alias||'').toLowerCase().includes(q) || (e.note||'').toLowerCase().includes(q) || (e.desc||'').toLowerCase().includes(q) || (e.family||'').toLowerCase().includes(q) || (e.cat||'').toLowerCase().includes(q) || e.h.includes(q))
+    && (!t || (e.ext||'(none)')===t) && stOk(e) && (!ct || e.cat===ct));
+  sortList(); render();
+}
+function sortList(){ const k=S.sortKey, d=S.sortDir; const keyf = e => k==='name'?(e.name||'~'+e.h).toLowerCase():k==='ext'?e.ext:k==='size'?e.size:k==='zip'?+e.zip:(e.state+e.status);
+  S.filtered.sort((a,b)=>{const x=keyf(a),y=keyf(b); return (x<y?-1:x>y?1:0)*d;}); }
+function render(){ if(S.view==='list') renderList(); else if(S.view==='grid') renderGrid(); else renderCatalog(); emptyHint(); }
+function emptyHint(){ let h=$('#emptyhint'); if(!h){ h=document.createElement('div'); h.id='emptyhint'; h.className='empty'; h.style.cssText='position:absolute;left:0;right:0;top:40px;pointer-events:none'; $('#side').style.position='relative'; $('#side').appendChild(h); }
+  const hidden=S.entries.length-S.filtered.length; const filters=[$('#search').value&&'search', $('#typesel').value&&'type', $('#catsel').value&&'category', $('#statesel').value&&'state'].filter(Boolean);
+  if(S.entries.length && !S.filtered.length){ h.hidden=false; h.style.pointerEvents='auto'; h.innerHTML=`No assets match the current filters (${hidden} hidden by ${filters.join(', ')||'?'}).<br><button id="clearf" class="primary sm">Clear filters</button>`; $('#clearf').onclick=clearFilters; }
+  else if(!S.entries.length && S.aid!=null){ h.hidden=false; h.textContent='This archive appears empty or failed to load. Check the status bar.'; }
+  else h.hidden=true; }
+function clearFilters(){ $('#search').value=''; $('#typesel').value=''; $('#catsel').value=''; $('#statesel').value=''; S.searchAll=false; $('#searchall').checked=false; applyFilter(); }
+const ROW=36;
+function stateCell(e){ const dot=e.status?`<span class="dot ${e.status}" title="${esc(e.status)}"></span>`:(e.note?'<span class="dot note" title="has note"></span>':''); return dot+esc(e.state); }
+function renderList(){
+  const wrap=$('#listwrap'), pad=$('#listpad'), rows=$('#rows');
+  pad.style.height = (S.filtered.length*ROW)+'px';
+  const start=Math.max(0,Math.floor(wrap.scrollTop/ROW)-4), end=Math.min(S.filtered.length, start+Math.ceil(wrap.clientHeight/ROW)+8);
+  rows.style.transform=`translateY(${start*ROW}px)`; let html='';
+  for(let i=start;i<end;i++){ const e=S.filtered[i]; const nm = e.name ? esc(e.name) : `<i>${e.h}</i>`; const pre = S.searchAll && e.aname ? `<span style="color:var(--dim)">${esc(e.aname)}: </span>`:'';
+    const th = e.kind==='image' ? `<span class="th" data-k="${key(e)}">${thumbHtml(e)}</span>` : `<span class="th none"></span>`;
+    const sub = e.alias || (e.cat ? e.cat + (e.empty?' · empty':'') : '');
+    html+=`<div class="row ${S.sel.has(key(e))?'sel':''} ${e.state}" data-i="${i}" title="${esc(e.name||'')}${e.desc?'\n'+esc(e.desc):''}${e.note?'\nNote: '+esc(e.note):''}">${th}<span class="nm">${pre}${nm}${sub?`<span class="al">${esc(sub)}</span>`:''}</span><span>${e.ext}</span><span class="num">${fmtSize(e.size)}</span><span>${e.zip?'zip':'raw'}</span><span>${stateCell(e)}</span></div>`; }
+  rows.innerHTML=html; pumpThumbs();
+}
+const thumbCache=new Map(); const thumbQueue=[]; let thumbActive=0;
+function thumbHtml(e){ const c=thumbCache.get(key(e)); if(c==='err') return '<span style="color:var(--del);font-size:9px">?</span>'; if(c) return `<img src="${c}">`; if(e.ext!=='dds'&&e.ext!=='tga') { const u=assetUrl(e); thumbCache.set(key(e),u); return `<img src="${u}">`; } return ''; }
+function pumpThumbs(){
+  document.querySelectorAll('#rows .th[data-k]').forEach(el=>{ const k=el.dataset.k; if(thumbCache.has(k)||thumbQueue.includes(k)) return; thumbQueue.push(k); });
+  while(thumbActive<4 && thumbQueue.length){ const k=thumbQueue.shift(); const e=S.filtered.find(x=>key(x)===k); if(!e) continue; thumbActive++;
+    renderImage(e,true,64).then(c=>{ thumbCache.set(k, c.tagName==='CANVAS'?c.toDataURL():c.src); }).catch(()=>thumbCache.set(k,'err')).finally(()=>{ thumbActive--; const el=document.querySelector(`#rows .th[data-k="${k}"]`); if(el) el.innerHTML=thumbHtml(e); pumpThumbs(); }); }
+}
+let gridKey='';
+function renderGrid(){
+  const g=$('#grid'); const imgs=S.filtered.filter(e=>e.kind==='image');
+  const k=imgs.map(e=>key(e)+e.state+(e.alias?1:0)).join('|');
+  if(k===gridKey){ g.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel', S.sel.has(c.dataset.a+':'+c.dataset.h))); return; }
+  gridKey=k; g.innerHTML='';
+  if(!imgs.length){ g.innerHTML='<div class="empty">No image assets in the current filter</div>'; return; }
+  const frag=document.createDocumentFragment();
+  for(const e of imgs){ const c=document.createElement('div'); c.className='card '+e.state+(S.sel.has(key(e))?' sel':''); c.dataset.h=e.h; c.dataset.a=e.a??S.aid; c.title=(e.name||e.h)+'\n'+fmtSize(e.size)+(e.alias?'\n'+e.alias:'');
+    c.innerHTML=`<div class="th"></div><div class="cn">${esc(e.name||e.h)}</div>${e.aliasShort?`<div class="al">${esc(e.aliasShort)}</div>`:''}`; frag.appendChild(c); }
+  g.appendChild(frag); thumbObserver.disconnect(); g.querySelectorAll('.card').forEach(c=>thumbObserver.observe(c));
+}
+const thumbObserver = new IntersectionObserver(ents => { for(const en of ents) if(en.isIntersecting){ thumbObserver.unobserve(en.target); loadThumb(en.target); } }, {root:$('#grid'), rootMargin:'200px'});
+async function loadThumb(card){
+  const e = S.filtered.find(x=>x.h===card.dataset.h && String(x.a??S.aid)===card.dataset.a); if(!e) return;
+  const th=card.querySelector('.th');
+  try{ const el = await renderImage(e, true, 120); th.innerHTML=''; th.appendChild(el); }
+  catch(err){ th.innerHTML=`<span style="color:var(--del);font-size:10px">${esc(err.message||err)}</span>`; }
+}
+function renderCatalog(){
+  const c=$('#catalog'); const groups={};
+  for(const e of S.filtered){ const g=e.cat||(e.kind==='text'?'Other':'Binary & images'); (groups[g]=groups[g]||[]).push(e); }
+  const order=[...(S.categories||[]),'Binary & images'];
+  const keys=Object.keys(groups).sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
+  let html=''; if(!keys.length) html='<div class="empty">Nothing in the current filter</div>';
+  for(const g of keys){ const list=groups[g]; html+=`<h3>${esc(g)} <small>${list.length}</small></h3>`;
+    for(const e of list) html+=`<div class="cat ${S.sel.has(key(e))?'sel':''} ${e.state} ${e.empty?'empty':''}" data-k="${key(e)}" title="${esc(e.summary||'')}"><span class="cn">${stateCell(e)}${esc(e.name||e.h)}</span><span class="cd">${esc(e.desc||(e.kind==='image'?'image':e.kind==='bin'?'binary asset':''))}${e.summary?' — '+esc(e.summary.split('.')[0]):''}</span></div>`; }
+  c.innerHTML=html;
+}
+$('#catalog').addEventListener('click', ev=>{ const r=ev.target.closest('.cat'); if(!r) return; const e=S.filtered.find(x=>key(x)===r.dataset.k); if(e) selectEntry(e, ev); });
+
+// ------------------------------------------------------------------ selection
+function entryAt(i){ return S.filtered[i]; }
+function selectEntry(e, ev){
+  const k=key(e), i=S.filtered.indexOf(e);
+  if(ev && ev.shiftKey && S.anchor!=null){ const a=Math.min(S.anchor,i), b=Math.max(S.anchor,i); if(!ev.ctrlKey) S.sel.clear(); for(let j=a;j<=b;j++) S.sel.add(key(S.filtered[j])); }
+  else if(ev && ev.ctrlKey){ if(S.sel.has(k)) S.sel.delete(k); else S.sel.add(k); S.anchor=i; }
+  else { S.sel.clear(); S.sel.add(k); S.anchor=i; }
+  render(); if(S.sel.has(k)) openEntry(e);
+}
+async function openByRef(a, h){ if(a!==S.aid){ await loadArchive(a); } const e=S.entries.find(x=>x.h===h); if(e){ S.sel.clear(); S.sel.add(key(e)); S.anchor=S.filtered.indexOf(e); render(); openEntry(e); if(S.anchor>=0) $('#listwrap').scrollTop=S.anchor*ROW; } else status('asset not found in filter/archive', true); }
+$('#rows').addEventListener('click', ev => { const r=ev.target.closest('.row'); if(r) selectEntry(entryAt(+r.dataset.i), ev); });
+$('#grid').addEventListener('click', ev => { const c=ev.target.closest('.card'); if(!c) return; const e=S.filtered.find(x=>x.h===c.dataset.h && String(x.a??S.aid)===c.dataset.a); if(e) selectEntry(e, ev); });
+$('#listwrap').addEventListener('scroll', renderList); window.addEventListener('resize', render);
+document.addEventListener('keydown', ev => { if(ev.target.tagName==='INPUT'||ev.target.tagName==='TEXTAREA'||ev.target.isContentEditable) return;
+  if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ ev.preventDefault(); const i=S.anchor==null?0:Math.min(S.filtered.length-1,Math.max(0,S.anchor+(ev.key==='ArrowDown'?1:-1))); if(S.filtered[i]){ selectEntry(S.filtered[i], null); const w=$('#listwrap'); const y=i*ROW; if(y<w.scrollTop) w.scrollTop=y; else if(y+ROW>w.scrollTop+w.clientHeight) w.scrollTop=y+ROW-w.clientHeight; } }
+  if(ev.ctrlKey && ev.key==='a'){ ev.preventDefault(); S.sel.clear(); S.filtered.forEach(e=>S.sel.add(key(e))); render(); }
+  if(ev.key==='Delete' && S.sel.size) deleteSelected();
+  if(ev.key==='Escape') closeOverlay();
+});
+$('#listhead').addEventListener('click', ev => { const k=ev.target.dataset.k; if(!k) return; if(S.sortKey===k) S.sortDir*=-1; else {S.sortKey=k;S.sortDir=1;} sortList(); render(); });
+function selectedEntries(){ return S.filtered.filter(e=>S.sel.has(key(e))); }
+
+// ------------------------------------------------------------------ preview
+function renderInfo(e){
+  const info=$('#info');
+  if(!e){ info.innerHTML='<span class="empty">Select an asset</span>'; $('#tabs').innerHTML=''; $('#actions').innerHTML=''; $('#panel').innerHTML=''; return; }
+  info.innerHTML = `<b>${esc(e.name||'(unnamed)')}</b>${e.alias?`<span style="color:var(--acc)">${esc(e.alias)}</span>`:''}<span><span class="k">hash</span> ${e.h}</span><span><span class="k">size</span> ${fmtSize(e.size)} (${e.size.toLocaleString()} B)</span>`+
+    `<span><span class="k">stored</span> ${e.zip?'zlib '+fmtSize(e.stored):'raw'}</span><span><span class="k">flag</span> 0x${e.flag.toString(16).padStart(2,'0')}</span>`+
+    `<span><span class="k">offset</span> ${e.off}</span><span><span class="k">crc32</span> ${(e.crc>>>0).toString(16).padStart(8,'0')}</span><span><span class="k">magic</span> ${esc(e.magic.replace(/[^\x20-\x7e]/g,'·'))}</span>`+
+    (e.state?`<span style="color:var(--${e.state==='deleted'?'del':e.state==='new'?'new':'mod'})">${e.state}</span>`:'')+
+    (e.cat?`<div class="desc"><span class="cat">${esc(e.cat)}</span>${esc(e.desc||'')}${e.summary?` <span class="k">${esc(e.summary)}</span>`:''} <span class="k" title="Descriptions are inferred from file names and column headers">ⓘ</span></div>`:'')+
+    `<div id="noteline"><span class="k">note</span><input id="noteinp" type="text" placeholder="what needs changing here…" value="${esc(e.note||'')}"><select id="notest"><option value="">no status</option><option value="todo">to do</option><option value="wip">in progress</option><option value="done">done</option></select><button id="notesave" class="sm">Save note</button></div>`;
+  $('#notest').value=e.status||'';
+  $('#notesave').onclick=async()=>{ const note=$('#noteinp').value.trim(), st=$('#notest').value; await post('/api/note',{a:e.a??S.aid,h:e.h,note,status:st}); e.note=note; e.status=st; status('note saved'); render(); };
+  $('#noteinp').onkeydown=ev=>{ if(ev.key==='Enter') $('#notesave').click(); };
+}
+async function openEntry(e){
+  S.cur=e; renderInfo(e);
+  let tabs;
+  if(e.kind==='image') tabs=['preview','hex','strings','refs'];
+  else if(e.kind==='text') tabs=[...(e.tkind==='table'||e.tkind==='ini'?['table']:[]), 'text', ...(e.tkind==='xml'||e.ext==='xml'||e.ext==='adr'?['xml']:[]), 'hex','refs'];
+  else tabs=['structure', ...(e.ext==='gfx'?['play']:[]), 'hex','strings','refs'];
+  if(!tabs.includes(S.tab) || S.lastKind!==e.kind) S.tab=tabs[0];
+  S.lastKind=e.kind;
+  const labels={preview:'Preview',hex:'Hex',strings:'Strings',refs:'References',table:'Table',text:'Text',xml:'XML tree',structure:'Structure',play:'Play (Ruffle)'};
+  $('#tabs').innerHTML = tabs.map(t=>`<button data-t="${t}" class="${t===S.tab?'on':''}">${labels[t]}</button>`).join('');
+  $('#tabs').onclick = ev => { const t=ev.target.dataset.t; if(t){ S.tab=t; openEntry(e);} };
+  const act=$('#actions'); act.innerHTML='';
+  const btn=(label,fn,cls,title)=>{const b=document.createElement('button'); b.textContent=label; b.onclick=fn; if(cls) b.className=cls; if(title) b.title=title; act.appendChild(b); return b;};
+  btn('Extract', ()=>extract([e]));
+  btn('Download', ()=>download(assetUrl(e), (e.name||e.h).split('/').pop()));
+  if(e.kind==='image'){ btn('Download PNG', ()=>downloadPng(e)); btn('Export PNG', ()=>exportPng(e), '', 'Write a PNG to the extract folder'); }
+  if(e.ext==='dme'||e.ext==='dmv'||e.magic.startsWith('DMOD')) btn('Export OBJ', ()=>exportFmt(e,'obj'), '', 'Wavefront OBJ (positions, faces, UVs when the input layout is known)');
+  if(e.ext==='gfx'){ btn('Export SWF', ()=>exportFmt(e,'swf'), '', 'Decompressed Flash movie, openable in JPEXS / ffdec'); btn('Download SWF', ()=>download(`/api/export?a=${e.a??S.aid}&h=${e.h}&fmt=swf&download=1`, (e.name||e.h).replace(/\.gfx$/i,'.swf'))); }
+  if(e.kind==='bin') btn('Export JSON', ()=>exportFmt(e,'json'), '', 'Decoded structure as JSON');
+  if(e.ext==='fxd') btn('Export inflated', ()=>exportFmt(e,'fxdraw'), '', 'Write the decompressed effect payload (.fxd.bin) for hex inspection');
+  if(e.tkind==='table') btn('Export CSV', ()=>exportFmt(e,'csv'));
+  btn('Replace…', ()=>replaceWithFile(e));
+  btn('Rename…', ()=>renameEntry(e));
+  btn(e.zip?'Store raw':'Store zipped', async()=>{ await post('/api/compress',{a:e.a??S.aid,h:e.h,compressed:!e.zip}); await reloadKeep(); });
+  if(e.state) btn('Revert', async()=>{ await post('/api/revert',{a:e.a??S.aid,hashes:[e.h]}); await reloadKeep(); });
+  btn(e.state==='deleted'?'Deleted':'Delete', ()=>deleteSelected(), 'danger');
+  const panel=$('#panel'); panel.innerHTML='<div class="empty">loading…</div>';
+  try{
+    if(S.tab==='preview') await showImage(e, panel);
+    else if(S.tab==='text') await showText(e, panel);
+    else if(S.tab==='table') await showTable(e, panel);
+    else if(S.tab==='xml') await showXml(e, panel);
+    else if(S.tab==='hex') await showHex(e, panel, 0);
+    else if(S.tab==='strings') await showStrings(e, panel);
+    else if(S.tab==='structure') await showStructure(e, panel);
+    else if(S.tab==='refs') await showRefs(e, panel);
+    else if(S.tab==='play') await showPlay(e, panel);
+  }catch(err){ panel.innerHTML=`<div class="empty" style="color:var(--del)">${esc(err.message||err)}</div>`; }
+}
+
+// -- image
+async function renderImage(e, thumb, maxDim){
+  const ext=e.ext, url=assetUrl(e, thumb?'&thumb=1&max=256':'');
+  if(ext==='dds' || ext==='tga' || e.magic.startsWith('DDS ')){
+    const buf = await (await fetch(url)).arrayBuffer();
+    const img = ext==='tga' ? decodeTGA(buf) : decodeDDS(buf);
+    const c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+    c.getContext('2d').putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+    c.dataset.fmt=img.format; c.dataset.mips=img.mips||1;
+    if(maxDim){ const s=Math.min(1, maxDim/Math.max(img.width,img.height)); if(s<1){ const d=document.createElement('canvas'); d.width=Math.max(1,Math.round(img.width*s)); d.height=Math.max(1,Math.round(img.height*s)); d.getContext('2d').drawImage(c,0,0,d.width,d.height); d.dataset.fmt=img.format; d.dataset.mips=img.mips||1; return d; } }
+    return c;
+  }
+  const im=new Image(); im.src=url; await im.decode(); return im;
+}
+async function toCanvas(e){ const el=await renderImage(e,false); if(el.tagName==='CANVAS') return el; const c=document.createElement('canvas'); c.width=el.naturalWidth; c.height=el.naturalHeight; c.getContext('2d').drawImage(el,0,0); return c; }
+async function showImage(e, panel){
+  const el = await renderImage(e, false);
+  const isCanvas = el.tagName==='CANVAS';
+  panel.innerHTML=`<div class="bar"><span id="imgmeta"></span><button data-z="fit">Fit</button><button data-z="1">1:1</button><button data-z="2">2×</button><button data-z="4">4×</button><label><input type="checkbox" id="alphabg" checked> alpha checker</label>${isCanvas?'<label><input type="checkbox" id="alphaonly"> alpha only</label>':''}</div><div style="overflow:auto"><div id="imgwrap"></div></div>`;
+  const wrap=$('#imgwrap'); const w=el.naturalWidth||el.width, h=el.naturalHeight||el.height;
+  $('#imgmeta').textContent = `${w}×${h}  ${isCanvas?(el.dataset.fmt+'  mips:'+el.dataset.mips):e.ext.toUpperCase()}`;
+  wrap.appendChild(el);
+  const setZoom=z=>{ if(z==='fit'){ z=Math.min(1,(panel.clientWidth-40)/w); } el.style.width=(w*z)+'px'; el.style.height=(h*z)+'px'; el.style.imageRendering = z>=2?'pixelated':'auto'; };
+  setZoom('fit');
+  panel.querySelector('.bar').addEventListener('click', ev=>{ if(ev.target.dataset.z) setZoom(ev.target.dataset.z==='fit'?'fit':+ev.target.dataset.z); });
+  $('#alphabg').onchange = ev => wrap.classList.toggle('noalpha', !ev.target.checked);
+  if(isCanvas){ const orig=el.getContext('2d').getImageData(0,0,w,h);
+    $('#alphaonly').onchange = ev => { const ctx=el.getContext('2d'); if(!ev.target.checked){ ctx.putImageData(orig,0,0); return; }
+      const d=new Uint8ClampedArray(orig.data); for(let i=0;i<d.length;i+=4){ d[i]=d[i+1]=d[i+2]=orig.data[i+3]; d[i+3]=255; } ctx.putImageData(new ImageData(d,w,h),0,0); }; }
+}
+async function downloadPng(e){ const c=await toCanvas(e); const blob=await new Promise(r=>c.toBlob(r,'image/png')); const url=URL.createObjectURL(blob); download(url,(e.name||e.h).split('/').pop().replace(/\.[^.]+$/,'')+'.png'); setTimeout(()=>URL.revokeObjectURL(url),5000); }
+async function exportPng(e, quiet){
+  const canvas = await toCanvas(e); const blob = await new Promise(r=>canvas.toBlob(r,'image/png'));
+  const base=(e.name||e.h).replace(/\.[^.]+$/,'')+'.png'; const path = outDir()+'/'+archName(e.a??S.aid)+'/'+base;
+  const r = await postRaw('/api/savefile?path='+encodeURIComponent(path), blob); if(!quiet) status('wrote '+r.path); return r;
+}
+$('#ripbtn').onclick=ripDialog;
+$('#pngall').onclick=async()=>{ const list=S.filtered.filter(e=>e.kind==='image'); if(!list.length){ status('no images in the current filter'); return; } if(!confirm(`Decode ${list.length} image(s) and write PNGs under ${outDir()}?`)) return;
+  let n=0, bad=0; for(const e of list){ try{ await exportPng(e,true); n++; }catch(err){ bad++; } if((n+bad)%10===0) status(`exporting PNGs… ${n+bad}/${list.length}`); } status(`wrote ${n} PNG(s)${bad?`, ${bad} failed`:''} to ${outDir()}/${archName(S.aid)}`); };
+async function exportFmt(e, fmt){ status('exporting…'); const r = await api(`/api/export?a=${e.a??S.aid}&h=${e.h}&fmt=${fmt}&out_dir=${encodeURIComponent(outDir()+'/'+archName(e.a??S.aid))}`); status(`wrote ${r.path} (${fmtSize(r.bytes)})`); }
+
+// -- text / table / xml
+async function showText(e, panel){
+  const r = await fetch(assetUrl(e)); const text = new TextDecoder('utf-8').decode(await r.arrayBuffer());
+  panel.innerHTML=`<div class="bar"><span>${text.length.toLocaleString()} chars</span><button id="applytxt" class="primary">Apply changes</button><span id="txtdirty"></span></div><textarea id="txt" class="code" spellcheck="false"></textarea>`;
+  const ta=$('#txt'); ta.value=text; ta.style.height='calc(100% - 34px)'; ta.style.resize='none';
+  ta.oninput=()=>{ $('#txtdirty').textContent='(edited, not applied)'; };
+  $('#applytxt').onclick = async ()=>{ await postRaw(`/api/replace?a=${e.a??S.aid}&h=${e.h}&how=text-edit`, new TextEncoder().encode(ta.value)); $('#txtdirty').textContent=''; status('change staged (press Save to write archive)'); await reloadKeep(); };
+}
+async function showTable(e, panel){
+  const d = await api(`/api/table?a=${e.a??S.aid}&h=${e.h}`);
+  if(d.kind==='ini'){ panel.innerHTML=`<div class="bar"><span>${d.sections.length} sections (read-only view; edit in the Text tab)</span></div><div class="xml">`+d.sections.map(s=>`<details open><summary><span class="t">[${esc(s.section)}]</span> <span style="color:var(--dim)">${s.entries.length}</span></summary>${s.entries.map(en=>`<div class="tx"><span class="an">${esc(en.key)}</span> = <span class="av">${esc(en.value)}</span></div>`).join('')}</details>`).join('')+'</div>'; return; }
+  if(d.kind!=='table'){ panel.innerHTML='<div class="empty">Not a delimited table</div>'; return; }
+  const doc=d; let dirty=new Set(); const deleted=new Set(); let limit=500; let filter='';
+  const draw=()=>{
+    const idx=doc.rows.map((r,i)=>i).filter(i=>!filter || doc.rows[i].some(c=>String(c).toLowerCase().includes(filter)));
+    let html=`<div class="bar"><span>${doc.rows.length.toLocaleString()} rows × ${doc.columns.length} cols${doc.comments.length?` · ${doc.comments.length} comment line(s)`:''}</span><input id="tf" type="text" placeholder="filter rows" value="${esc(filter)}"><button id="addrow" class="sm">+ row</button><button id="applytbl" class="primary sm">Apply changes</button><span id="tbldirty">${dirty.size||deleted.size?`${dirty.size} cell(s) edited, ${deleted.size} row(s) deleted`:''}</span></div>`;
+    html+=`<div style="overflow:auto"><table class="data"><tr><th></th><th>#</th>${doc.columns.map((c,i)=>`<th class="${doc.keys[i]?'key':''}" title="${doc.keys[i]?'key column':''}">${esc(c)}</th>`).join('')}</tr>`;
+    for(const i of idx.slice(0,limit)){ const r=doc.rows[i]; html+=`<tr class="${deleted.has(i)?'del':''}" data-r="${i}"><td><button class="sm rd" title="delete row">×</button></td><td class="rn">${i+1}</td>${doc.columns.map((c,j)=>`<td contenteditable="true" data-c="${j}" class="${dirty.has(i+':'+j)?'dirty':''}">${esc(r[j]??'')}</td>`).join('')}</tr>`; }
+    html+='</table>'+(idx.length>limit?`<div class="empty"><button id="more">show ${Math.min(2000, idx.length-limit)} more of ${idx.length-limit} remaining</button></div>`:'')+'</div>';
+    panel.innerHTML=html;
+    $('#tf').oninput=ev=>{ filter=ev.target.value.toLowerCase(); limit=500; draw(); $('#tf').focus(); $('#tf').setSelectionRange(filter.length,filter.length); };
+    if($('#more')) $('#more').onclick=()=>{ limit+=2000; draw(); };
+    $('#addrow').onclick=()=>{ doc.rows.push(doc.columns.map(()=>'')); dirty.add((doc.rows.length-1)+':0'); limit=Math.max(limit, doc.rows.length); draw(); };
+    panel.querySelector('table').addEventListener('input', ev=>{ const td=ev.target.closest('td[data-c]'); if(!td) return; const i=+td.closest('tr').dataset.r, j=+td.dataset.c; doc.rows[i][j]=td.textContent; dirty.add(i+':'+j); td.classList.add('dirty'); $('#tbldirty').textContent=`${dirty.size} cell(s) edited, ${deleted.size} row(s) deleted`; });
+    panel.querySelector('table').addEventListener('click', ev=>{ const b=ev.target.closest('.rd'); if(!b) return; const i=+b.closest('tr').dataset.r; if(deleted.has(i)) deleted.delete(i); else deleted.add(i); b.closest('tr').classList.toggle('del'); $('#tbldirty').textContent=`${dirty.size} cell(s) edited, ${deleted.size} row(s) deleted`; });
+    $('#applytbl').onclick=async()=>{ const out={...doc, rows: doc.rows.map((r,i)=>deleted.has(i)?null:r)}; const r=await post('/api/table',{a:e.a??S.aid,h:e.h,doc:out}); status(`table rebuilt (${fmtSize(r.bytes)}) and staged — press Save to write the archive`); await reloadKeep(); };
+  };
+  draw();
+}
+async function showXml(e, panel){
+  const text = new TextDecoder('utf-8').decode(await (await fetch(assetUrl(e))).arrayBuffer());
+  const dom = new DOMParser().parseFromString(text.replace(/^\uFEFF/,''), 'text/xml'); const err=dom.querySelector('parsererror');
+  if(err){ panel.innerHTML=`<div class="empty" style="color:var(--del)">XML parse error: ${esc(err.textContent.slice(0,300))}</div>`; return; }
+  let count=0; const MAX=8000;
+  const node=(el,depth)=>{ if(count++>MAX) return count===MAX+1?'<div class="tx">… (truncated)</div>':''; const attrs=[...el.attributes].map(a=>` <span class="an">${esc(a.name)}</span>=<span class="av">"${esc(a.value)}"</span>`).join(''); const kids=[...el.children]; const txt=kids.length?'':el.textContent.trim();
+    if(!kids.length) return `<div class="tx" style="margin-left:0"><span class="t">&lt;${esc(el.tagName)}</span>${attrs}<span class="t">${txt?'&gt;':'/&gt;'}</span>${txt?esc(txt)+`<span class="t">&lt;/${esc(el.tagName)}&gt;</span>`:''}</div>`;
+    return `<details ${depth<2?'open':''}><summary><span class="t">&lt;${esc(el.tagName)}</span>${attrs}<span class="t">&gt;</span> <span style="color:var(--dim)">${kids.length}</span></summary>${kids.map(k=>node(k,depth+1)).join('')}</details>`; };
+  panel.innerHTML=`<div class="bar"><span>root &lt;${esc(dom.documentElement.tagName)}&gt; · ${dom.getElementsByTagName('*').length} elements (read-only tree; edit in the Text tab)</span><button id="xexp" class="sm">Expand all</button></div><div class="xml">${node(dom.documentElement,0)}</div>`;
+  $('#xexp').onclick=()=>panel.querySelectorAll('details').forEach(d=>d.open=true);
+}
+
+// -- hex / strings
+async function showHex(e, panel, off){
+  const PAGE=4096; const r=await fetch(assetUrl(e,`&off=${off}&len=${PAGE}`)); const total=+r.headers.get('X-Asset-Size'); const u8=new Uint8Array(await r.arrayBuffer());
+  let out='';
+  for(let i=0;i<u8.length;i+=16){ const line=u8.subarray(i,i+16); let hx='', asc='';
+    for(let j=0;j<16;j++){ if(j<line.length){ hx+=line[j].toString(16).padStart(2,'0')+' '; const c=line[j]; asc+=(c>=32&&c<127)?esc(String.fromCharCode(c)):'·'; } else hx+='   '; if(j===7) hx+=' '; }
+    out+=`<span class="o">${(off+i).toString(16).padStart(8,'0')}</span>  ${hx} <span class="a">${asc}</span>\n`; }
+  panel.innerHTML=`<div class="bar"><button id="hprev">◀</button><span>offset <input id="hoff" type="text" size="10" value="0x${off.toString(16)}"> of ${total.toLocaleString()} bytes</span><button id="hnext">▶</button></div><div id="hex">${out||'(empty)'}</div>`;
+  $('#hprev').disabled=off===0; $('#hnext').disabled=off+PAGE>=total;
+  $('#hprev').onclick=()=>showHex(e,panel,Math.max(0,off-PAGE)); $('#hnext').onclick=()=>showHex(e,panel,off+PAGE);
+  $('#hoff').onchange=ev=>{ const v=parseInt(ev.target.value); if(!isNaN(v)) showHex(e,panel,Math.max(0,Math.min(total-1,v))&~15); };
+}
+async function showStrings(e, panel){
+  const MAX=16*1024*1024; const r=await fetch(assetUrl(e,`&off=0&len=${MAX}`)); const u8=new Uint8Array(await r.arrayBuffer());
+  const found=[]; let cur='';
+  for(let i=0;i<u8.length;i++){ const c=u8[i]; if(c>=32&&c<127) cur+=String.fromCharCode(c); else { if(cur.length>=5) found.push(cur); cur=''; } }
+  if(cur.length>=5) found.push(cur);
+  panel.innerHTML=`<div class="bar"><span>${found.length} strings (≥5 printable chars${u8.length>=MAX?', first 16 MB':''})</span><input id="strf" type="text" placeholder="filter"></div><div id="strings"></div>`;
+  const draw=q=>{ $('#strings').textContent = found.filter(s=>!q||s.toLowerCase().includes(q)).slice(0,20000).join('\n'); };
+  draw(''); $('#strf').oninput=ev=>draw(ev.target.value.toLowerCase());
+}
+
+// -- structure (decoded binary formats)
+function isTable(arr){ return Array.isArray(arr) && arr.length>1 && arr.length<=2000 && arr.every(x=>x && typeof x==='object' && !Array.isArray(x)) && new Set(arr.flatMap(x=>Object.keys(x))).size<=12 && arr.every(x=>Object.values(x).every(v=>v==null||typeof v!=='object'||(Array.isArray(v)&&v.length<=4&&v.every(n=>typeof n==='number')))); }
+function fmtVal(v){ if(v===null) return '<span class="b">null</span>'; if(typeof v==='number') return `<span class="n">${Number.isInteger(v)?v:+v.toFixed(5)}</span>`; if(typeof v==='boolean') return `<span class="b">${v}</span>`; if(Array.isArray(v)) return '['+v.map(fmtVal).join(', ')+']'; return `<span class="s">${esc(v)}</span>`; }
+function treeHtml(v, k, open){
+  if(v===null || typeof v!=='object') return `<div class="leaf"><span class="k">${esc(k)}</span>: ${fmtVal(v)}</div>`;
+  if(Array.isArray(v) && v.every(x=>typeof x!=='object' || x===null)) return `<div class="leaf"><span class="k">${esc(k)}</span>: ${v.length>64?`[${v.length} values] `+fmtVal(v.slice(0,64))+' …':fmtVal(v)}</div>`;
+  const n = Array.isArray(v)?v.length:Object.keys(v).length; let inner='';
+  if(isTable(v)){ const cols=[...new Set(v.flatMap(x=>Object.keys(x)))]; inner=`<table><tr><th>#</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${v.map((x,i)=>`<tr><td>${i}</td>${cols.map(c=>`<td>${x[c]===undefined?'':fmtVal(x[c])}</td>`).join('')}</tr>`).join('')}</table>`; }
+  else if(Array.isArray(v)) inner=v.slice(0,500).map((x,i)=>treeHtml(x,String(i),false)).join('')+(v.length>500?`<div class="leaf">… ${v.length-500} more</div>`:'');
+  else inner=Object.entries(v).map(([kk,vv])=>treeHtml(vv,kk,false)).join('');
+  return `<details ${open?'open':''}><summary><span class="k">${esc(k)}</span> <span style="color:var(--dim)">${Array.isArray(v)?'['+n+']':'{'+n+'}'}</span></summary>${inner}</details>`;
+}
+async function showStructure(e, panel){
+  const r = await api(`/api/parse?a=${e.a??S.aid}&h=${e.h}`);
+  const editable = r.editable || (r.format==='DMOD' && r.materials);
+  const top = {...r}; for(const k of ['notes','exports','editable','format','status']) delete top[k];
+  panel.innerHTML = `<div class="bar"><b style="color:#fff">${esc(r.format)}</b><span class="badge ${r.status}">${r.status}</span>${r.error?`<span style="color:var(--del)">${esc(r.error)}</span>`:''}<span>${esc(r.notes||'')}</span>${editable?'<button id="editjson">Edit as JSON</button>':''}<button id="expand">Expand all</button></div><div id="tree">${Object.entries(top).map(([k,v])=>treeHtml(v,k,true)).join('')}</div><div id="jsonedit" hidden></div>`;
+  $('#expand').onclick=()=>panel.querySelectorAll('details').forEach(d=>d.open=true);
+  if(editable) $('#editjson').onclick=()=>{
+    const doc = r.format==='DMOD' ? r.materials : r; const ed={...doc}; for(const k of ['notes','editable','trailing_bytes','size','format','status']) delete ed[k];
+    const box=$('#jsonedit'); box.hidden=false; box.innerHTML=`<div class="bar"><span>${r.format==='DMOD'?'Editing the embedded material block only.':'Edit textures / parameter values, then apply.'} Texture params are matched by order; a renamed texture keeps its stored hash.</span><button id="applyjson" class="primary">Apply to archive</button><span id="jsonerr" style="color:var(--del)"></span></div><textarea id="jsonta" class="code" style="height:50vh"></textarea>`;
+    $('#jsonta').value=JSON.stringify(ed,null,1);
+    $('#applyjson').onclick=async()=>{ let doc; try{ doc=JSON.parse($('#jsonta').value); }catch(err){ $('#jsonerr').textContent='JSON error: '+err.message; return; }
+      try{ const res=await post('/api/serialize',{a:e.a??S.aid,h:e.h,doc}); status(`rebuilt ${fmtSize(res.bytes)} and staged (press Save to write archive)`); await reloadKeep(); }catch(err){ $('#jsonerr').textContent=err.message; } };
+    box.scrollIntoView();
+  };
+}
+
+// -- references
+async function showRefs(e, panel){
+  panel.innerHTML=`<div class="bar"><span>Cross-references are found by scanning every asset in the archive for file names (first build can take a while on big packs).</span><button id="buildrefs" class="primary sm">Build / refresh index</button></div><div class="reflist" id="reflist"><div class="empty">…</div></div>`;
+  const run=async()=>{ $('#reflist').innerHTML='<div class="empty">scanning…</div>'; try{ const r=await api(`/api/refs?a=${e.a??S.aid}&h=${e.h}`); const item=x=>`<div class="it" data-a="${x.a}" data-h="${x.h}">${esc(x.name||x.h)} <small>${esc(x.aname)}</small></div>`;
+      if(!$('#reflist')) return;
+      $('#reflist').innerHTML=`<h4>This asset references (${r.outgoing.length})</h4>${r.outgoing.map(item).join('')||'<div class="empty">none found</div>'}<h4>Referenced by (${r.incoming.length})</h4>${r.incoming.map(item).join('')||'<div class="empty">none found in indexed archives</div>'}<div class="empty">indexed: ${esc(r.indexed_archives.join(', '))}</div>`;
+      $('#reflist').onclick=ev=>{ const it=ev.target.closest('.it'); if(it) openByRef(+it.dataset.a, it.dataset.h); };
+    }catch(err){ $('#reflist').innerHTML=`<div class="empty" style="color:var(--del)">${esc(err.message)}</div>`; } };
+  $('#buildrefs').onclick=run; run();
+}
+
+// -- play (Scaleform .gfx via Ruffle, with external DDS images embedded client-side)
+let ruffleLoading=null;
+function loadRuffle(){ if(window.RufflePlayer && window.RufflePlayer.newest) return Promise.resolve(); if(ruffleLoading) return ruffleLoading;
+  window.RufflePlayer=window.RufflePlayer||{}; window.RufflePlayer.config={autoplay:'on',unmuteOverlay:'hidden',letterbox:'on',allowScriptAccess:false,logLevel:'warn',splashScreen:false};
+  ruffleLoading=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://unpkg.com/@ruffle-rs/ruffle'; s.onload=()=>setTimeout(res,50); s.onerror=()=>rej(new Error('could not load Ruffle from unpkg.com (internet needed)')); document.head.appendChild(s); }); return ruffleLoading; }
+async function zlibDeflate(bytes){ const cs=new CompressionStream('deflate'); const w=cs.writable.getWriter(); w.write(bytes); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
+async function embedGfxImages(swf, e, log){
+  // Walk SWF tags; replace GFX DefineExternalImage(2) with DefineBitsLossless2 built from the referenced DDS in the same archive.
+  const dv=new DataView(swf.buffer, swf.byteOffset, swf.byteLength); const nbits=swf[8]>>3; const rectBytes=Math.ceil((5+4*nbits)/8); let o=8+rectBytes+4; const head=swf.slice(0,o);
+  const parts=[]; let replaced=0, missing=0;
+  while(o+2<=swf.length){ const hdr=dv.getUint16(o,true); const code=hdr>>6; let len=hdr&0x3f; let p=o+2; if(len===0x3f){ len=dv.getUint32(p,true); p+=4; } const body=swf.subarray(p,p+len); const whole=swf.subarray(o,p+len); o=p+len;
+    if(code===1001||code===1009){ let q=0; const id= code===1001? dv.getUint16(p,true) : dv.getUint32(p,true); q+= code===1001?2:4; q+=6; const nl=body[q]; q+=1+nl; const fl=body[q]; const file=new TextDecoder('windows-1252').decode(body.subarray(q+1,q+1+fl));
+      const ent=S.entries.find(x=>(x.name||'').toLowerCase()===file.toLowerCase());
+      if(ent && id<65536){ try{ const c=await toCanvas(ent); const img=c.getContext('2d').getImageData(0,0,c.width,c.height).data; const argb=new Uint8Array(img.length); for(let i=0;i<img.length;i+=4){ const a=img[i+3]; argb[i]=a; argb[i+1]=img[i]*a/255|0; argb[i+2]=img[i+1]*a/255|0; argb[i+3]=img[i+2]*a/255|0; }
+          const z=await zlibDeflate(argb); const tb=new Uint8Array(7+z.length); const tdv=new DataView(tb.buffer); tdv.setUint16(0,id,true); tb[2]=5; tdv.setUint16(3,c.width,true); tdv.setUint16(5,c.height,true); tb.set(z,7);
+          const th=new Uint8Array(6); const hdv=new DataView(th.buffer); hdv.setUint16(0,(36<<6)|0x3f,true); hdv.setUint32(2,tb.length,true); parts.push(th,tb); replaced++; continue; }catch(err){ log(`image ${file}: ${err.message}`); } }
+      else missing++; }
+    parts.push(whole); if(code===0) break; }
+  let total=head.length; for(const x of parts) total+=x.length; const out=new Uint8Array(total); out.set(head); let w=head.length; for(const x of parts){ out.set(x,w); w+=x.length; } new DataView(out.buffer).setUint32(4,total,true);
+  return {bytes:out, replaced, missing};
+}
+async function showPlay(e, panel){
+  panel.innerHTML=`<div class="bar"><span id="playlog">preparing movie…</span></div><div id="player"></div>`;
+  const log=m=>{ $('#playlog').textContent=m; };
+  try{
+    const swf=new Uint8Array(await (await fetch(`/api/export?a=${e.a??S.aid}&h=${e.h}&fmt=swf&download=1`)).arrayBuffer());
+    log('embedding referenced textures…'); const {bytes,replaced,missing}=await embedGfxImages(swf,e,log);
+    log('loading Ruffle…'); await loadRuffle();
+    const ruffle=window.RufflePlayer.newest(); const player=ruffle.createPlayer(); player.style.width='100%'; player.style.height='100%'; $('#player').appendChild(player);
+    await player.load({data:bytes, base:`/swf/${e.a??S.aid}/`, allowScriptAccess:false, autoplay:'on', unmuteOverlay:'hidden', letterbox:'on'});
+    log(`playing via Ruffle · ${replaced} texture(s) embedded${missing?`, ${missing} not found in this archive`:''} · GFx-only features (compacted fonts, imported font libraries) may not render`);
+  }catch(err){ log('cannot play: '+(err.message||err)); }
+}
+
+// ------------------------------------------------------------------ overlays: changes, compare, hash
+function overlay(title, bodyHtml){ closeOverlay(); const o=document.createElement('div'); o.id='overlay'; o.innerHTML=`<div class="box"><div class="bar"><b style="color:#fff">${esc(title)}</b><button id="ovclose" class="sm">✕ close</button></div><div class="body">${bodyHtml}</div></div>`; document.body.appendChild(o); $('#ovclose').onclick=closeOverlay; o.onclick=ev=>{ if(ev.target===o) closeOverlay(); }; return o; }
+function closeOverlay(){ const o=$('#overlay'); if(o) o.remove(); }
+$('#changes').onclick=async()=>{
+  const j=(await api('/api/journal?n=800')).journal; const pend=S.entries.filter(e=>e.state); const todo=S.entries.filter(e=>e.status&&e.status!=='done');
+  let html=`<h4 style="margin:4px 0">Pending (unsaved) in ${esc(archName(S.aid))}: ${pend.length}</h4>`+(pend.map(e=>`<div class="jl"><span>now</span><span>${esc(e.name||e.h)}</span><span class="act ${e.state}">${e.state}</span><span></span></div>`).join('')||'<div class="empty">none</div>');
+  html+=`<h4 style="margin:12px 0 4px">Marked to do / in progress: ${todo.length}</h4>`+(todo.map(e=>`<div class="jl"><span>${esc(e.status)}</span><span>${esc(e.name||e.h)}</span><span></span><span>${esc(e.note)}</span></div>`).join('')||'<div class="empty">none</div>');
+  html+=`<h4 style="margin:12px 0 4px">Journal (newest first, all archives) <input id="jf" type="text" placeholder="filter" class="sm"></h4><div id="jlist">`;
+  const row=x=>`<div class="jl" data-t="${esc((x.archive||'')+' '+(x.asset||'')+' '+x.action+' '+(x.detail||'')).toLowerCase()}"><span>${esc(x.time)}</span><span title="${esc(x.path||'')}">${esc(x.archive||'')}${x.asset?' › '+esc(x.asset):''}</span><span class="act ${esc(x.action)}">${esc(x.action)}</span><span>${esc(x.detail||'')}${x.backup?` · backup ${esc(x.backup)}`:''}${x.changed&&x.changed.length?` · changed: ${esc(x.changed.slice(0,12).join(', '))}${x.changed.length>12?' …':''}`:''}</span></div>`;
+  html+=j.map(row).join('')+'</div>';
+  overlay('Changes', html);
+  $('#jf').oninput=ev=>{ const q=ev.target.value.toLowerCase(); document.querySelectorAll('#jlist .jl').forEach(el=>{ el.hidden = q && !el.dataset.t.includes(q); }); };
+};
+$('#compare').onclick=async()=>{
+  const cur=S.archives.find(x=>x.id===S.aid); if(!cur) return;
+  const opts=S.archives.filter(a=>a.id!==S.aid).map(a=>`<option value="id:${a.id}">${esc(a.name)}</option>`).join('');
+  overlay('Compare archives', `<div class="bar" style="border:none;padding:0 0 8px"><span>Compare <b>${esc(cur.name)}</b> (new) against:</span><select id="cmpsel">${cur.has_bak?'<option value="bak">its .bak (version before last Save)</option>':''}${opts}<option value="path">a .pack2 path…</option></select><input id="cmppath" type="text" placeholder="D:\\old\\assets_x64_0.pack2" style="width:320px" hidden><button id="cmprun" class="primary">Compare</button></div><div id="cmpres"><div class="empty">Pick the old version. Added / removed / changed assets are listed; click a changed text file to see a line diff, an image to see both versions.</div></div>`);
+  if(!cur.has_bak && !opts){ $('#cmpsel').value='path'; $('#cmppath').hidden=false; }
+  $('#cmpsel').onchange=ev=>{ $('#cmppath').hidden = ev.target.value!=='path'; };
+  $('#cmprun').onclick=async()=>{ const v=$('#cmpsel').value; let url=`/api/compare?a=${S.aid}`; if(v.startsWith('id:')) url+=`&b=${v.slice(3)}`; else if(v==='path') url+=`&path=${encodeURIComponent($('#cmppath').value.trim())}`;
+    $('#cmpres').innerHTML='<div class="empty">comparing…</div>'; try{ const r=await api(url); S.compareB=r.b;
+      const li=(x,cls)=>`<div class="it ${cls}" data-h="${x.h}" data-h2="${x.h2||''}" data-kind="${x.kind}" data-name="${esc(x.name)}" title="${esc(x.name)} ${fmtSize(x.size)}${x.size2!=null?' ← '+fmtSize(x.size2):''}">${esc(x.name)} <small style="color:var(--dim)">${fmtSize(x.size)}${x.size2!=null?' ← '+fmtSize(x.size2):''}</small></div>`;
+      $('#cmpres').innerHTML=`<div style="color:var(--dim);margin-bottom:6px">${esc(r.a.name)} vs ${esc(r.b.path)} · ${r.unchanged} unchanged</div><div class="cmp"><div><h4>Changed (${r.changed.length})</h4>${r.changed.map(x=>li(x,'chg')).join('')||'<div class="empty">none</div>'}</div><div><h4>Added in new (${r.added.length})</h4>${r.added.map(x=>li(x,'add')).join('')||'<div class="empty">none</div>'}</div><div><h4>Removed / only in old (${r.removed.length})</h4>${r.removed.map(x=>li(x,'rem')).join('')||'<div class="empty">none</div>'}</div></div>`;
+      $('#cmpres').onclick=ev=>{ const it=ev.target.closest('.it'); if(!it) return; if(it.classList.contains('rem')){ openByRef(r.b.id, it.dataset.h); closeOverlay(); return; } if(it.classList.contains('add')){ openByRef(r.a.id, it.dataset.h); closeOverlay(); return; } closeOverlay(); showDiff(r, it.dataset); };
+    }catch(err){ $('#cmpres').innerHTML=`<div class="empty" style="color:var(--del)">${esc(err.message)}</div>`; } };
+};
+async function showDiff(r, d){
+  const e=S.entries.find(x=>x.h===d.h); if(e){ S.sel.clear(); S.sel.add(key(e)); render(); S.cur=e; renderInfo(e); }
+  $('#tabs').innerHTML=''; $('#actions').innerHTML=''; const panel=$('#panel');
+  if(d.kind==='image'){ panel.innerHTML=`<div class="bar"><span>old (${esc(r.b.name)}) → new (${esc(r.a.name)})</span></div><div style="display:flex;gap:16px;padding:10px;flex-wrap:wrap"><div id="oldimg" class="card" style="cursor:default"><div class="th" style="width:auto;height:auto;min-width:120px;min-height:120px"></div><div class="cn">old</div></div><div id="newimg" class="card" style="cursor:default"><div class="th" style="width:auto;height:auto;min-width:120px;min-height:120px"></div><div class="cn">new</div></div></div>`;
+    for(const [id,a,h] of [['#oldimg',r.b.id,d.h2],['#newimg',r.a.id,d.h]]){ try{ const el=await renderImage({a,h,ext:extOf(d.name),magic:''},false,512); $(id+' .th').appendChild(el); }catch(err){ $(id+' .th').textContent=err.message; } } return; }
+  if(d.kind!=='text'){ panel.innerHTML=`<div class="empty">Binary asset changed. Old: archive ${esc(r.b.name)}, new: ${esc(r.a.name)}. Use Structure / Hex on each version (open the old one from the Compare list).</div>`; return; }
+  panel.innerHTML='<div class="empty">computing diff…</div>';
+  const df=await api(`/api/difftext?a=${r.a.id}&h=${d.h}&b=${r.b.id}&h2=${d.h2}`);
+  let html=`<div class="bar"><span>old: ${esc(df.old_label)} (${df.old_lines} lines) → new: ${esc(df.new_label)} (${df.new_lines} lines)</span><label><input type="checkbox" id="ctxonly" checked> hide unchanged</label></div><table class="diff" id="difft">`;
+  for(const op of df.ops){ if(op.op==='='){ const n=op.old.length; if(n<=6){ op.old.forEach((l,i)=>html+=`<tr class="eq"><td class="ln">${op.o+i+1}</td><td class="ln">${op.n+i+1}</td><td class="c">${esc(l)}</td></tr>`); } else { op.old.slice(0,3).forEach((l,i)=>html+=`<tr class="eq"><td class="ln">${op.o+i+1}</td><td class="ln">${op.n+i+1}</td><td class="c">${esc(l)}</td></tr>`); html+=`<tr class="skip"><td colspan="3">… ${n-6} unchanged lines …</td></tr>`; op.old.slice(-3).forEach((l,i)=>html+=`<tr class="eq"><td class="ln">${op.o+n-3+i+1}</td><td class="ln">${op.n+n-3+i+1}</td><td class="c">${esc(l)}</td></tr>`); } }
+    else { op.old.forEach((l,i)=>html+=`<tr class="del"><td class="ln">${op.o+i+1}</td><td class="ln"></td><td class="c">− ${esc(l)}</td></tr>`); op.new.forEach((l,i)=>html+=`<tr class="ins"><td class="ln"></td><td class="ln">${op.n+i+1}</td><td class="c">+ ${esc(l)}</td></tr>`); } }
+  panel.innerHTML=html+'</table>';
+  const apply=()=>{ const hide=$('#ctxonly').checked; panel.querySelectorAll('tr.eq').forEach(tr=>tr.hidden=hide&&false); };
+  $('#ctxonly').onchange=()=>{ const hide=$('#ctxonly').checked; panel.querySelectorAll('#difft tr.eq, #difft tr.skip').forEach(tr=>tr.hidden=hide); }; $('#ctxonly').onchange();
+}
+// ------------------------------------------------------------------ file browser + PE inspector
+async function browse(path){
+  let d; try{ d=await api('/api/browse?path='+encodeURIComponent(path||'')); }catch(err){ status(err.message,true); return; }
+  const crumbs = d.path ? d.path.split(/[\\/]/).filter(Boolean) : [];
+  let html=`<div class="bar" style="border:none;padding:0 0 6px;gap:4px"><button class="sm" data-go="">Computer</button>`;
+  let acc=''; for(const c of crumbs){ acc = acc ? acc + '\\' + c : c + '\\'; html+=`<span style="color:var(--dim)">›</span><button class="sm" data-go="${esc(acc)}">${esc(c)}</button>`; }
+  html+=`</div>`;
+  if(!d.path){ html+=`<h4 style="margin:4px 0">Drives</h4>`+d.drives.map(x=>`<div class="it" data-go="${esc(x)}">💽 ${esc(x)}</div>`).join('')+`<h4 style="margin:10px 0 4px">Quick locations</h4>`+d.quick.map(x=>`<div class="it" data-go="${esc(x)}">📁 ${esc(x)}</div>`).join(''); }
+  else{
+    const packs=d.files.filter(f=>f.ext==='pack2');
+    html+=`<div class="bar" style="border:none;padding:0 0 6px">${packs.length?`<button id="openallhere" class="primary sm">Open all ${packs.length} .pack2 in this folder</button>`:''}<label style="color:var(--dim)"><input type="checkbox" id="showall"> show all files</label></div>`;
+    html+=(d.parent!==''&&d.parent!=null?`<div class="it" data-go="${esc(d.parent)}">⬆ ..</div>`:'')+d.dirs.map(x=>`<div class="it" data-go="${esc(d.path.replace(/[\\/]$/,'')+'\\'+x)}">📁 ${esc(x)}</div>`).join('');
+    html+=d.files.map(f=>{ const full=d.path.replace(/[\\/]$/,'')+'\\'+f.name; const act = f.ext==='pack2'||f.ext==='bak' ? `<button class="sm" data-open="${esc(full)}">Open</button>` : (f.ext==='exe'||f.ext==='dll') ? `<button class="sm" data-pe="${esc(full)}">Inspect PE</button>` : '';
+      return `<div class="it" style="display:flex;gap:8px;align-items:center"><span style="flex:1">${f.ext==='pack2'?'📦':f.ext==='exe'||f.ext==='dll'?'⚙':'📄'} ${esc(f.name)}</span><small style="color:var(--dim)">${fmtSize(f.size)}</small>${act}</div>`; }).join('');
+    if(!d.dirs.length&&!d.files.length) html+='<div class="empty">empty folder</div>';
+  }
+  const o=overlay('Browse this computer', `<div class="reflist" style="padding:0">${html}</div>`);
+  o.querySelector('.body').onclick=async ev=>{ const go=ev.target.closest('[data-go]'); if(go){ browse(go.dataset.go); return; }
+    const op=ev.target.closest('[data-open]'); if(op){ closeOverlay(); await openPath(op.dataset.open); return; }
+    const pe=ev.target.closest('[data-pe]'); if(pe){ closeOverlay(); await showPE(pe.dataset.pe); return; }
+    if(ev.target.id==='openallhere'){ closeOverlay(); await openPath(d.path); return; }
+    if(ev.target.id==='showall'){ const r=await api('/api/browse?path='+encodeURIComponent(d.path)+(ev.target.checked?'&all=1':'')); d.files=r.files; browse(d.path); if(ev.target.checked){ setTimeout(()=>{ const cb=$('#showall'); if(cb) cb.checked=true; },0);} } };
+}
+async function openPath(p){ try{ const r=await post('/api/open',{path:p}); status(`registered ${r.added} archive(s)`); await refreshArchives(); if(r.added>=1){ await loadArchive(r.archives[r.archives.length-r.added].id); } }catch(err){ status(err.message,true); } }
+async function showPE(path){
+  S.cur=null; $('#info').innerHTML=`<b>${esc(path)}</b><span class="k">static PE inspection (nothing is executed)</span>`; $('#tabs').innerHTML=''; $('#actions').innerHTML=''; const panel=$('#panel'); panel.innerHTML='<div class="empty">inspecting…</div>';
+  try{ const r=await api('/api/pe?path='+encodeURIComponent(path)); const top={...r}; delete top.path;
+    const verdictCls = r.packed_verdict && r.packed_verdict.startsWith('packed') ? 'error' : 'decoded';
+    panel.innerHTML=`<div class="bar"><b style="color:#fff">${esc(r.version_info&&r.version_info.ProductName||'PE')}</b><span>${esc(r.version_info&&r.version_info.ProductVersion||'')}</span><span class="badge ${verdictCls}">${esc(r.packed_verdict||r.error||'')}</span><span>${r.signed?'signed by '+esc((r.certificate_names||[]).find(n=>!/CA|Time|Root|Signer/i.test(n))||'?'):'unsigned'}</span></div><div id="tree">${Object.entries(top).map(([k,v])=>treeHtml(v,k,k!=='strings_sample'&&k!=='imports'&&k!=='rtti_class_names')).join('')}</div>`;
+  }catch(err){ panel.innerHTML=`<div class="empty" style="color:var(--del)">${esc(err.message)}</div>`; }
+}
+$('#browsebtn').onclick=()=>browse('');
+// ------------------------------------------------------------------ archive manager: close / merge
+async function archiveManager(){
+  await refreshArchives();
+  const rows=S.archives.map(a=>`<div class="jl" style="grid-template-columns:24px 1fr 90px 90px 70px"><input type="checkbox" class="amsel" data-id="${a.id}" ${a.id===S.aid?'checked':''}><span title="${esc(a.path)}">${esc(a.name)}<br><small style="color:var(--dim)">${esc(a.path)}</small></span><span>${a.count!=null?a.count+' assets':'not loaded'}</span><span>${fmtSize(a.bytes||0)}</span><span style="color:var(--mod)">${a.pending?a.pending+' pending':''}</span></div>`).join('');
+  overlay('Archives', `<div class="bar" style="border:none;padding:0 0 8px"><button id="amall" class="sm">Select all</button><button id="amnone" class="sm">Select none</button><span style="color:var(--dim)">${S.archives.length} in the list</span></div>${rows||'<div class="empty">nothing loaded</div>'}
+    <h4 style="margin:14px 0 4px">Close</h4><div class="bar" style="border:none;padding:0"><button id="amclose" class="danger">Close selected</button><span style="color:var(--dim)">Removes them from this list only. Files on disk are untouched; unsaved edits in them are discarded.</span></div>
+    <h4 style="margin:14px 0 4px">Merge</h4><div style="color:var(--dim);margin-bottom:6px">Writes every asset of the selected packs into a new archive, or splits them into several files of similar size. Originals are never modified. If two packs contain the same asset name, the pack lower in the list wins (or the first, if you choose that).</div>
+    <div class="bar" style="border:none;padding:0;gap:8px"><label>Output <input id="amout" type="text" style="width:340px" placeholder="D:\\merged\\assets_merged.pack2"></label><label>Split into <input id="amparts" type="number" min="1" max="50" value="1" style="width:60px"> file(s)</label><label>Conflicts: <select id="amconf"><option value="last">last pack wins</option><option value="first">first pack wins</option></select></label><button id="ammerge" class="primary">Merge selected</button></div><div id="amres" style="margin-top:8px"></div>`);
+  const ids=()=>[...document.querySelectorAll('.amsel:checked')].map(c=>+c.dataset.id);
+  $('#amall').onclick=()=>document.querySelectorAll('.amsel').forEach(c=>c.checked=true); $('#amnone').onclick=()=>document.querySelectorAll('.amsel').forEach(c=>c.checked=false);
+  const first=S.archives.find(a=>a.id===S.aid); if(first) $('#amout').value=first.path.replace(/[^\\/]+$/,'')+'merged\\'+'merged.pack2';
+  $('#amclose').onclick=async()=>{ const sel=ids(); if(!sel.length) return; const pend=S.archives.filter(a=>sel.includes(a.id)&&a.pending); if(pend.length&&!confirm(`${pend.length} selected archive(s) have unsaved edits that will be discarded. Close anyway?`)) return;
+    await post('/api/close',{ids:sel}); const wasCur=sel.includes(S.aid); S.aid=wasCur?null:S.aid; if(wasCur){ S.entries=[]; S.filtered=[]; renderInfo(null); render(); } await refreshArchives(); closeOverlay(); status(`closed ${sel.length} archive(s)`); };
+  $('#ammerge').onclick=async()=>{ const sel=ids(); const out=$('#amout').value.trim(); const parts=+$('#amparts').value||1; if(sel.length<1||!out){ $('#amres').textContent='select at least one pack and give an output path'; return; }
+    $('#amres').innerHTML='<div class="empty">merging… large packs take a while (reads every asset once)</div>';
+    try{ const r=await post('/api/merge',{ids:sel,out_path:out,parts,on_conflict:$('#amconf').value});
+      $('#amres').innerHTML=`<div>${r.assets} assets from ${r.sources.length} pack(s), ${r.conflicts} name conflict(s) resolved</div>`+r.outputs.map(o=>`<div class="jl" style="grid-template-columns:1fr 100px 100px"><span>${esc(o.path)}</span><span>${o.assets} assets</span><span>${fmtSize(o.bytes)}</span></div>`).join('')+`<div class="bar" style="border:none;padding:6px 0 0"><button id="amopen" class="primary sm">Open merged file(s)</button></div>`;
+      $('#amopen').onclick=async()=>{ for(const o of r.outputs) await post('/api/open',{path:o.path}); await refreshArchives(); closeOverlay(); status(`opened ${r.outputs.length} merged archive(s)`); };
+    }catch(err){ $('#amres').innerHTML=`<div style="color:var(--del)">${esc(err.message)}</div>`; } };
+}
+$('#archmgr').onclick=archiveManager;
+$('#hashbtn').onclick=async()=>{ const n=prompt('Asset name to hash (e.g. Textures/white.dds):'); if(!n) return; const r=await api('/api/hash?name='+encodeURIComponent(n)); overlay('Name hash', `<div style="font:13px/1.8 Consolas,monospace"><b>${esc(r.name)}</b><br>pack2 name hash (CRC-64, uppercased): <b>${r.crc64_upper}</b><br>CRC-64 exact case: ${r.crc64_exact}<br>CRC-32: ${r.crc32}<br>Jenkins one-at-a-time: ${r.jenkins_oaat}<br>${r.found_in.length?'Found in: '+r.found_in.map(f=>esc(archName(f.a))+(f.name?' as '+esc(f.name):'')).join(', '):'Not present in any loaded archive'}</div>`); };
+
+// ------------------------------------------------------------------ actions
+async function reloadKeep(){ const cur=S.cur, sel=new Set(S.sel), top=$('#listwrap').scrollTop, tab=S.tab; await refreshArchives(); await loadArchive(S.aid); S.sel=sel; $('#listwrap').scrollTop=top; render();
+  if(cur){ const e=S.entries.find(x=>x.h===cur.h); if(e) { S.cur=e; S.tab=tab; renderInfo(e); } } }
+async function extract(list){
+  if(!list.length) return; const out=outDir(); const groups={}; for(const e of list){ const k=e.a??S.aid; (groups[k]=groups[k]||[]).push(e.h); }
+  let n=0, dir='';
+  for(const k in groups){ const r=await post('/api/extract',{a:+k,hashes:groups[k],out_dir:out+'/'+archName(+k)}); n+=r.count; dir=r.out_dir; }
+  status(`extracted ${n} file(s) to ${dir}`);
+}
+$('#extractsel').onclick=()=>extract(selectedEntries());
+$('#extractall').onclick=async()=>{ status('extracting all…'); const r=await post('/api/extract',{a:S.aid,hashes:null,out_dir:outDir()+'/'+archName(S.aid)}); status(`extracted ${r.count} file(s) to ${r.out_dir}`); };
+async function deleteSelected(){ const list=selectedEntries().filter(e=>e.state!=='deleted'); if(!list.length) return;
+  if(!confirm(`Mark ${list.length} asset(s) as deleted? (applied on Save)`)) return;
+  const groups={}; for(const e of list){ const k=e.a??S.aid; (groups[k]=groups[k]||[]).push(e.h); }
+  for(const k in groups) await post('/api/delete',{a:+k,hashes:groups[k]}); await reloadKeep(); }
+function replaceWithFile(e){ const inp=document.createElement('input'); inp.type='file'; inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; await postRaw(`/api/replace?a=${e.a??S.aid}&h=${e.h}`, f); thumbCache.delete(key(e)); status(`staged replacement for ${e.name||e.h} (${fmtSize(f.size)})`); await reloadKeep(); }; inp.click(); }
+async function renameEntry(e){ const n=prompt('New asset name (folders with /):', e.name||''); if(!n||n===e.name) return; await post('/api/rename',{a:e.a??S.aid,h:e.h,name:n}); await reloadKeep(); }
+$('#addbtn').onclick=()=>$('#addfile').click();
+$('#addfile').onchange=async ev=>{ const files=[...ev.target.files]; if(!files.length) return;
+  const prefix=prompt('Path prefix inside the archive (blank for root, e.g. Textures/):','')??''; const compress=confirm('Store the new asset(s) zlib-compressed?\nOK = compressed, Cancel = raw');
+  for(const f of files){ const name=(prefix?prefix.replace(/\/?$/,'/'):'')+f.name; await postRaw(`/api/add?a=${S.aid}&name=${encodeURIComponent(name)}&compress=${compress?1:0}`, f); }
+  ev.target.value=''; status(`staged ${files.length} new asset(s)`); await reloadKeep(); };
+$('#savebtn').onclick=async()=>{ const a=S.archives.find(x=>x.id===S.aid); if(!a) return; if(!a.pending){ status('no pending changes'); return; }
+  if(!confirm(`Write ${a.pending} change(s) to\n${a.path}\n\nThe current file is kept as ${a.name}.bak`)) return;
+  status('saving…'); const r=await post('/api/save',{a:S.aid}); thumbCache.clear(); status(`saved ${r.count} assets, ${fmtSize(r.bytes)} → ${r.path}  (backup: ${r.backup})`); await reloadKeep(); };
+$('#saveas').onclick=async()=>{ const a=S.archives.find(x=>x.id===S.aid); if(!a) return; const p=prompt('Save archive as (full path):', a.path.replace(/\.pack2$/i,'_edited.pack2')); if(!p) return;
+  status('saving…'); const r=await post('/api/save',{a:S.aid,out_path:p}); status(`saved ${r.count} assets, ${fmtSize(r.bytes)} → ${r.path} (pending edits remain staged on the open archive)`); };
+$('#openbtn').onclick=async()=>{ const p=$('#openpath').value.trim(); if(!p) return; try{ const r=await post('/api/open',{path:p}); status(`registered ${r.added} archive(s)`); await refreshArchives(); if(r.added===1){ await loadArchive(r.archives[r.archives.length-1].id); } }catch(err){ status(err.message,true);} };
+$('#openpath').onkeydown=ev=>{ if(ev.key==='Enter') $('#openbtn').click(); };
+$('#loadall').onclick=async()=>{ status('loading all archives… (large installs take a while)'); await post('/api/load_all',{}); await refreshArchives(); status('all archives loaded'); };
+$('#archsel').onchange=ev=>loadArchive(+ev.target.value);
+let ft; $('#search').oninput=()=>{ clearTimeout(ft); ft=setTimeout(applyFilter,150); };
+$('#searchall').onchange=ev=>{ S.searchAll=ev.target.checked; applyFilter(); };
+$('#typesel').onchange=applyFilter; $('#statesel').onchange=applyFilter; $('#catsel').onchange=applyFilter;
+$('#vlist').onclick=()=>setView('list'); $('#vgrid').onclick=()=>setView('grid'); $('#vcat').onclick=()=>setView('cat');
+function setView(v){ S.view=v; for(const [b,k] of [['#vlist','list'],['#vgrid','grid'],['#vcat','cat']]) $(b).className=v===k?'primary':''; $('#listhead').hidden=$('#listwrap').hidden=v!=='list'; $('#grid').hidden=v!=='grid'; $('#catalog').hidden=v!=='cat'; render(); }
+
+// ------------------------------------------------------------------ DDS decoder (DXT1/3/5, BC4/5, uncompressed masks)
+function decodeDDS(buf){
+  const dv=new DataView(buf); if(dv.getUint32(0,true)!==0x20534444) throw new Error('not a DDS file');
+  const height=dv.getUint32(12,true), width=dv.getUint32(16,true), mips=dv.getUint32(28,true)||1;
+  const pfFlags=dv.getUint32(80,true); const fourcc=String.fromCharCode(dv.getUint8(84),dv.getUint8(85),dv.getUint8(86),dv.getUint8(87));
+  const bitCount=dv.getUint32(88,true); const masks=[92,96,100,104].map(o=>dv.getUint32(o,true));
+  let off=128, fmt;
+  if(fourcc==='DX10'){ const dxgi=dv.getUint32(128,true); off=148;
+    fmt={70:'DXT1',71:'DXT1',72:'DXT1',73:'DXT3',74:'DXT3',75:'DXT3',76:'DXT5',77:'DXT5',78:'DXT5',79:'BC4',80:'BC4',81:'BC4',82:'BC5',83:'BC5',84:'BC5',27:'RGBA8',28:'RGBA8',29:'RGBA8',87:'BGRA8',88:'BGRA8',91:'BGRA8',97:'BC7',98:'BC7',99:'BC7'}[dxgi]||('DXGI '+dxgi); }
+  else if(pfFlags&0x4){ fmt={DXT1:'DXT1',DXT2:'DXT3',DXT3:'DXT3',DXT4:'DXT5',DXT5:'DXT5',ATI1:'BC4',BC4U:'BC4',ATI2:'BC5',BC5U:'BC5'}[fourcc]||fourcc; }
+  else fmt='RGB'+bitCount;
+  const out=new Uint8ClampedArray(width*height*4); const u8=new Uint8Array(buf,off);
+  if(fmt==='DXT1') decodeBC(u8,width,height,out,1); else if(fmt==='DXT3') decodeBC(u8,width,height,out,2); else if(fmt==='DXT5') decodeBC(u8,width,height,out,3);
+  else if(fmt==='BC4') decodeBC(u8,width,height,out,4); else if(fmt==='BC5') decodeBC(u8,width,height,out,5);
+  else if(fmt==='RGBA8') { for(let i=0;i<width*height*4;i++) out[i]=u8[i]; }
+  else if(fmt==='BGRA8') { for(let i=0;i<width*height;i++){ out[i*4]=u8[i*4+2]; out[i*4+1]=u8[i*4+1]; out[i*4+2]=u8[i*4]; out[i*4+3]=u8[i*4+3]; } }
+  else if(fmt.startsWith('RGB')) decodeMasked(u8,width,height,out,bitCount,masks,pfFlags);
+  else throw new Error('unsupported DDS format '+fmt);
+  return {width,height,data:out,format:fmt+(fourcc==='DX10'?' (DX10)':''),mips};
+}
+function c565(v){ return [((v>>11)&31)*255/31|0, ((v>>5)&63)*255/63|0, (v&31)*255/31|0]; }
+function decodeBC(u8,w,h,out,mode){
+  const bw=Math.max(1,(w+3)>>2), bh=Math.max(1,(h+3)>>2); const bs=(mode===1||mode===4)?8:16; let p=0;
+  const col=new Uint8Array(16*4), alpha=new Uint8Array(16), red=new Uint8Array(16), grn=new Uint8Array(16);
+  const alphaBlock=(o,dst)=>{ const a0=u8[o],a1=u8[o+1]; const a=[a0,a1]; if(a0>a1) for(let i=1;i<7;i++) a.push(((7-i)*a0+i*a1)/7|0); else { for(let i=1;i<5;i++) a.push(((5-i)*a0+i*a1)/5|0); a.push(0,255); }
+    let bits=0n; for(let i=7;i>=2;i--) bits=(bits<<8n)|BigInt(u8[o+i]); for(let i=0;i<16;i++) dst[i]=a[Number((bits>>BigInt(3*i))&7n)]; };
+  const colorBlock=(o,forceFour)=>{ const c0=u8[o]|(u8[o+1]<<8), c1=u8[o+2]|(u8[o+3]<<8); const a=c565(c0), b=c565(c1); const cs=[a,b];
+    if(c0>c1||forceFour){ cs.push([ (2*a[0]+b[0])/3|0,(2*a[1]+b[1])/3|0,(2*a[2]+b[2])/3|0 ],[ (a[0]+2*b[0])/3|0,(a[1]+2*b[1])/3|0,(a[2]+2*b[2])/3|0 ]); }
+    else cs.push([ (a[0]+b[0])>>1,(a[1]+b[1])>>1,(a[2]+b[2])>>1 ],[0,0,0]);
+    const transparent = !(c0>c1||forceFour);
+    for(let i=0;i<16;i++){ const idx=(u8[o+4+(i>>2)]>>((i&3)*2))&3; const c=cs[idx]; col[i*4]=c[0]; col[i*4+1]=c[1]; col[i*4+2]=c[2]; col[i*4+3]=(transparent&&idx===3)?0:255; } };
+  for(let by=0;by<bh;by++) for(let bx=0;bx<bw;bx++,p+=bs){
+    if(mode===1) colorBlock(p,false);
+    else if(mode===2){ colorBlock(p+8,true); for(let i=0;i<16;i++){ const v=(u8[p+(i>>1)]>>((i&1)*4))&15; col[i*4+3]=v*17; } }
+    else if(mode===3){ alphaBlock(p,alpha); colorBlock(p+8,true); for(let i=0;i<16;i++) col[i*4+3]=alpha[i]; }
+    else if(mode===4){ alphaBlock(p,red); for(let i=0;i<16;i++){ col[i*4]=col[i*4+1]=col[i*4+2]=red[i]; col[i*4+3]=255; } }
+    else { alphaBlock(p,red); alphaBlock(p+8,grn); for(let i=0;i<16;i++){ col[i*4]=red[i]; col[i*4+1]=grn[i]; col[i*4+2]=255; col[i*4+3]=255; } }
+    for(let y=0;y<4;y++){ const py=by*4+y; if(py>=h) break; for(let x=0;x<4;x++){ const px=bx*4+x; if(px>=w) break; const o=(py*w+px)*4, i=(y*4+x)*4; out[o]=col[i]; out[o+1]=col[i+1]; out[o+2]=col[i+2]; out[o+3]=col[i+3]; } }
+  }
+}
+function decodeMasked(u8,w,h,out,bpp,masks,flags){
+  const bytes=bpp>>3; const sh=masks.map(m=>{ if(!m) return [0,0]; let s=0; while(!((m>>>s)&1)) s++; let n=0; while(((m>>>(s+n))&1)&&s+n<32) n++; return [s,n]; });
+  const hasA=(flags&0x1)&&masks[3], lum=flags&0x20000;
+  for(let i=0;i<w*h;i++){ let v=0; for(let b=bytes-1;b>=0;b--) v=(v*256)+u8[i*bytes+b];
+    const ch=k=>{ const [s,n]=sh[k]; if(!n) return 0; const x=(Math.floor(v/Math.pow(2,s))&((1<<n)-1)); return n>=8?x>>(n-8):Math.round(x*255/((1<<n)-1)); };
+    const r=ch(0); out[i*4]=r; out[i*4+1]=lum?r:ch(1); out[i*4+2]=lum?r:ch(2); out[i*4+3]=hasA?ch(3):255; }
+}
+function decodeTGA(buf){
+  const u8=new Uint8Array(buf); const idLen=u8[0], type=u8[2], w=u8[12]|(u8[13]<<8), h=u8[14]|(u8[15]<<8), bpp=u8[16], desc=u8[17];
+  const bytes=bpp>>3; if(![2,3,10,11].includes(type)||![8,24,32].includes(bpp)) throw new Error(`unsupported TGA type ${type}/${bpp}bpp`);
+  let p=18+idLen+(u8[1]?(u8[5]|(u8[6]<<8))*((u8[7]+7)>>3):0); const px=new Uint8Array(w*h*bytes);
+  if(type>=10){ let o=0; while(o<px.length){ const hd=u8[p++]; const n=(hd&127)+1; if(hd&128){ for(let i=0;i<n;i++) for(let b=0;b<bytes;b++) px[o++]=u8[p+b]; p+=bytes; } else { for(let i=0;i<n*bytes;i++) px[o++]=u8[p++]; } } }
+  else px.set(u8.subarray(p,p+px.length));
+  const out=new Uint8ClampedArray(w*h*4); const topLeft=desc&32;
+  for(let y=0;y<h;y++){ const sy=topLeft?y:h-1-y; for(let x=0;x<w;x++){ const s=(sy*w+x)*bytes, d=(y*w+x)*4;
+    if(bytes===1){ out[d]=out[d+1]=out[d+2]=px[s]; out[d+3]=255; } else { out[d]=px[s+2]; out[d+1]=px[s+1]; out[d+2]=px[s]; out[d+3]=bytes===4?px[s+3]:255; } } }
+  return {width:w,height:h,data:out,format:`TGA ${bpp}bpp${type>=10?' RLE':''}`,mips:1};
+}
+
+refreshArchives().then(async()=>{const q=new URLSearchParams(location.search);if(q.has('a'))await loadArchive(Number(q.get('a')));if(q.has('h')){const e=S.entries.find(x=>x.h.toLowerCase()===q.get('h').toLowerCase());if(e){$('#search').value=q.get('h');await applyFilter();selectEntry(e,{ctrlKey:false,shiftKey:false});}}}).catch(err=>{ status('Cannot reach the workbench server ('+err.message+'). Start it with: python pack2editor.py "<Assets folder>"  then reload this page.', true); $('#info').innerHTML='<span class="empty" style="color:var(--del)">Server not reachable. Start pack2editor.py and reload (F5).</span>'; });
+setInterval(async()=>{ try{ await fetch('/api/archives',{cache:'no-store'}); if($('#st2').className==='warn' && $('#st2').textContent.startsWith('Cannot reach')){ status('server is back, reloading…'); location.reload(); } }catch(e){ status('Cannot reach the workbench server. Restart pack2editor.py; this page reloads automatically when it is back.', true); } }, 5000);
+</script>
+</body>
+</html>

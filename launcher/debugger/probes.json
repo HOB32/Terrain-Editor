@@ -1,0 +1,31 @@
+{
+  "_comment": "Z1BR debugger definitions for the depot H1Z1.exe (build 2017-03-07, v0.23.4.161178). Addresses are RVAs (offsets from the exe base). WATCHES are read-only memory reads (safe, no attach): chain = [rva of a global pointer, offset, offset, ...] - each further offset follows the pointer read at the previous step. PROBES are hardware breakpoints used only in attach mode (max 4 at once): capture 'from' is a register, 'stack' (rsp+offset) or '[reg+0xOFF]' (memory); types: i32 u32 u64 f32 f64 f32xN f64xN str strptr hexN.",
+  "watches": {
+    "zone-name":      { "chain": ["0x2b06af8", "0x38988"], "type": "strptr", "note": "zone the client loaded (set by SendZoneDetails, 0x46deb0)" },
+    "zone-type":      { "chain": ["0x2b06af8", "0x38998"], "type": "i32", "note": "ZoneType; 0x7fffffff = never set" },
+    "zone-location":  { "chain": ["0x2b06af8", "0x31550"], "type": "f32x3", "note": "location logged by 'Loading zone %s type %d location' (0x3ee840)" },
+    "camera-position":{ "chain": ["0x2b06af8", "0x388a8", "0x140"], "type": "f32x3", "note": "camera object (type 0x26) position, set by StaticView (0xaa45f0)" },
+    "camera-look":    { "chain": ["0x2b06af8", "0x388a8", "0x150"], "type": "f32x2", "note": "StaticView F7/F8: yaw and pitch OFFSETS added each frame to aiming at the character actor (camera tick 0x6e60a1)" },
+    "camera-fov":     { "chain": ["0x2b06af8", "0x388a8", "0x160"], "type": "f32", "note": "field of view (0 renders black)" },
+    "camera-heading": { "chain": ["0x2b06af8", "0x388a8", "0x164"], "type": "f32", "note": "character heading passed with the view" }
+  },
+  "probes": {
+    "fatal-error":    { "rva": "0x330ec0", "note": "client's deliberate crash (bad packet etc.) - the caller is the first call-chain entry",
+                        "capture": [ { "label": "return", "from": "stack", "offset": "0", "type": "u64" } ] },
+    "zone-load":      { "rva": "0x3ee949", "note": "Loading zone %s type %d location %f,%f,%f",
+                        "capture": [ { "label": "zone", "from": "r8", "type": "strptr" },
+                                     { "label": "type", "from": "r9", "type": "i32" },
+                                     { "label": "x", "from": "stack", "offset": "0x20", "type": "f64" },
+                                     { "label": "y", "from": "stack", "offset": "0x28", "type": "f64" },
+                                     { "label": "z", "from": "stack", "offset": "0x30", "type": "f64" } ] },
+    "static-view":    { "rva": "0xaa4236", "note": "StaticView reply applied: floats F0..F9 at [rbp-0x44..]",
+                        "capture": [ { "label": "position", "from": "[rbp-0x44]", "type": "f32x3" },
+                                     { "label": "heading/yaw/pitch/dist", "from": "[rbp-0x38]", "type": "f32x4" },
+                                     { "label": "look/fov", "from": "[rbp-0x28]", "type": "f32x3" } ] },
+    "wait-world":     { "rva": "0x47814b", "note": "WaitForWorldReady status (every 5 s while loading)",
+                        "capture": [ { "label": "InitialZoneDataComplete", "from": "r8", "type": "u32" },
+                                     { "label": "ReceivedPreloadDone", "from": "r9", "type": "u32" },
+                                     { "label": "WaitForZoneReadyPacket", "from": "stack", "offset": "0x30", "type": "u32" },
+                                     { "label": "NetworkProximityComplete", "from": "stack", "offset": "0x38", "type": "u64" } ] }
+  }
+}

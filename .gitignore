@@ -1,0 +1,46 @@
+# Reinstallable dependencies (launcher/server: npm install)
+node_modules/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Local copies, build output and caches (rebuilt by the tools)
+backups/
+build/
+cache/
+Claude outputs/
+
+# Machine-specific: each PC points at its own data root / game install
+data-root.txt
+projects/.hub-*.pid
+.claude/settings.local.json
+
+# Game archives and temporary pack rewrites (never commit the game's own files)
+*.pack
+*.pack2
+*.pack.tmp
+
+# Runtime / debug output
+pack2_journal.json
+launcher/server/self_offsets.json
+launcher/server/*.log
+*.log
+
+# Z1BR (new): per-session logs and diagnostics
+z1br_new/server/state/session-*.jsonl
+z1br_new/server/state/skin-diagnostic.json
+
+# Z1BR (new) skin catalogue: leftovers of a locked refresh
+z1br_new/skins/.old-*/
+
+# Our custom skins stay on this PC (never published): the Z1BR (new) skin library and its
+# generated catalogue, and the skins the hub installs into the old launcher server.
+z1br_new/server/custom-skins/
+z1br_new/skins/
+launcher/server/data/custom/*
+!launcher/server/data/custom/README.txt
+
+# OBMU launcher experiment: local only
+Start-OBMU.bat
+launcher/obmu_play.py

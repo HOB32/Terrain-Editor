@@ -1,0 +1,1356 @@
+{
+ "ClientUpdate.ItemAdd": {
+  "characterId": "0x00000000000000c1",
+  "data": {
+   "itemDefinitionId": 2229,
+   "tintId": 0,
+   "guid": "0x300000000000000b",
+   "count": 1,
+   "itemSubData": {
+    "hasSubData": false
+   },
+   "containerGuid": "0xFFFFFFFFFFFFFFFF",
+   "containerDefinitionId": 101,
+   "containerSlotId": 1,
+   "baseDurability": 2000,
+   "currentDurability": 958,
+   "maxDurabilityFromDefinition": 2000,
+   "unknownBoolean1": true,
+   "ownerCharacterId": "0x00000000000000c1",
+   "unknownDword9": 1,
+   "weaponData": {
+    "isWeapon": true,
+    "unknownData1": {
+     "unknownBoolean1": false
+    },
+    "unknownData2": {
+     "ammoSlots": [
+      {
+       "ammoSlot": 0
+      }
+     ],
+     "firegroups": [
+      {
+       "firegroupId": 51,
+       "unknownArray1": [
+        {
+         "unknownByte1": 0,
+         "unknownDword1": 0,
+         "unknownDword2": 0,
+         "unknownDword3": 0
+        },
+        {
+         "unknownByte1": 0,
+         "unknownDword1": 0,
+         "unknownDword2": 0,
+         "unknownDword3": 0
+        }
+       ]
+      }
+     ],
+     "equipmentSlotId": 76,
+     "unknownByte2": 1,
+     "unknownDword1": 0,
+     "unknownByte3": 0,
+     "unknownByte4": -1,
+     "unknownByte5": -1,
+     "unknownFloat1": 0,
+     "unknownByte6": 0,
+     "unknownDword2": 0,
+     "unknownByte7": 0,
+     "unknownDword3": -1
+    },
+    "characterStats": [],
+    "unknownArray1": []
+   }
+  }
+ },
+ "ClientUpdate.ItemUpdate": {
+  "characterId": "0x00000000000000c1",
+  "data": {
+   "itemDefinitionId": 2229,
+   "tintId": 0,
+   "guid": "0x300000000000000b",
+   "count": 1,
+   "itemSubData": {
+    "hasSubData": false
+   },
+   "containerGuid": "0xFFFFFFFFFFFFFFFF",
+   "containerDefinitionId": 101,
+   "containerSlotId": 1,
+   "baseDurability": 2000,
+   "currentDurability": 958,
+   "maxDurabilityFromDefinition": 2000,
+   "unknownBoolean1": true,
+   "ownerCharacterId": "0x00000000000000c1",
+   "unknownDword9": 1,
+   "weaponData": {
+    "isWeapon": true,
+    "unknownData1": {
+     "unknownBoolean1": false
+    },
+    "unknownData2": {
+     "ammoSlots": [
+      {
+       "ammoSlot": 0
+      }
+     ],
+     "firegroups": [
+      {
+       "firegroupId": 51,
+       "unknownArray1": [
+        {
+         "unknownByte1": 0,
+         "unknownDword1": 0,
+         "unknownDword2": 0,
+         "unknownDword3": 0
+        },
+        {
+         "unknownByte1": 0,
+         "unknownDword1": 0,
+         "unknownDword2": 0,
+         "unknownDword3": 0
+        }
+       ]
+      }
+     ],
+     "equipmentSlotId": 76,
+     "unknownByte2": 1,
+     "unknownDword1": 0,
+     "unknownByte3": 0,
+     "unknownByte4": -1,
+     "unknownByte5": -1,
+     "unknownFloat1": 0,
+     "unknownByte6": 0,
+     "unknownDword2": 0,
+     "unknownByte7": 0,
+     "unknownDword3": -1
+    },
+    "characterStats": [],
+    "unknownArray1": []
+   }
+  }
+ },
+ "Loadout.SetLoadoutSlots": {
+  "characterId": "0x00000000000000c1",
+  "loadoutId": 3,
+  "loadoutData": {
+   "loadoutSlots": [
+    {
+     "hotbarSlotId": 1,
+     "loadoutId": 3,
+     "slotId": 1,
+     "loadoutItemData": {
+      "itemDefinitionId": 2229,
+      "loadoutItemGuid": "0x300000000000000b",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 1
+    },
+    {
+     "hotbarSlotId": 3,
+     "loadoutId": 3,
+     "slotId": 3,
+     "loadoutItemData": {
+      "itemDefinitionId": 10,
+      "loadoutItemGuid": "0x300000000000000c",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 3
+    },
+    {
+     "hotbarSlotId": 4,
+     "loadoutId": 3,
+     "slotId": 4,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 4
+    },
+    {
+     "hotbarSlotId": 7,
+     "loadoutId": 3,
+     "slotId": 7,
+     "loadoutItemData": {
+      "itemDefinitionId": 85,
+      "loadoutItemGuid": "0x3000000000000001",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 7
+    },
+    {
+     "hotbarSlotId": 10,
+     "loadoutId": 3,
+     "slotId": 10,
+     "loadoutItemData": {
+      "itemDefinitionId": 2088,
+      "loadoutItemGuid": "0x3000000000000003",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 10
+    },
+    {
+     "hotbarSlotId": 11,
+     "loadoutId": 3,
+     "slotId": 11,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 11
+    },
+    {
+     "hotbarSlotId": 12,
+     "loadoutId": 3,
+     "slotId": 12,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 12
+    },
+    {
+     "hotbarSlotId": 13,
+     "loadoutId": 3,
+     "slotId": 13,
+     "loadoutItemData": {
+      "itemDefinitionId": 2209,
+      "loadoutItemGuid": "0x3000000000000006",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 13
+    },
+    {
+     "hotbarSlotId": 14,
+     "loadoutId": 3,
+     "slotId": 14,
+     "loadoutItemData": {
+      "itemDefinitionId": 2177,
+      "loadoutItemGuid": "0x3000000000000005",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 14
+    },
+    {
+     "hotbarSlotId": 15,
+     "loadoutId": 3,
+     "slotId": 15,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 15
+    },
+    {
+     "hotbarSlotId": 16,
+     "loadoutId": 3,
+     "slotId": 16,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 16
+    },
+    {
+     "hotbarSlotId": 25,
+     "loadoutId": 3,
+     "slotId": 25,
+     "loadoutItemData": {
+      "itemDefinitionId": 1529,
+      "loadoutItemGuid": "0x3000000000000004",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 25
+    },
+    {
+     "hotbarSlotId": 26,
+     "loadoutId": 3,
+     "slotId": 26,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 26
+    },
+    {
+     "hotbarSlotId": 27,
+     "loadoutId": 3,
+     "slotId": 27,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 27
+    },
+    {
+     "hotbarSlotId": 28,
+     "loadoutId": 3,
+     "slotId": 28,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 28
+    },
+    {
+     "hotbarSlotId": 29,
+     "loadoutId": 3,
+     "slotId": 29,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 29
+    },
+    {
+     "hotbarSlotId": 30,
+     "loadoutId": 3,
+     "slotId": 30,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 30
+    },
+    {
+     "hotbarSlotId": 38,
+     "loadoutId": 3,
+     "slotId": 38,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 38
+    },
+    {
+     "hotbarSlotId": 39,
+     "loadoutId": 3,
+     "slotId": 39,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 39
+    },
+    {
+     "hotbarSlotId": 40,
+     "loadoutId": 3,
+     "slotId": 40,
+     "loadoutItemData": {
+      "itemDefinitionId": 1380,
+      "loadoutItemGuid": "0x3000000000000002",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 40
+    },
+    {
+     "hotbarSlotId": 41,
+     "loadoutId": 3,
+     "slotId": 41,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 41
+    },
+    {
+     "hotbarSlotId": 43,
+     "loadoutId": 3,
+     "slotId": 43,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 43
+    },
+    {
+     "hotbarSlotId": 45,
+     "loadoutId": 3,
+     "slotId": 45,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 45
+    },
+    {
+     "hotbarSlotId": 47,
+     "loadoutId": 3,
+     "slotId": 47,
+     "loadoutItemData": {
+      "itemDefinitionId": 0,
+      "loadoutItemGuid": "0x0",
+      "unknownByte1": 255
+     },
+     "unknownDword1": 47
+    }
+   ]
+  },
+  "currentSlotId": 7
+ },
+ "Equipment.SetCharacterEquipment": {
+  "characterData": {
+   "profileId": 5,
+   "characterId": "0x00000000000000c1"
+  },
+  "unknownDword1": 0,
+  "tintAlias": "Default",
+  "decalAlias": "#",
+  "equipmentSlots": [
+   {
+    "equipmentSlotId": 3,
+    "equipmentSlotData": {
+     "equipmentSlotId": 3,
+     "guid": "0x3000000000000003",
+     "effectId": 0,
+     "tintAlias": "Default",
+     "decalAlias": "#"
+    }
+   },
+   {
+    "equipmentSlotId": 4,
+    "equipmentSlotData": {
+     "equipmentSlotId": 4,
+     "guid": "0x3000000000000005",
+     "effectId": 0,
+     "tintAlias": "Default",
+     "decalAlias": "#"
+    }
+   },
+   {
+    "equipmentSlotId": 5,
+    "equipmentSlotData": {
+     "equipmentSlotId": 5,
+     "guid": "0x3000000000000006",
+     "effectId": 0,
+     "tintAlias": "Default",
+     "decalAlias": "#"
+    }
+   },
+   {
+    "equipmentSlotId": 7,
+    "equipmentSlotData": {
+     "equipmentSlotId": 7,
+     "guid": "0x3000000000000001",
+     "effectId": 0,
+     "tintAlias": "Default",
+     "decalAlias": "#"
+    }
+   },
+   {
+    "equipmentSlotId": 76,
+    "equipmentSlotData": {
+     "equipmentSlotId": 76,
+     "guid": "0x300000000000000b",
+     "effectId": 0,
+     "tintAlias": "Default",
+     "decalAlias": "#"
+    }
+   },
+   {
+    "equipmentSlotId": 77,
+    "equipmentSlotData": {
+     "equipmentSlotId": 77,
+     "guid": "0x300000000000000c",
+     "effectId": 0,
+     "tintAlias": "Default",
+     "decalAlias": "#"
+    }
+   }
+  ],
+  "attachmentData": [
+   {
+    "modelName": "SurvivorFemale_Chest_Shirt_TintTshirt.adr",
+    "textureAlias": "Default",
+    "effectId": 0,
+    "tintAlias": "Default",
+    "decalAlias": "#",
+    "slotId": 3,
+    "SHADER_PARAMETER_GROUP": [
+     {
+      "SHADER_SEMANTIC_ID": 1295
+     },
+     {
+      "SHADER_SEMANTIC_ID": 1296
+     }
+    ]
+   },
+   {
+    "modelName": "SurvivorFemale_Legs_Pants_StraightLeg.adr",
+    "textureAlias": "Default",
+    "effectId": 0,
+    "tintAlias": "Default",
+    "decalAlias": "#",
+    "slotId": 4,
+    "SHADER_PARAMETER_GROUP": [
+     {
+      "SHADER_SEMANTIC_ID": 1239
+     },
+     {
+      "SHADER_SEMANTIC_ID": 1240
+     }
+    ]
+   },
+   {
+    "modelName": "SurvivorFemale_Feet_Workboots.adr",
+    "textureAlias": "Default",
+    "effectId": 0,
+    "tintAlias": "Default",
+    "decalAlias": "#",
+    "slotId": 5,
+    "SHADER_PARAMETER_GROUP": [
+     {
+      "SHADER_SEMANTIC_ID": 806
+     },
+     {
+      "SHADER_SEMANTIC_ID": 807
+     }
+    ]
+   },
+   {
+    "modelName": "Weapon_Empty.adr",
+    "textureAlias": "Default",
+    "effectId": 0,
+    "tintAlias": "Default",
+    "decalAlias": "#",
+    "slotId": 7,
+    "SHADER_PARAMETER_GROUP": []
+   },
+   {
+    "modelName": "Weapon_AK47_3P.adr",
+    "textureAlias": "Default",
+    "effectId": 0,
+    "tintAlias": "Default",
+    "decalAlias": "#",
+    "slotId": 76,
+    "SHADER_PARAMETER_GROUP": [
+     {
+      "SHADER_SEMANTIC_ID": 97
+     },
+     {
+      "SHADER_SEMANTIC_ID": 98
+     }
+    ]
+   },
+   {
+    "modelName": "Weapon_M16A4_3P.adr",
+    "textureAlias": "Default",
+    "effectId": 0,
+    "tintAlias": "Default",
+    "decalAlias": "#",
+    "slotId": 77,
+    "SHADER_PARAMETER_GROUP": []
+   }
+  ],
+  "unknownBoolean1": true
+ },
+ "Equipment.SetCharacterEquipmentSlot": {
+  "characterData": {
+   "characterId": "0x00000000000000c1"
+  },
+  "equipmentSlot": {
+   "equipmentSlotId": 3,
+   "equipmentSlotData": {
+    "equipmentSlotId": 3,
+    "guid": "0x3000000000000003",
+    "effectId": 0,
+    "tintAlias": "Default",
+    "decalAlias": "#"
+   }
+  },
+  "attachmentData": {
+   "modelName": "SurvivorFemale_Chest_Shirt_TintTshirt.adr",
+   "textureAlias": "Default",
+   "effectId": 0,
+   "tintAlias": "Default",
+   "decalAlias": "#",
+   "slotId": 3,
+   "SHADER_PARAMETER_GROUP": [
+    {
+     "SHADER_SEMANTIC_ID": 1295
+    },
+    {
+     "SHADER_SEMANTIC_ID": 1296
+    }
+   ]
+  }
+ },
+ "Equipment.UnsetCharacterEquipmentSlot": {
+  "characterData": {
+   "characterId": "0x00000000000000c1"
+  },
+  "slotId": 3
+ },
+ "ResourceEvent": {
+  "eventData": {
+   "type": 1,
+   "value": {
+    "characterId": "0x00000000000000c1",
+    "characterResources": [
+     {
+      "resourceType": 1,
+      "resourceData": {
+       "resourceId": 1,
+       "resourceType": 1,
+       "value": 10000
+      }
+     },
+     {
+      "resourceType": 4,
+      "resourceData": {
+       "resourceId": 4,
+       "resourceType": 4,
+       "value": 10000
+      }
+     },
+     {
+      "resourceType": 5,
+      "resourceData": {
+       "resourceId": 5,
+       "resourceType": 5,
+       "value": 10000
+      }
+     },
+     {
+      "resourceType": 6,
+      "resourceData": {
+       "resourceId": 6,
+       "resourceType": 6,
+       "value": 600
+      }
+     },
+     {
+      "resourceType": 12,
+      "resourceData": {
+       "resourceId": 12,
+       "resourceType": 12,
+       "value": 0
+      }
+     },
+     {
+      "resourceType": 21,
+      "resourceData": {
+       "resourceId": 21,
+       "resourceType": 21,
+       "value": 0
+      }
+     },
+     {
+      "resourceType": 0,
+      "resourceData": {
+       "resourceId": 0,
+       "resourceType": 0,
+       "value": 0
+      }
+     },
+     {
+      "resourceType": 68,
+      "resourceData": {
+       "resourceId": 68,
+       "resourceType": 68,
+       "value": 5000
+      }
+     }
+    ]
+   }
+  }
+ },
+ "Character.UpdateCharacterState": {
+  "characterId": "0x00000000000000c1",
+  "states1": {
+   "knockedOut": false,
+   "inWater": false,
+   "invincibility": false
+  },
+  "states2": {
+   "knockedOut": false,
+   "inWater": false,
+   "invincibility": false
+  },
+  "states3": {
+   "knockedOut": false,
+   "inWater": false,
+   "invincibility": false
+  },
+  "states4": {
+   "knockedOut": false,
+   "inWater": false,
+   "invincibility": false
+  },
+  "states5": {
+   "knockedOut": false,
+   "inWater": false,
+   "invincibility": false
+  },
+  "states6": {
+   "knockedOut": false,
+   "inWater": false,
+   "invincibility": false
+  },
+  "states7": {
+   "knockedOut": false,
+   "inWater": false,
+   "invincibility": false
+  },
+  "placeholder": 0
+ },
+ "Character.WeaponStance": {
+  "characterId": "0x00000000000000c1",
+  "stance": 1
+ },
+ "PlayerUpdatePosition": {
+  "transientId": 1,
+  "positionUpdate": {
+   "sequenceTime": 1,
+   "unknown3_int8": 0,
+   "stance": 66565,
+   "position": [
+    -518,
+    240,
+    -3698
+   ],
+   "orientation": 0,
+   "frontTilt": 0,
+   "sideTilt": 0,
+   "angleChange": 0,
+   "verticalSpeed": 0,
+   "horizontalSpeed": 0
+  }
+ },
+ "AddLightweightPc": {
+  "characterId": "0x00000000000000c1",
+  "transientId": 1,
+  "actorModelId": 0,
+  "position": [
+   -518,
+   240,
+   -3698,
+   1
+  ],
+  "rotation": [
+   0,
+   0,
+   0,
+   1
+  ],
+  "scale": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "positionUpdateType": 0,
+  "profileId": 0,
+  "isLightweight": false,
+  "flags": {
+   "flags1": {
+    "bit0": 0,
+    "bit1": 0,
+    "bit2": 0,
+    "bit3": 0,
+    "bit4": 0,
+    "bit5": 0,
+    "bit6": 0,
+    "bit7": 0,
+    "nonAttackable": 0,
+    "bit9": 0,
+    "bit10": 0,
+    "bit11": 0,
+    "projectileCollision": 0,
+    "bit13": 0,
+    "bit14": 0,
+    "bit15": 0,
+    "bit16": 0,
+    "bit17": 0,
+    "bit18": 0,
+    "bit19": 0,
+    "noCollide": 0,
+    "knockedOut": 0,
+    "bit22": 0,
+    "bit23": 0
+   },
+   "flags2": {
+    "bit0": 0,
+    "bit1": 0,
+    "bit2": 0,
+    "bit3": 0,
+    "bit4": 0,
+    "bit5": 0,
+    "bit6": 0,
+    "bit7": 0,
+    "nonAttackable": 0,
+    "bit9": 0,
+    "bit10": 0,
+    "bit11": 0,
+    "projectileCollision": 0,
+    "bit13": 0,
+    "bit14": 0,
+    "bit15": 0,
+    "bit16": 0,
+    "bit17": 0,
+    "bit18": 0,
+    "bit19": 0,
+    "noCollide": 0,
+    "knockedOut": 0,
+    "bit22": 0,
+    "bit23": 0
+   },
+   "flags3": {
+    "bit0": 0,
+    "bit1": 0,
+    "bit2": 0,
+    "bit3": 0,
+    "bit4": 0,
+    "bit5": 0,
+    "bit6": 0,
+    "bit7": 0,
+    "nonAttackable": 0,
+    "bit9": 0,
+    "bit10": 0,
+    "bit11": 0,
+    "projectileCollision": 0,
+    "bit13": 0,
+    "bit14": 0,
+    "bit15": 0,
+    "bit16": 0,
+    "bit17": 0,
+    "bit18": 0,
+    "bit19": 0,
+    "noCollide": 0,
+    "knockedOut": 0,
+    "bit22": 0,
+    "bit23": 0
+   }
+  },
+  "movementVersion": 0,
+  "headActor": "",
+  "eyeActor": "",
+  "attachedObject": {},
+  "identity": {
+   "characterName": "gei"
+  },
+  "shaderGroupId": 122,
+  "mountGuid": "",
+  "mountSeatId": 0,
+  "mountRelatedDword1": 0,
+  "flags1": {}
+ },
+ "Container.UpdateEquippedContainer": {
+  "ignore": "0x00000000000000c1",
+  "characterId": "0x00000000000000c1",
+  "containerData": {
+   "guid": "0x3000000000000003",
+   "definitionId": 21,
+   "associatedCharacterId": "0x00000000000000c1",
+   "slots": 9999,
+   "items": [
+    {
+     "itemDefinitionId": 2325,
+     "itemData": {
+      "itemDefinitionId": 2325,
+      "tintId": 0,
+      "guid": "0x300000000000000f",
+      "count": 19,
+      "itemSubData": {
+       "hasSubData": false
+      },
+      "containerGuid": "0x3000000000000003",
+      "containerDefinitionId": 21,
+      "containerSlotId": 1,
+      "baseDurability": 0,
+      "currentDurability": 0,
+      "maxDurabilityFromDefinition": 0,
+      "unknownBoolean1": true,
+      "ownerCharacterId": "0x00000000000000c1",
+      "unknownDword9": 1,
+      "weaponData": {
+       "isWeapon": false,
+       "unknownBoolean1": false
+      }
+     }
+    }
+   ],
+   "showBulk": true,
+   "maxBulk": 50,
+   "unknownDword1": 28,
+   "bulkUsed": 38,
+   "hasBulkLimit": true
+  }
+ },
+ "Container.ListAll": {
+  "characterId": "0x00000000000000c1",
+  "containers": [
+   {
+    "loadoutSlotId": 10,
+    "containerData": {
+     "guid": "0x3000000000000003",
+     "definitionId": 21,
+     "associatedCharacterId": "0x00000000000000c1",
+     "slots": 9999,
+     "items": [
+      {
+       "itemDefinitionId": 2325,
+       "itemData": {
+        "itemDefinitionId": 2325,
+        "tintId": 0,
+        "guid": "0x300000000000000f",
+        "count": 19,
+        "itemSubData": {
+         "hasSubData": false
+        },
+        "containerGuid": "0x3000000000000003",
+        "containerDefinitionId": 21,
+        "containerSlotId": 1,
+        "baseDurability": 0,
+        "currentDurability": 0,
+        "maxDurabilityFromDefinition": 0,
+        "unknownBoolean1": true,
+        "ownerCharacterId": "0x00000000000000c1",
+        "unknownDword9": 1,
+        "weaponData": {
+         "isWeapon": false,
+         "unknownBoolean1": false
+        }
+       }
+      }
+     ],
+     "showBulk": true,
+     "maxBulk": 50,
+     "unknownDword1": 28,
+     "bulkUsed": 38,
+     "hasBulkLimit": true
+    }
+   },
+   {
+    "loadoutSlotId": 14,
+    "containerData": {
+     "guid": "0x3000000000000005",
+     "definitionId": 29,
+     "associatedCharacterId": "0x00000000000000c1",
+     "slots": 9999,
+     "items": [
+      {
+       "itemDefinitionId": 78,
+       "itemData": {
+        "itemDefinitionId": 78,
+        "tintId": 0,
+        "guid": "0x3000000000000010",
+        "count": 2,
+        "itemSubData": {
+         "hasSubData": false
+        },
+        "containerGuid": "0x3000000000000005",
+        "containerDefinitionId": 29,
+        "containerSlotId": 1,
+        "baseDurability": 0,
+        "currentDurability": 0,
+        "maxDurabilityFromDefinition": 0,
+        "unknownBoolean1": true,
+        "ownerCharacterId": "0x00000000000000c1",
+        "unknownDword9": 1,
+        "weaponData": {
+         "isWeapon": false,
+         "unknownBoolean1": false
+        }
+       }
+      }
+     ],
+     "showBulk": true,
+     "maxBulk": 50,
+     "unknownDword1": 28,
+     "bulkUsed": 50,
+     "hasBulkLimit": true
+    }
+   },
+   {
+    "loadoutSlotId": 25,
+    "containerData": {
+     "guid": "0x3000000000000004",
+     "definitionId": 49,
+     "associatedCharacterId": "0x00000000000000c1",
+     "slots": 9999,
+     "items": [
+      {
+       "itemDefinitionId": 110,
+       "itemData": {
+        "itemDefinitionId": 110,
+        "tintId": 0,
+        "guid": "0x3000000000000007",
+        "count": 1,
+        "itemSubData": {
+         "hasSubData": false
+        },
+        "containerGuid": "0x3000000000000004",
+        "containerDefinitionId": 49,
+        "containerSlotId": 1,
+        "baseDurability": 2000,
+        "currentDurability": 2000,
+        "maxDurabilityFromDefinition": 2000,
+        "unknownBoolean1": true,
+        "ownerCharacterId": "0x00000000000000c1",
+        "unknownDword9": 1,
+        "weaponData": {
+         "isWeapon": false,
+         "unknownBoolean1": false
+        }
+       }
+      },
+      {
+       "itemDefinitionId": 1985,
+       "itemData": {
+        "itemDefinitionId": 1985,
+        "tintId": 0,
+        "guid": "0x3000000000000008",
+        "count": 1,
+        "itemSubData": {
+         "hasSubData": false
+        },
+        "containerGuid": "0x3000000000000004",
+        "containerDefinitionId": 49,
+        "containerSlotId": 2,
+        "baseDurability": 0,
+        "currentDurability": 0,
+        "maxDurabilityFromDefinition": 0,
+        "unknownBoolean1": true,
+        "ownerCharacterId": "0x00000000000000c1",
+        "unknownDword9": 1,
+        "weaponData": {
+         "isWeapon": false,
+         "unknownBoolean1": false
+        }
+       }
+      },
+      {
+       "itemDefinitionId": 1444,
+       "itemData": {
+        "itemDefinitionId": 1444,
+        "tintId": 0,
+        "guid": "0x3000000000000009",
+        "count": 1,
+        "itemSubData": {
+         "hasSubData": false
+        },
+        "containerGuid": "0x3000000000000004",
+        "containerDefinitionId": 49,
+        "containerSlotId": 3,
+        "baseDurability": 0,
+        "currentDurability": 0,
+        "maxDurabilityFromDefinition": 0,
+        "unknownBoolean1": true,
+        "ownerCharacterId": "0x00000000000000c1",
+        "unknownDword9": 1,
+        "weaponData": {
+         "isWeapon": false,
+         "unknownBoolean1": false
+        }
+       }
+      },
+      {
+       "itemDefinitionId": 1751,
+       "itemData": {
+        "itemDefinitionId": 1751,
+        "tintId": 0,
+        "guid": "0x300000000000000a",
+        "count": 5,
+        "itemSubData": {
+         "hasSubData": false
+        },
+        "containerGuid": "0x3000000000000004",
+        "containerDefinitionId": 49,
+        "containerSlotId": 4,
+        "baseDurability": 0,
+        "currentDurability": 0,
+        "maxDurabilityFromDefinition": 0,
+        "unknownBoolean1": true,
+        "ownerCharacterId": "0x00000000000000c1",
+        "unknownDword9": 1,
+        "weaponData": {
+         "isWeapon": false,
+         "unknownBoolean1": false
+        }
+       }
+      },
+      {
+       "itemDefinitionId": 2325,
+       "itemData": {
+        "itemDefinitionId": 2325,
+        "tintId": 0,
+        "guid": "0x300000000000000e",
+        "count": 41,
+        "itemSubData": {
+         "hasSubData": false
+        },
+        "containerGuid": "0x3000000000000004",
+        "containerDefinitionId": 49,
+        "containerSlotId": 5,
+        "baseDurability": 0,
+        "currentDurability": 0,
+        "maxDurabilityFromDefinition": 0,
+        "unknownBoolean1": true,
+        "ownerCharacterId": "0x00000000000000c1",
+        "unknownDword9": 1,
+        "weaponData": {
+         "isWeapon": false,
+         "unknownBoolean1": false
+        }
+       }
+      }
+     ],
+     "showBulk": true,
+     "maxBulk": 100,
+     "unknownDword1": 28,
+     "bulkUsed": 99,
+     "hasBulkLimit": true
+    }
+   }
+  ]
+ },
+ "Chat.ChatText": {
+  "message": "hello",
+  "unknownDword1": 0,
+  "color": [
+   255,
+   255,
+   255,
+   0
+  ],
+  "unknownDword2": 13951728,
+  "unknownByte3": 0,
+  "unknownByte4": 1
+ },
+ "AddLightweightVehicle": {
+  "npcData": {
+   "characterId": "0x00000000000000c2",
+   "transientId": 2,
+   "actorModelId": 7225,
+   "position": [
+    -510,
+    240,
+    -3698,
+    1
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "scale": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "positionUpdateType": 1,
+   "profileId": 0,
+   "isLightweight": false,
+   "flags": {
+    "flags1": {
+     "bit0": 0,
+     "bit1": 0,
+     "bit2": 0,
+     "bit3": 0,
+     "bit4": 0,
+     "bit5": 0,
+     "bit6": 0,
+     "bit7": 0,
+     "nonAttackable": 0,
+     "bit9": 0,
+     "bit10": 0,
+     "bit11": 0,
+     "projectileCollision": 0,
+     "bit13": 0,
+     "bit14": 0,
+     "bit15": 0,
+     "bit16": 0,
+     "bit17": 0,
+     "bit18": 0,
+     "bit19": 0,
+     "noCollide": 0,
+     "knockedOut": 0,
+     "bit22": 0,
+     "bit23": 0
+    },
+    "flags2": {
+     "bit0": 0,
+     "bit1": 0,
+     "bit2": 0,
+     "bit3": 0,
+     "bit4": 0,
+     "bit5": 0,
+     "bit6": 0,
+     "bit7": 0,
+     "nonAttackable": 0,
+     "bit9": 0,
+     "bit10": 0,
+     "bit11": 0,
+     "projectileCollision": 0,
+     "bit13": 0,
+     "bit14": 0,
+     "bit15": 0,
+     "bit16": 0,
+     "bit17": 0,
+     "bit18": 0,
+     "bit19": 0,
+     "noCollide": 0,
+     "knockedOut": 0,
+     "bit22": 0,
+     "bit23": 0
+    },
+    "flags3": {
+     "bit0": 0,
+     "bit1": 0,
+     "bit2": 0,
+     "bit3": 0,
+     "bit4": 0,
+     "bit5": 0,
+     "bit6": 0,
+     "bit7": 0,
+     "nonAttackable": 0,
+     "bit9": 0,
+     "bit10": 0,
+     "bit11": 0,
+     "projectileCollision": 0,
+     "bit13": 0,
+     "bit14": 0,
+     "bit15": 0,
+     "bit16": 0,
+     "bit17": 0,
+     "bit18": 0,
+     "bit19": 0,
+     "noCollide": 0,
+     "knockedOut": 0,
+     "bit22": 0,
+     "bit23": 0
+    }
+   },
+   "movementVersion": 0,
+   "headActor": "",
+   "eyeActor": "",
+   "attachedObject": {},
+   "vehicleId": 1,
+   "shaderGroupId": 1143
+  },
+  "positionUpdate": {
+   "flags": 4095,
+   "sequenceTime": 0,
+   "position": [
+    -510,
+    240,
+    -3698,
+    1
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "unknownGuid1": "0x0000000000000042"
+ },
+ "LightweightToFullVehicle": {
+  "npcData": {
+   "transientId": 2,
+   "attachmentData": [],
+   "characterId": "0x00000000000000c2",
+   "resources": {
+    "data": [
+     {
+      "resourceType": 50,
+      "resourceData": {
+       "resourceId": 396,
+       "resourceType": 50,
+       "value": 7500
+      }
+     },
+     {
+      "resourceType": 1,
+      "resourceData": {
+       "resourceId": 561,
+       "resourceType": 1,
+       "value": 100000
+      }
+     }
+    ]
+   },
+   "effectTags": [],
+   "unknownData1": {},
+   "targetData": {},
+   "unknownArray1": [],
+   "unknownArray2": [],
+   "unknownArray3": {
+    "data": []
+   },
+   "unknownArray4": {},
+   "unknownArray5": {
+    "data": []
+   },
+   "materialType": 0,
+   "remoteWeapons": {
+    "isVehicle": true,
+    "data": {}
+   },
+   "itemsData": {
+    "items": [],
+    "unknownDword1": 0
+   }
+  },
+  "engineState": 0,
+  "unknownArray1": [],
+  "unknownArray2": [],
+  "passengers": [],
+  "unknownArray3": [],
+  "unknownArray4": []
+ },
+ "Mount.MountResponse": {
+  "characterId": "0x00000000000000c1",
+  "vehicleGuid": "0x00000000000000c2",
+  "seatId": 0,
+  "isDriver": 1,
+  "identity": {}
+ },
+ "Vehicle.Owner": {
+  "guid": "0x00000000000000c2",
+  "characterId": "0x00000000000000c1",
+  "unknownDword1": 0,
+  "vehicleId": 1,
+  "passengers": [
+   {
+    "characterId": "0x00000000000000c1",
+    "identity": {
+     "characterName": "gei"
+    },
+    "unknownString1": "gei",
+    "unknownByte1": 1
+   }
+  ]
+ },
+ "Vehicle.Occupy": {
+  "guid": "0x00000000000000c2",
+  "characterId": "0x00000000000000c1",
+  "vehicleId": 1,
+  "clearLoadout": 0,
+  "unknownArray1": [],
+  "passengers": [],
+  "unknownArray2": [],
+  "stats": [],
+  "unknownArray4": []
+ }
+}

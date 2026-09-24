@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "devhub",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["pack2editor.py", "--port", "8766", "--no-browser"],
+      "port": 8766
+    },
+    {
+      "name": "map-viewer",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "runtimeArgs": ["C:\\Users\\Respr\\OneDrive\\Desktop\\Projects\\h1z1-map-viewer\\node_modules\\vite\\bin\\vite.js", "C:\\Users\\Respr\\OneDrive\\Desktop\\Projects\\h1z1-map-viewer", "--port", "8080", "--strictPort"],
+      "port": 8080
+    }
+  ]
+}

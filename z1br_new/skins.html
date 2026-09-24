@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Z1BR skins</title>
+<link rel="stylesheet" href="/ui-frame.css">
+<script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script>
+<style>
+body{margin:0;padding:20px 24px 48px;font-size:13px;line-height:1.45}
+header{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:19px;margin:0;font-weight:600}
+.sub{color:var(--t-text-3);font-size:12px;margin-top:2px}
+.spacer{flex:1}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input[type=text],input[type=search]{height:32px;padding:0 12px}
+button[disabled]{opacity:.5;cursor:default}
+input[type=text],input[type=search]{padding:0 10px}
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--t-accent-soft);border:1px solid var(--t-accent-line);border-radius:var(--t-r-lg);padding:10px 14px;margin:0 0 12px}
+.banner b{color:#fff}
+.job{background:var(--t-surface);border:1px solid var(--t-line-2);border-radius:var(--t-r-lg);padding:12px 14px;margin:0 0 12px}
+.job .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.job pre{margin:8px 0 0;max-height:180px;overflow:auto;font:12px/1.5 "Cascadia Code",Consolas,monospace;color:var(--t-text-2);white-space:pre-wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--t-accent);flex:none}
+.dot.run{animation:pulse 1s infinite}.dot.ok{background:var(--t-ok)}.dot.bad{background:var(--t-bad)}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot.run{animation:none}}
+.tabs{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+.tabs button{display:flex;gap:8px;align-items:center}
+.tabs button.on{background:var(--t-surface-3);border-color:var(--t-accent-line);color:#fff}
+.count{font-size:11px;padding:1px 7px;border-radius:10px;background:var(--t-surface-4);color:var(--t-text-2)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.lede{color:var(--t-text-2);margin:0;flex:1;min-width:240px}
+label.check{display:flex;gap:6px;align-items:center;color:var(--t-text-2);font-size:12px}
+.group{margin:0 0 22px}
+.group h2{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--t-text-3);margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{background:var(--t-surface);border:1px solid var(--t-line);border-radius:var(--t-r-lg);padding:12px;display:flex;gap:12px;cursor:pointer;text-align:left;min-width:0;height:auto}
+.card:hover{border-color:var(--t-line-2);background:var(--t-surface-2)}
+.card.open{border-color:var(--t-accent-line)}
+.thumb{width:56px;height:56px;flex:none;border-radius:var(--t-r);background:var(--t-surface-3);display:grid;place-items:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.thumb span{color:var(--t-text-3);font-size:10px;text-align:center;padding:4px}
+.meta{min-width:0;flex:1}
+.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line{color:var(--t-text-2);font-size:12px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:10px;margin-top:6px;border:1px solid var(--t-line-2);color:var(--t-text-2)}
+.tag.created{color:var(--t-ok);border-color:rgba(63,207,142,.4)}
+.tag.fixed{color:var(--t-accent);border-color:var(--t-accent-line)}
+.tag.ready{color:var(--t-ok);border-color:rgba(63,207,142,.4)}
+.panel{grid-column:1/-1;background:var(--t-surface);border:1px solid var(--t-accent-line);border-radius:var(--t-r-lg);padding:16px}
+.panel h3{margin:0 0 10px;font-size:15px}
+.panel dl{display:grid;grid-template-columns:150px 1fr;gap:5px 12px;margin:0 0 14px}
+.panel dt{color:var(--t-text-3)}
+.panel dd{margin:0;overflow-wrap:anywhere}
+.panel section{border-top:1px solid var(--t-line);padding-top:12px;margin-top:12px}
+.panel section h4{margin:0 0 8px;font-size:12px;color:var(--t-text-2);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input[type=text]{flex:1;min-width:180px}
+.hint{color:var(--t-text-3);font-size:12px;margin:6px 0 0}
+.danger{color:var(--t-bad)!important}
+code{font-family:"Cascadia Code",Consolas,monospace;font-size:12px;background:var(--t-surface-3);padding:1px 5px;border-radius:4px}
+.empty{color:var(--t-text-3);padding:20px 0}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--t-surface-3);border:1px solid var(--t-line-2);border-radius:var(--t-r);padding:9px 14px;max-width:min(560px,calc(100% - 32px));box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;z-index:5}
+#toast.err{border-color:var(--t-bad);color:#ffd9d8}#toast.ok{border-color:rgba(63,207,142,.5)}
+@media (max-width:600px){body{padding:16px}.panel dl{grid-template-columns:1fr}.panel dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Z1BR skins</h1><div class="sub" id="sub">For Z1BR (new): the Steam H1Z1 client with our own server. Loading…</div></div>
+  <span class="spacer"></span>
+  <div class="bar">
+    <button id="import" title="Add skins from a .zip exported here (yours or someone else's)">Import .zip</button>
+    <input type="file" id="importfile" accept=".zip" hidden>
+    <button id="exportall" title="Download every skin in one .zip: models, textures, icons and a readable folder view">Export all (.zip)</button>
+    <button id="hubbuild" title="Build every Skin Maker draft so the newest ones can be added (nothing is installed)">Update from Skin Maker</button>
+    <button id="apply" class="primary" title="Rebuild the game's skin files from this list (game must be closed)">Apply to game</button>
+    <button id="play" title="Start Z1BR (new)">Play</button>
+  </div>
+</header>
+<div id="pending" class="banner" hidden><span><b>Changes waiting.</b> Your skin list changed since the game was last updated.</span><button class="primary" id="apply2">Apply to game</button></div>
+<div id="job" class="job" hidden aria-live="polite"><div class="head"><span class="dot" id="jobdot"></span><b id="jobtitle"></b><span class="sub" id="jobtime"></span></div><pre id="joblog"></pre></div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Skin status"></nav>
+<div class="tools"><p class="lede" id="lede"></p>
+  <label class="check" id="hidetests-wrap" hidden><input type="checkbox" id="hidetests" checked> hide transfer tests</label>
+  <input type="search" id="q" placeholder="Search" aria-label="Search skins"></div>
+<main id="list"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const TABS={Created:{label:'Created',cls:'created',lede:'Your skins that are in the game as new skins, each with its own entry in the customise menu.'},
+  Fixed:{label:'Fixed',cls:'fixed',lede:'Your skins that repaint a skin the game already has. It keeps its name, icon and menu slot; only the look is yours.'},
+  'Hub only':{label:'Not in game yet',cls:'hub',lede:'Skin Maker drafts. The ones marked "Ready" can be added with one click; the rest say what they still need.'}};
+const RARITY=[['','Keep'],['0','Standard'],['5','Common'],['6','Uncommon'],['7','Rare'],['8','Ultra Rare'],['12','Legendary']];
+let data=null,tab='Created',open=null,polling=null,targets={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clean=m=>String(m||'').replace(/^[A-Za-z]*Error:\s*/,'');
+function toast(text,kind){const t=$('#toast');t.textContent=text;t.className=kind||'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',kind==='err'?9000:4500);}
+async function getJSON(url){const r=await fetch(url);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(clean(j.error)||r.status);return j;}
+async function act(body){const r=await fetch('/api/z1br/action',{method:'POST',headers:{'Content-Type':'application/json','X-Z1BR':'1'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(clean(j.error)||r.status);showJob(j.job);$('#pending').hidden=!j.pending;return j;}
+async function load(){
+  try{data=await getJSON('/api/z1br/skins');render();showJob(data.job);}
+  catch(e){$('#sub').innerHTML='<span style="color:var(--t-bad)">Could not load: '+esc(e.message)+'</span>';}
+}
+function showJob(job){
+  if(!job||job.state==='idle'){ $('#job').hidden=true; return; }
+  $('#job').hidden=false; $('#jobtitle').textContent=job.kind+(job.state==='running'?'…':job.state==='done'?' — done':' — failed');
+  $('#jobdot').className='dot '+(job.state==='running'?'run':job.state==='done'?'ok':'bad');
+  const secs=Math.round(((job.ended||Date.now()/1000)-job.started)); $('#jobtime').textContent=secs+' s';
+  const pre=$('#joblog'); pre.textContent=job.log.join('\n'); pre.scrollTop=pre.scrollHeight;
+  const busy=job.state==='running'; ['#apply','#apply2','#hubbuild','#play','#import'].forEach(s=>$(s).disabled=busy);
+  if(busy&&!polling) polling=setInterval(async()=>{ try{const j=await getJSON('/api/z1br/job'); showJob(j.job); if(j.job.state!=='running'){clearInterval(polling);polling=null;await load();
+      toast(j.job.state==='done'?j.job.kind+' finished.':j.job.kind+' failed — see the log.',j.job.state==='done'?'ok':'err');}}catch(e){} },1000);
+}
+function render(){
+  const c=data.counts;
+  $('#sub').textContent=`For Z1BR (new): the Steam H1Z1 client with our own server · ${c.Created} created · ${c.Fixed} fixed · ${c['Hub only']} not in game yet`;
+  $('#pending').hidden=!data.pending;
+  $('#tabs').innerHTML=Object.entries(TABS).map(([s,t])=>`<button role="tab" aria-selected="${s===tab}" class="${s===tab?'on':''}" data-s="${esc(s)}">${esc(t.label)} <span class="count">${c[s]}</span></button>`).join('');
+  $('#lede').textContent=TABS[tab].lede; $('#hidetests-wrap').hidden=tab!=='Hub only';
+  const q=$('#q').value.trim().toLowerCase(), hide=$('#hidetests').checked;
+  let rows=data.skins.filter(s=>s.status===tab&&(!q||(s.name+' '+s.category+' '+(s.fixesName||'')).toLowerCase().includes(q)));
+  if(tab==='Hub only'){ if(hide) rows=rows.filter(s=>s.category!=='Transfer tests'); rows.sort((a,b)=>(b.importable-a.importable)); }
+  if(!rows.length){ $('#list').innerHTML=`<div class="empty">${q?'No skins match.':tab==='Fixed'?'Nothing fixed yet. Open a skin under Created (or a ready draft) and choose “Fix an existing skin”.':'Nothing here.'}</div>`; return; }
+  const groups=new Map();
+  for(const s of rows){ const g=tab==='Hub only'&&s.importable?'Ready to add':`${s.family} · ${s.category}`; if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(s); }
+  $('#list').innerHTML=[...groups].map(([g,list])=>`<section class="group"><h2>${esc(g)} <span class="count">${list.length}</span></h2><div class="grid">${
+    list.map(s=>card(s)+(open===id(s)?panel(s):'')).join('')}</div></section>`).join('');
+  if(open){ const s=data.skins.find(x=>id(x)===open); if(s) wirePanel(s); }
+}
+const id=s=>s.key||('hub:'+s.hubDraft+':'+s.name);
+function card(s){
+  const img=s.iconPng?`<img alt="" src="/api/z1br/skinicon?path=${encodeURIComponent(s.iconPng)}">`:`<span>${s.status==='Fixed'?'original icon':'no icon'}</span>`;
+  const line=s.status==='Fixed'?`Repaints ${esc(s.fixesName||('item '+s.fixes))}`:s.status==='Hub only'?(s.importable?'Ready to add to the game':esc(s.reason)):`${esc(s.category)}${s.ownModel?' · own model':''}`;
+  const tag=s.status==='Hub only'?(s.importable?'<span class="tag ready">Ready</span>':''):`<span class="tag ${TABS[s.status].cls}">${esc(s.status)}</span>`;
+  return `<button class="card${open===id(s)?' open':''}" data-id="${esc(id(s))}" aria-expanded="${open===id(s)}"><div class="thumb">${img}</div><div class="meta"><div class="name" title="${esc(s.name)}">${esc(s.name)}</div><div class="line">${line}</div>${tag}</div></button>`;
+}
+function facts(s){
+  const rows=[['Category',`${s.family} · ${s.category}`]];
+  if(s.status==='Fixed') rows.push(['Repaints',`${s.fixesName||''} (item ${s.fixes})`]);
+  if(s.status==='Created'&&s.item) rows.push(['In-game item',s.item]);
+  if(s.prototypeName) rows.push(['Menu category',s.prototypeName]);
+  if(s.model) rows.push(['Model',s.model+(s.ownModel?' (its own)':'')]);
+  if(s.materialEffect) rows.push(['Animation','yes (effect '+s.materialEffect+')']);
+  if(s.description) rows.push(['Description',s.description]);
+  if(s.status!=='Hub only'&&!s.inBuild) rows.push(['In game','Not yet — press Apply to game']);
+  if(s.reason&&!s.importable) rows.push(['What it needs',s.reason]);
+  if(s.folder) rows.push(['Folder','z1br_new/'+s.folder]);
+  return `<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+}
+const fixPicker=(label,button)=>`<section><h4>${label}</h4><div class="row"><input type="search" data-f="tq" placeholder="Search skins of this gun" aria-label="Search existing skins">
+  <select data-f="target" aria-label="Existing skin to repaint"><option value="">Loading…</option></select><button data-a="${button}">${button==='fix'?'Make it a fix':'Add as a fix'}</button></div>
+  <p class="hint">The chosen skin keeps its name, icon and menu slot; players who own it see your texture.</p></section>`;
+function panel(s){
+  let body='';
+  if(s.status==='Created'){
+    body+=`<section><h4>Name and rarity in game</h4><div class="row"><input type="text" data-f="name" value="${esc(s.name)}" aria-label="Name" maxlength="80">
+      <select data-f="rarity" aria-label="Rarity">${RARITY.map(([v,l])=>`<option value="${v}"${String(s.rarity??'')===v&&v!==''?' selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="row" style="margin-top:8px"><input type="text" data-f="desc" value="${esc(s.description||'')}" placeholder="Line under the name (optional)" aria-label="Description" maxlength="80"><button data-a="display">Save</button></div></section>`;
+    body+=fixPicker('Fix an existing skin instead of adding a new one','fix');
+  }
+  if(s.status==='Fixed') body+=`<section><h4>Fix</h4><div class="row"><button data-a="unfix">Stop fixing — make it a new skin</button></div></section>`;
+  if(s.status==='Hub only'&&s.importable){
+    body+=`<section><h4>Add to the game</h4><div class="row"><button class="primary" data-a="add">Add as a new skin</button></div></section>`;
+    body+=fixPicker('Or repaint an existing skin with it','addfix');
+  }
+  if(s.status!=='Hub only') body+=`<section><h4>Files</h4><div class="row"><a href="/api/z1br/export?keys=${encodeURIComponent(s.key)}" download><button type="button">Export .zip</button></a>
+    ${s.key==='Skin_Custom_LightningMagnum'?'':'<button class="danger" data-a="remove">Remove from game</button>'}</div>
+    <p class="hint">The .zip holds the skin's model, textures, icon and settings — import it on any Z1BR (new) install.</p></section>`;
+  return `<div class="panel"><h3>${esc(s.name)}</h3>${facts(s)}${body}</div>`;
+}
+async function loadTargets(s,sel,filter){
+  const item=s.status==='Hub only'?s.baseItem:(s.prototype||s.fixes);
+  if(!item){ sel.innerHTML='<option value="">No category known</option>'; return; }
+  try{ if(!targets[item]) targets[item]=(await getJSON('/api/z1br/fixtargets?item='+encodeURIComponent(item))).targets;
+    const q=(filter||'').toLowerCase(), list=targets[item].filter(t=>!q||t.name.toLowerCase().includes(q));
+    sel.innerHTML=`<option value="">Choose a skin (${list.length})</option>`+list.map(t=>`<option value="${t.item}"${t.fixedBy?' disabled':''}>${esc(t.name)}${t.fixedBy?' — already fixed':''}</option>`).join(''); }
+  catch(e){ sel.innerHTML=`<option value="">${esc(e.message)}</option>`; }
+}
+function wirePanel(s){
+  const p=$('.panel'); if(!p) return; const f=n=>p.querySelector(`[data-f="${n}"]`);
+  if(f('target')){ loadTargets(s,f('target')); f('tq').oninput=e=>loadTargets(s,f('target'),e.target.value); }
+  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+    const a=b.dataset.a; b.disabled=true;
+    try{
+      if(a==='display'){ await act({action:'display',key:s.key,name:f('name').value.trim(),description:f('desc').value.trim(),rarity:f('rarity').value}); toast('Saved. Apply to game to see it.','ok'); }
+      if(a==='fix'||a==='addfix'){ const item=f('target').value; if(!item){toast('Choose the skin to repaint first.','err');return;}
+        if(a==='fix') await act({action:'fix',key:s.key,item:+item}); else await act({action:'add',names:[s.buildName],fixes:+item});
+        toast('It now repaints '+f('target').selectedOptions[0].textContent+'. Apply to game to see it.','ok'); open=s.key||open; tab='Fixed'; }
+      if(a==='add'){ await act({action:'add',names:[s.buildName]}); toast(`Added "${s.name}". Apply to game to see it.`,'ok'); tab='Created'; open=null; }
+      if(a==='unfix'){ await act({action:'unfix',key:s.key}); toast('It is a new skin again. Apply to game to see it.','ok'); tab='Created'; }
+      if(a==='remove'){ if(!confirm(`Remove "${s.name}" from the game?\nIts files are kept in custom-skins/_retired.`)) return; await act({action:'remove',key:s.key}); toast('Removed. Apply to game to update it.','ok'); open=null; }
+      targets={}; await load();
+    }catch(e){ toast(e.message,'err'); } finally{ b.disabled=false; }
+  });
+}
+async function job(action,confirmText){ if(confirmText&&!confirm(confirmText)) return; try{ await act({action}); }catch(e){ toast(e.message,'err'); } }
+$('#apply').onclick=$('#apply2').onclick=()=>job('apply');
+$('#hubbuild').onclick=()=>job('hub-build');
+$('#play').onclick=async()=>{ try{ await act({action:'play'}); toast('Starting Z1BR (new) in its own window…','ok'); }catch(e){ toast(e.message,'err'); } };
+$('#exportall').onclick=()=>{ const a=document.createElement('a'); a.href='/api/z1br/export'; a.download=''; document.body.appendChild(a); a.click(); a.remove(); };
+$('#import').onclick=()=>$('#importfile').click();
+$('#importfile').onchange=async e=>{ const file=e.target.files[0]; e.target.value=''; if(!file) return;
+  try{ const r=await fetch('/api/z1br/importzip',{method:'POST',headers:{'X-Z1BR':'1','Content-Type':'application/zip'},body:file}); const j=await r.json(); if(!r.ok) throw new Error(clean(j.error));
+    toast(`Imported ${j.added.length} skin(s)${j.skipped.length?`, ${j.skipped.length} already here`:''}. Apply to game to see them.`,'ok'); tab='Created'; await load(); }
+  catch(err){ toast(err.message,'err'); } };
+$('#tabs').onclick=e=>{const b=e.target.closest('button[data-s]'); if(!b) return; tab=b.dataset.s; open=null; render();};
+$('#list').onclick=e=>{const b=e.target.closest('.card'); if(!b) return; open=open===b.dataset.id?null:b.dataset.id; render();};
+$('#q').oninput=render; $('#hidetests').onchange=render;
+load();
+</script>
+</body>
+</html>

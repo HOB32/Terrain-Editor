@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Z1BR Asset Studio</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/ui-frame.css"><script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script></head>
+<body>
+<header><div class="brand-mark">Z1</div><div class="brand">ASSET STUDIO<span>LOCAL DEVELOPMENT TOOLS</span></div><div class="header-divider"></div><div class="header-caption">Explore the game. Build what comes next.</div><div class="local-badge"><i></i> LOCAL WORKSPACE</div></header>
+<div class="workspace">
+<aside class="library">
+  <div class="section-title">ASSET LIBRARY <span id="count">…</span></div>
+  <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search models, weapons, props…" aria-label="Search models"></label>
+  <label class="filter-label" for="category">COLLECTION</label><select id="category"><option>All models</option><option>Hidden gems</option><option>Unlisted wearables</option><option>Showdown Season 3</option><option>Special cosmetics</option><option>Cosmetic variants</option><option>Recovered actors</option><option>Legacy appearances</option><option>Survival / legacy</option><option>Development assets</option><option>Characters</option><option>Weapons</option><option>Vehicles</option><option>Props</option></select>
+  <p id="catalogue-summary" class="catalogue-summary"></p>
+  <div class="list-caption"><span id="results">Indexing installed assets…</span><span>MODEL ID</span></div>
+  <div id="model-list" class="model-list"></div><button id="more" class="more" hidden>Load more models</button>
+  <div class="library-footer"><i></i><span id="index-status">Reading your local packs</span></div>
+</aside>
+<main>
+  <div class="viewport-header"><div><div class="eyebrow">MODEL INSPECTOR</div><h1 id="model-name">Loading the asset library</h1><p id="geometry-name">Your installed models, directly from PACK2.</p></div><select id="lod" aria-label="Level of detail" hidden></select></div>
+  <div class="stage" id="stage"><canvas id="preview" aria-label="Interactive 3D model preview"></canvas><div class="stage-tag">PERSPECTIVE <span>Y UP · METRES</span></div><div id="stage-message" role="status">Opening local asset index…</div><div class="stage-tools"><button id="reset" title="Reset camera">Reset view</button><button id="wireframe" aria-pressed="false">Wireframe</button><button id="texture-toggle" aria-pressed="true">Textures</button></div><div class="stage-help">DRAG TO ORBIT <span>·</span> SCROLL TO ZOOM</div><div class="axes"><span class="axis-y">Y</span><span class="axis-x">X</span><span class="axis-z">Z</span></div></div>
+  <div class="mesh-stats"><div><strong id="vertices">—</strong><span>VERTICES</span></div><div><strong id="triangles">—</strong><span>TRIANGLES</span></div><div><strong id="meshes">—</strong><span>MESHES</span></div><div><strong id="bones">—</strong><span>BONES IN SOURCE</span></div></div>
+  <div class="workspace-note"><span id="view-note">Browser preview · game assets stay on this PC</span><span id="source-badge" class="badge" style="margin-right:8px"></span><a id="audit-link" href="/api/studio/audit" target="_blank">CATALOGUE AUDIT / 0.2</a></div>
+</main>
+<aside class="inspector">
+  <div class="section-title">WORK WITH THIS MODEL</div>
+  <p id="discovery-note" class="discovery-note" hidden></p>
+  <figure id="skin-reference" hidden><img id="skin-icon" alt="Original in-game catalogue icon"><figcaption>Original catalogue icon</figcaption></figure>
+  <p class="intro">Take the geometry into Blender, or start building your own prop.</p>
+  <button id="skin-source" class="primary" disabled>Extract skin source ZIP</button>
+  <button id="skin-edit" class="secondary" disabled>Use in Skin Maker</button>
+  <button id="workbench" class="secondary" disabled>Inspect in Asset Workbench</button>
+  <p class="hint">Skin sources include full-resolution original maps, all model LODs and exact appearance settings.</p>
+  <button id="export" class="primary" disabled>Export for Blender <span>↗</span></button>
+  <p class="hint">GLB with base-colour textures, OBJ and original model files in one ZIP.</p>
+  <div id="download" class="download" hidden><a id="download-link">Download project ZIP →</a><p id="project-path"></p></div>
+  <div class="panel-divider"></div>
+  <div class="section-title">BUILD A STATIC PROP <span class="experimental">LAB</span></div>
+  <p class="intro">Import your triangulated OBJ. Build DME geometry with a game material template.</p>
+  <label class="field-label" for="prop-name">Model name</label><input id="prop-name" value="Local_Admin_Crate" maxlength="48" spellcheck="false">
+  <label class="file-input" for="obj-file"><strong id="file-label">Choose an OBJ file</strong><span>One material · up to 65,535 vertices</span><input id="obj-file" type="file" accept=".obj"></label>
+  <button id="sample" class="text-button">Use the included example prop</button>
+  <button id="build" class="secondary" disabled>Build & preview prop <span>＋</span></button>
+  <p class="lab-note">Experimental game export. Uses the road flare material. Loading new models in the client is not yet verified.</p>
+  <div class="panel-divider"></div>
+  <details open><summary>Model notes</summary><ul id="notes"><li>Select a model to inspect its geometry.</li></ul></details>
+  <details><summary>Referenced files <span id="dependency-count"></span></summary><ul id="dependencies"></ul></details>
+</aside>
+</div>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>
