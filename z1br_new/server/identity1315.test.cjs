@@ -114,7 +114,8 @@ test('every attachment carries the shader group that colours it',()=>{
     assert.notEqual(attachment.group,0,`${attachment.slot}:${attachment.model} has no shader group`);
   // The weapon in hand and the holstered ones are coloured too, or a skinned gun renders bare.
   const held=attachments.find(entry=>entry.slot===7);
-  assert.ok(held&&/^Weapons?_/.test(held.model));
+  // A stock actor, or a skin's own model copy (Skin_<id>_Hub_...) when the equipped skin is a fix.
+  assert.ok(held&&/^(Weapons?_|Skin_[0-9a-f]+_Hub_)/.test(held.model));
   assert.ok(attachments.some(entry=>[76,77,80].includes(entry.slot)));
 });
 
@@ -144,4 +145,15 @@ test('a shipped item that hardcodes one gender still dresses this character',()=
   // The whole point: the corrected actor has an appearance group, the hardcoded one does not.
   assert.notEqual(groups.groupFor({item:2748,model:'SurvivorFemale_Head_Mask_Pumpkin.adr',gender:2}),0);
   assert.equal(groups.groupFor({item:2748,model:'Survivormale_Head_Mask_Pumpkin.adr',gender:2}),0);
+});
+test('an attachment carries its skin animation in the 2016 effectId position (third u32)',()=>{
+  // ClientProtocol_1080 attachmentSchema: tintId, compositeEffectId, effectId, then slot; 1315
+  // appends item and group. The zone never reads the menu's conversion table, so this field is
+  // the only way a skin's material effect (e.g. Rainbow Unicorn 1122) reaches the game world.
+  const {equipment}=require('./equipment1315.cjs');
+  const packet=equipment({id:'1',gender:1},undefined,[{slot:40,model:'Z_Test_Effect.adr',item:4886,group:7,effect:1122}]);
+  const name=Buffer.from('Z_Test_Effect.adr');
+  let at=packet.lastIndexOf(name)+name.length;
+  for(let i=0;i<3;i++)at+=4+packet.readUInt32LE(at);          // textureAlias, tintAlias, decalAlias
+  assert.deepStrictEqual([0,1,2,3,4,5].map(i=>packet.readUInt32LE(at+i*4)),[0,0,1122,40,4886,7]);
 });

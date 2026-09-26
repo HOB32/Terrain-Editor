@@ -103,16 +103,29 @@ class TerrainService:
         vehicles = self._server_file(zone, 'vehicleLocations') or []
         out['vehicleSpawn'] = [[round(v['position'][0], 2), round(v['position'][1], 2), round(v['position'][2], 2),
                                 round(v.get('orientation') or 0, 3), v.get('name', 'Vehicle')] for v in vehicles if v.get('position')]
+        out['decal'] = self._decals(zone)
         grid = self._server_file(zone, 'gridSpawns') or []
         out['grid'] = [[round(g[0], 2), round(g[1], 2), round(g[2], 2), 0, 'Grid spawn'] for g in grid if isinstance(g, list) and len(g) >= 3]
         with self.lock:
             self.marker_cache[zone] = out
         return out
 
+    def _decals(self, zone):
+        """The zone's own decals (blood, scorch marks, bullet holes) as marker rows."""
+        import zone_format
+        try:
+            decals = zone_format.read(self.packs().read(zone + '.zone'), sections=('decals',))['decals']
+        except (zone_format.ZoneFormatError, OSError, ValueError):
+            return []
+        return [[round(d['position'][0], 2), round(d['position'][1], 2), round(d['position'][2], 2),
+                 round(d['rotation'][1], 3), d['name'].lstrip('-') or 'Decal'] for d in decals]
+
     def layers(self, zone):
         m = self._markers(zone)
         rows = [{'key': k, 'label': label, 'colour': colour, 'count': len(m.get(k, [])), 'source': 'zone'}
                 for k, label, colour, _ in MARKERS]
+        rows.append({'key': 'decal', 'label': 'Decals (blood, scorch, bullet holes)', 'colour': '#c2410c',
+                     'count': len(m.get('decal', [])), 'source': 'zone'})
         rows += [{'key': k, 'label': label, 'colour': colour, 'count': len(m.get(k, [])), 'source': 'server'}
                  for k, label, colour in SERVER_MARKERS]
         trees = self._trees(zone)
@@ -293,6 +306,20 @@ class TerrainService:
                 cache[name] = None
         return cache[name]
 
+    def _mostly_black(self, packs, name):
+        """True for a layer map that is mostly black: a lighting/mask layer (a coffin's _L is
+        black but for its caution tape), not the model's colour."""
+        from asset_studio.textures import decode_dds
+        cache = self.__dict__.setdefault('_black', {})
+        if name not in cache:
+            try:
+                w, h, px = decode_dds(packs.read(name), 32)
+                dark = sum(1 for k in range(0, len(px), 4) if px[k] + px[k + 1] + px[k + 2] < 45)
+                cache[name] = dark > 0.6 * w * h
+            except Exception:
+                cache[name] = False
+        return cache[name]
+
     def _layered_colour(self, packs, textures):
         """The colour texture of a model that has no _C map.
 
@@ -311,8 +338,8 @@ class TerrainService:
         layer = textures.get(self.SEM_LAYER) or by_suffix('_l.dds')
         if found(layer):
             mean = self._mean(packs, layer)
-            if mean and sum(mean)/3 > 0.08:          # a real colour map, not a black lighting layer
-                return layer
+            if mean and sum(mean)/3 > 0.08 and not self._mostly_black(packs, layer):
+                return layer                         # a real colour map, not a black lighting layer
         overlay, tint = textures.get(self.SEM_TINT_OVERLAY) or by_suffix('_tc.dds'), textures.get(self.SEM_TINT)
         if found(overlay):
             swatch = self._mean(packs, tint) if tint and packs.find(tint) else None
@@ -337,15 +364,28 @@ class TerrainService:
         packs = self.packs()
         tint = None
         source = name
-        if name.startswith('tint~'):
+        mask = None
+        if name.startswith('dstint~'):
+            # 'dstint~<colour>~<ds mask>~<rrggbb>.dds': the colour map tinted through its _DS
+            # mask, as season_build bakes tint-driven props (a white pumpkin turned orange)
+            parts = name[:-4].split('~')
+            if len(parts) != 4 or not re.fullmatch(r'[0-9a-fA-F]{6}', parts[3]):
+                raise ValueError('Bad tinted texture name')
+            source, mask = parts[1], parts[2] + '.dds' if not parts[2].lower().endswith('.dds') else parts[2]
+            tint = [int(parts[3][i:i+2], 16)/255 for i in (0, 2, 4)]
+        elif name.startswith('tint~'):
             parts = name[:-4].split('~')
             if len(parts) != 3 or not re.fullmatch(r'[0-9a-fA-F]{6}', parts[2]):
                 raise ValueError('Bad tinted texture name')
             source, tint = parts[1], [int(parts[2][i:i+2], 16)/255 for i in (0, 2, 4)]
-        if not packs.find(source):
+        if not packs.find(source) or (mask and not packs.find(mask)):
             raise ValueError(f'{source} is not in this client')
         w, h, px = decode_dds(packs.read(source), size)
-        if tint:
+        if mask:
+            import season_build
+            dw, dh, dpx = decode_dds(packs.read(mask), size)
+            w, h, px = season_build.bake_tint((w, h, px), (dw, dh, dpx), tint)
+        elif tint:
             px = bytearray(px)
             # the overlay is mid-grey around 0.75: scale so it keeps the swatch's own brightness
             for k in range(0, len(px), 4):
@@ -394,7 +434,7 @@ class TerrainService:
         average colour. `far` takes its lowest level of detail."""
         import re
         safe = re.sub(r'[^A-Za-z0-9_.-]', '_', actor)
-        path = self.cache/'mesh'/f'{safe}.{"far" if far else "near"}.v3.json.gz'
+        path = self.cache/'mesh'/f'{safe}.{"far" if far else "near"}.v4.json.gz'
         try:
             return json.loads(gzip.decompress(path.read_bytes()))
         except (OSError, ValueError):
@@ -437,6 +477,9 @@ class TerrainService:
             index = int(alias.get('materialIndex', 0))
             name = alias.get('textureName', '').rsplit('/', 1)[-1]
             by_material.setdefault(index, {})[int(alias.get('semanticHash', 0)) & 0xffffffff] = name
+        # props the season build bakes a tint into (the white pumpkin bag): preview them baked
+        import season_build
+        baked = season_build.BAKED_PROPS.get(actor)
         positions, normals, uvs, indices, parts = [], [], [], [], []
         for number, m in enumerate(model.meshes):
             first = len(positions)//3
@@ -450,13 +493,19 @@ class TerrainService:
             start_index = len(indices)
             indices += [first + i for i in m.indices]
             texture = bindings[number].get('color') if number < len(bindings) else None
+            if texture and texture.lower().endswith('_l.dds') and packs.find(texture) and self._mostly_black(packs, texture):
+                texture = None                       # a mask layer: compose the colour instead
             if not texture or not packs.find(texture):
                 texture = self._layered_colour(packs, by_material.get(number) or by_material.get(0) or {}) or fallback
-            if texture and not texture.startswith('tint~') and not packs.find(texture):
+            if texture and not texture.startswith(('tint~', 'dstint~')) and not packs.find(texture):
                 texture = fallback
+            own = by_material.get(number) or by_material.get(0) or {}
+            if baked and own.get(0xb2c4211e) and own.get(1716414136):
+                texture = 'dstint~{}~{}~{}.dds'.format(own[0xb2c4211e], own[1716414136],
+                                                     ''.join(f'{round(c*255):02x}' for c in baked))
             parts.append({'first': start_index, 'count': len(indices) - start_index, 'texture': texture})
         colour = [0.6, 0.6, 0.58]
-        fallback = fallback or next((p['texture'] for p in parts if p['texture'] and not p['texture'].startswith('tint~')), None)
+        fallback = fallback or next((p['texture'] for p in parts if p['texture'] and not p['texture'].startswith(('tint~', 'dstint~'))), None)
         if fallback:
             try:
                 w, h, px = decode_dds(packs.read(fallback), 16)

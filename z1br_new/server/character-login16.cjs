@@ -118,6 +118,8 @@ function attachGateway(soe,protocol,log,{now=Date.now,settings,world={},key}={})
   const stopWeapons=require('./weapon-runtime1315.cjs').attach(soe,protocol,log,authenticated,{defaultMode:world.mode});
   require('./menu-scene1315.cjs').attach(soe,protocol,log,authenticated,{defaultMode:world.mode});
   require('./admin1315.cjs').attach(soe,protocol,log,authenticated,{defaultMode:world.mode});
+  // Moderator Menu: tracks who is online for the in-game menu (served by local-gateway /modmenu).
+  require('./modmenu1315.cjs').attach(soe,protocol,log,authenticated,{defaultMode:world.mode});
   // After menu-scene/combat-runtime: their ClientIsReady payloads must precede ZoneDoneSendingInitialData.
   require('./world-runtime1315.cjs').attach(soe,protocol,log,authenticated);
   const gateway={close(){clearInterval(censusTimer);stopCombat();stopLogout();stopItemUse();stopWeapons();},issue(id,character,accountId) {

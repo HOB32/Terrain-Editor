@@ -116,6 +116,7 @@ COLOURS = {
     'red': (1.00, 0.10, 0.08), 'green': (0.10, 1.00, 0.22), 'gold': (1.00, 0.72, 0.18),
     'blue': (0.20, 0.45, 1.00), 'warm': (1.00, 0.86, 0.62), 'white': (0.85, 0.92, 1.00),
     'pink': (1.00, 0.35, 0.75), 'purple': (0.62, 0.30, 1.00),
+    'orange': (1.00, 0.36, 0.03), 'toxic': (0.45, 1.00, 0.06), 'blood': (0.85, 0.02, 0.02),
 }
 SCHEMES = {
     'multi': ('red', 'green', 'gold', 'blue'),
@@ -123,6 +124,8 @@ SCHEMES = {
     'classic': ('red', 'green', 'gold'),
     'warm': ('warm',), 'white': ('white',), 'red': ('red',), 'green': ('green',),
     'gold': ('gold',), 'blue': ('blue',), 'frost': ('white', 'blue'),
+    'halloween': ('orange', 'purple', 'toxic'), 'pumpkin': ('orange',), 'spooky': ('purple', 'toxic'),
+    'blood': ('blood', 'orange'),
 }
 SNOWFALL = {'off': 0, 'light': 5000, 'steady': 9000, 'heavy': 14000}
 # Falling snow as bursts spawned around the camera by one map-wide area (the way Z2's own
@@ -146,11 +149,159 @@ FLORA_FROST = {'Z_Flora_Radial_Grass01_C.dds': 0.92, 'Z2_Flora_Radial_Grass01_C.
                'Radial_Fern_Leaf_C.dds': 0.8, 'LeafGroundCover01_C.dds': 0.9, 'z2_deciduous_dirt_c.dds': 0.85,
                'Flora_Shrub_Radial_Boxwood_C.dds': 0.6, 'Z2_Flora_Radial_Shrub01_C.dds': 0.6}
 
+# Themes: what the ground, grass, weather and light turn into. Christmas is the snow globe;
+# Halloween keeps the ground bare but turns the grass dead and orange, drops the snow for
+# fog and night, and fills the sky with the game's own seasonal bats.
+AUTUMN = (0.55, 0.33, 0.12)            # dead grass and leaf litter (frost_dxt5's target colour)
+AUTUMN_FLORA = (0.62, 0.40, 0.10)
+# Halloween ground styles: (ground colour, default amount, detail, flora colour). The amount is
+# the project's snow.ground_amount; the preview applies the same colour/amount/detail per layer.
+HALLOWEEN_GROUND = {
+    'autumn': (AUTUMN, 0.6, 0.5, AUTUMN_FLORA),                              # orange leaf litter
+    'dead': ((0.42, 0.37, 0.26), 0.65, 0.5, (0.50, 0.44, 0.30)),             # dry, dead grass
+    'ash': ((0.24, 0.23, 0.22), 0.7, 0.45, (0.30, 0.29, 0.28)),              # burnt ground, grey ash
+    'swamp': ((0.18, 0.22, 0.12), 0.65, 0.5, (0.22, 0.28, 0.12)),            # dark, rotting mud
+}
+# Lighting moods (Lighting.txt keys per section). Moon moods only touch the night.
+MOODS = {
+    'frosty': {'Day': {'SunColor': (236, 243, 255), 'SkyColor': (58, 74, 102), 'SunBrightness': 13.5},
+               'Night': {'MoonColor': (120, 150, 215), 'MoonBrightness': 4.8},
+               'Twilight': {'MoonColor': (120, 150, 215), 'MoonBrightness': 4.8}},
+    'spooky': {'Day': {'SunColor': (255, 150, 70), 'SkyColor': (46, 30, 66), 'SunBrightness': 8.0},
+               'Night': {'MoonColor': (150, 235, 160), 'MoonBrightness': 5.5},
+               'Twilight': {'MoonColor': (150, 235, 160), 'MoonBrightness': 5.5}},
+    'blood': {'Day': {'SunColor': (255, 110, 80), 'SkyColor': (60, 20, 24), 'SunBrightness': 7.0},
+              'Night': {'MoonColor': (255, 90, 70), 'MoonBrightness': 5.5, 'SkyColor': (60, 12, 16)},
+              'Twilight': {'MoonColor': (255, 90, 70), 'MoonBrightness': 5.0}},
+    'harvest': {'Day': {'SunColor': (255, 190, 120), 'SkyColor': (70, 55, 60), 'SunBrightness': 10.0},
+                'Night': {'MoonColor': (255, 190, 110), 'MoonBrightness': 6.0},
+                'Twilight': {'MoonColor': (255, 190, 110), 'MoonBrightness': 5.5}},
+    'stock': {},
+}
+
+
+def apply_mood(text, mood, sections=('Day', 'Night', 'Twilight')):
+    """Lighting.txt text with a mood's values. Matches both spellings the clients use -
+    'Key=value' (the KotK depot) and 'Key = value' (the Steam client) - and keeps each."""
+    for section, values in MOODS.get(mood, {}).items():
+        if section not in sections:
+            continue
+        m = re.search(r'(\[' + section + r'\]\r?\n)(.*?)(?=\r?\n\[|\Z)', text, re.S)
+        if not m:
+            continue
+        body = m.group(2)
+        for key, value in values.items():
+            v = ' '.join(f'{c:.6f}' for c in value) if isinstance(value, tuple) else f'{value:.6f}'
+            body = re.sub(r'(?m)^(' + key + r'\s*=\s*)[^\r\n]*', lambda mm, v=v: mm.group(1) + v, body)
+        text = text[:m.start(2)] + body + text[m.end(2):]
+    return text
+THEMES = {
+    'christmas': {'label': 'Christmas', 'scheme': 'multi', 'ground': 'snow'},
+    'halloween': {'label': 'Halloween', 'scheme': 'halloween', 'ground': 'autumn'},
+}
+# Stock seasonal effects both clients ship (ActorCompositeEffectDefinitions.xml)
+# The stock seasonal bats (5172 PFX_Seasonal_Halloween_Bats_SwarmSkeleton_loop / 5171 _ExplosionSkeleton)
+# are skeletal-mesh effects made to burst off a character; placed in the world they draw nothing
+# (seen in game 2026-09-25). The season builds its own bats instead: sprite particles on the game's
+# own 4-frame flapping-bat sheet, written with the stock particles' syntax (Ash_area.xml's Orbit,
+# Impact_Dirt_Tan01_1m.xml's FrameSequence) and checked against the client's vocabulary.
+BATS_LOOP, BATS_BURST = 5172, 5171
+BAT_TEXTURE, BAT_NORMAL = 'Bat_Anim_01.dds', 'Normal_Map_Sphere_100-155.dds'   # both clients ship them
+CANDLE_EFFECT = 185                    # EFX_Candle_Flame_01
+BAT_RATES = {'off': None, 'rare': (20.0, 45.0), 'normal': (8.0, 20.0), 'swarm': (3.0, 8.0)}
+# Where a season goes: the KotK depot's Z2 (overlay packs) or Z1BR (new)'s combat training
+# (PracticeZone on the Steam client, z1br_new/server/season1315.py).
+TARGETS = {
+    'kotk': {'label': 'Z1BR - KotK Z2', 'game': 'kotk', 'zone': 'Z2'},
+    'combat': {'label': 'Z1BR (new) - combat training', 'game': 'steam', 'zone': 'PracticeZone'},
+}
+# Themed props placed as real zone objects (the page offers only those the client has).
+PROPS = {
+    'christmas': [
+        ('Comon_Props_ChristmasPresents_Large.adr', 'Presents (large)'),
+        ('Comon_Props_ChristmasPresents_Medium.adr', 'Presents (medium)'),
+        ('Comon_Props_ChristmasPresents_Small.adr', 'Presents (small)'),
+        ('Common_Props_Christmas_Lootbag.adr', "Santa's sack"),
+        ('Common_Props_Wreath01.adr', 'Wreath'), ('Common_Props_Wreath02.adr', 'Wreath 2'),
+        ('Common_Props_Wreath03.adr', 'Wreath 3'),
+        ('City_Props_Tree01.adr', 'Town tree'), ('CampGround_Props_Lantern01.adr', 'Lantern'),
+        ('Church_Props_Candles.adr', 'Candles'), ('Common_Props_Campfire.adr', 'Campfire'),
+        ('Common_Props_Oil_Drum01_Fire.adr', 'Fire barrel'), ('Common_Props_HayBale01.adr', 'Hay bale'),
+    ],
+    'halloween': [
+        ('Common_Props_PumpkinCandy_Lootbag.adr', 'Pumpkin candy bag'),
+        ('Common_Props_Gravestone01.adr', 'Gravestone'), ('Common_Props_Gravestone02.adr', 'Gravestone 2'),
+        ('Common_Props_Gravestone03.adr', 'Gravestone 3'), ('Common_Props_Gravestone04.adr', 'Gravestone 4'),
+        ('Common_Props_Gravestone02_Destroyed01.adr', 'Broken gravestone'),
+        ('Church_Props_Gravestones.adr', 'Row of graves'), ('Common_Props_Gravestones_Mausoleum.adr', 'Mausoleum'),
+        ('Military_Props_CoffinLiners_Single.adr', 'Coffin'), ('Military_Props_CoffinLiners_Stacked.adr', 'Stacked coffins'),
+        ('BodyBag01.adr', 'Body bag'), ('BodyBag02.adr', 'Body bag 2'), ('Hospital_Props_BodyTray.adr', 'Morgue tray'),
+        ('Ntree02_Dead01.adr', 'Dead tree'), ('Ntree02_Dead02.adr', 'Dead tree 2'),
+        ('Ntree02_Dead_Burst01.adr', 'Twisted dead tree'), ('Ntree02_Dead_StumpBurnt01.adr', 'Burnt stump'),
+        ('Farm_Props_Crops_CornRows_DeadRow01.adr', 'Dead corn row'), ('Farm_Props_Haybales.adr', 'Hay bales'),
+        ('Common_Props_HayBale01.adr', 'Hay bale'), ('Common_Props_Oil_Drum01_Fire.adr', 'Fire barrel'),
+        ('CampGround_Props_Lantern01.adr', 'Lantern'), ('Church_Props_Candles.adr', 'Candles'),
+        ('Common_Props_CampfireBurntOut.adr', 'Dead campfire'), ('Cabins_Props_Trophies_DeerHead01.adr', 'Deer head'),
+        ('RebrandBackdrop_Skull.adr', 'Giant skull'), ('Bone_01.adr', 'Bones'),
+        ('Common_Props_Church_Candelabra.adr', 'Candelabra'), ('Common_Props_Church_CandelRack.adr', 'Candle rack'),
+        ('Church_Props_Pews.adr', 'Church pews'), ('Church_Props_Pulpit.adr', 'Pulpit'),
+        ('Common_Props_Church_Kneeler.adr', 'Kneeler'), ('Common_Props_Doors_ChurchDoor01.adr', 'Church door'),
+        ('Church_Props_StainedGlass.adr', 'Stained glass'), ('Church_Props_StainedGlass_Destroyed01.adr', 'Broken stained glass'),
+        ('Common_Props_GasLamp_Post01.adr', 'Gas lamp post'), ('Common_Props_GasLamp_Sconce01.adr', 'Gas lamp sconce'),
+        ('City_Props_GasLamp_Fixture_Damage01.adr', 'Flickering broken lamp'),
+        ('Hospital_Props_BodyCart.adr', 'Body cart'), ('Hospital_Props_BodyBag01.adr', 'Body bag 3'),
+        ('City_Structures_Blockade_Cage01.adr', 'Cage'), ('Common_Props_Traps_FireTrap.adr', 'Fire trap'),
+        ('Ntree02_Dead_Burst02.adr', 'Twisted dead tree 2'), ('Ntree02_Dead_Stump01.adr', 'Dead stump'),
+        ('RallyPointSmoke_Purple.adr', 'Purple smoke'), ('RallyPointSmoke_Green.adr', 'Green smoke'),
+        ('RallyPointSmoke_Orange.adr', 'Orange smoke'), ('Invisible_Cube_SmokePlume_01.adr', 'Smoke plume'),
+        ('BoD_TireFire_Huge_01.adr', 'Tyre fire'), ('Common_Props_Auto_Mech_TrashCan_Fire.adr', 'Trash-can fire'),
+    ],
+}
+# Props whose colour is a tint the item appearance supplies (a white _C map plus a _DS mask):
+# placed as plain zone objects they draw white. The build bakes the tint into a private copy
+# (a new actor and colour map name) and the zone object points at that; the palette and the
+# decorations keep the stock name. {actor: (tint rgb 0..1)}.
+BAKED_PROPS = {'Common_Props_PumpkinCandy_Lootbag.adr': (1.0, 0.42, 0.04)}
+BAKED_PREFIX = 'Season_Baked_'
+# Props that are only a particle effect on an invisible triangle (smoke, fires): the game plays
+# the effect; the Terrain tool marks them with this colour.
+EFFECT_PROPS = {
+    'RallyPointSmoke_Purple.adr': (0.72, 0.4, 1.0), 'RallyPointSmoke_Green.adr': (0.45, 1.0, 0.4),
+    'RallyPointSmoke_Orange.adr': (1.0, 0.6, 0.2), 'Invisible_Cube_SmokePlume_01.adr': (0.75, 0.75, 0.78),
+    'BoD_TireFire_Huge_01.adr': (1.0, 0.42, 0.1),
+}
+
+
+def ds_mask(r, g, b):
+    """How much of a _DS pixel is tinted: the masks are olive (R=G, B=0) on grey (R=G=B)."""
+    return max(0.0, min(1.0, 1.0 - b / max(r, 1)))
+
+
+def bake_tint(colour_rgba, ds_rgba, tint):
+    """colour x lerp(1, tint, mask) per pixel (the DS map scaled to the colour map's size)."""
+    (w, h, c), (dw, dh, d) = colour_rgba, ds_rgba
+    out = bytearray(c)
+    for y in range(h):
+        dy = min(dh - 1, y * dh // h)
+        for x in range(w):
+            i, j = (y * w + x) * 4, (dy * dw + min(dw - 1, x * dw // w)) * 4
+            m = ds_mask(d[j], d[j + 1], d[j + 2])
+            if m:
+                for k in range(3):
+                    out[i + k] = min(255, round(c[i + k] * (1 - m + m * tint[k])))
+    return w, h, bytes(out)
+
+
+DECOR_KINDS = ('string', 'tree', 'lamp', 'campfire', 'fireworks', 'bats', 'candle', 'prop')
+
 DEFAULT_PROJECT = {
-    'name': 'Christmas', 'zone': ZONE, 'version': 2,
+    'name': 'Christmas', 'zone': ZONE, 'version': 3, 'theme': 'christmas', 'target': 'kotk',
+    # combat training decorates itself from its own buildings and props at build time
+    'auto': {'buildings': True, 'campfires': True, 'fireworks': True},
     'snow': {'cover': True, 'snowfall': 'steady', 'gather_minutes': 20, 'start_temp': 38.0, 'end_temp': 27.0,
              'fog': 0.35, 'overcast': 0.75, 'wind': 1.5, 'flake_size': 1.0,
-             'ground': True, 'flora': True, 'fireworks': 'normal',
+             'ground': True, 'flora': True, 'fireworks': 'normal', 'bats': 'off',
+             'ground_style': 'autumn', 'ground_amount': 0.6,
              # the engine's screen-space snow pass: OFF - enabling its stages made the Z2 ground
              # vanish in game (2026-09-24), so it is opt-in until it is proven to render
              'shader': False},
@@ -158,6 +309,26 @@ DEFAULT_PROJECT = {
     'lights': {'range': 180, 'bulb_size': 1.0, 'brightness': 1.0, 'real_lights': True, 'night_only': False},
     'decor': [],
 }
+# What a new Halloween version starts from (anything not listed is DEFAULT_PROJECT's)
+HALLOWEEN_DEFAULTS = {
+    'name': 'Halloween', 'theme': 'halloween',
+    'snow': {'snowfall': 'off', 'start_temp': 55.0, 'end_temp': 48.0, 'gather_minutes': 0, 'fog': 0.7,
+             'overcast': 0.9, 'wind': 2.5, 'fireworks': 'rare', 'bats': 'normal'},
+    'lighting': {'mood': 'spooky', 'time': 21.0},
+}
+
+
+def default_project(theme='christmas', target='kotk'):
+    p = json.loads(json.dumps(DEFAULT_PROJECT))
+    if theme == 'halloween':
+        for key, value in HALLOWEEN_DEFAULTS.items():
+            if isinstance(value, dict):
+                p[key].update(value)
+            else:
+                p[key] = value
+    p['target'] = target if target in TARGETS else 'kotk'
+    p['zone'] = TARGETS[p['target']]['zone']
+    return p
 
 
 def _f(v):
@@ -206,6 +377,31 @@ def frost_dxt5(dds, amount, snow=(0.93, 0.955, 1.0), detail=0.35):
     return bytes(out)
 
 
+def ground_plan(ecos, theme='christmas', style='autumn', amount=None):
+    """What each ground type becomes under a theme: [{index, name, cnx, sbny, mode, amount,
+    colour, detail}]. mode 'snow' = the game's own z2_snow maps; 'frost' / 'autumn' =
+    frost_dxt5 toward `colour` by `amount`. The Terrain tool previews the same plan."""
+    out = []
+    for eco in ecos:
+        cnx = eco.get('colour_nx_map') or eco.get('color_nx_map') or ''
+        sbny = eco.get('spec_blend_ny_map') or ''
+        name = eco.get('name') or ''
+        if not cnx or cnx.lower() in ('default.dds', SNOW_TEXTURE[0]) or 'cleanroom' in cnx.lower():
+            continue
+        row = {'index': eco.get('index'), 'name': name, 'cnx': cnx, 'sbny': sbny}
+        hard = next((a for k, a in HARD_GROUND.items() if k in name.lower()), None)
+        if theme == 'halloween':
+            if hard is None and SOFT_GROUND.search(name):
+                colour, default, detail, _flora = HALLOWEEN_GROUND.get(style, HALLOWEEN_GROUND['autumn'])
+                out.append({**row, 'mode': style if style in HALLOWEEN_GROUND else 'autumn',
+                            'amount': default if amount is None else amount, 'colour': colour, 'detail': detail})
+        elif hard is not None:
+            out.append({**row, 'mode': 'frost', 'amount': hard, 'colour': (0.93, 0.955, 1.0), 'detail': 0.35})
+        elif SOFT_GROUND.search(name):
+            out.append({**row, 'mode': 'snow', 'amount': 0.95, 'colour': (0.93, 0.955, 1.0), 'detail': 0.35})
+    return out
+
+
 def area_id(name):
     """A stable positive u32 for an area or property id (the client stores them as u32)."""
     return path_key('Xmas/' + name) & 0x7FFFFFFF or 1
@@ -216,7 +412,7 @@ def area_id(name):
 LAMP_ACTORS = {'City_Props_StreetLight.adr': 7.2, 'City_Props_StreetLightParking.adr': 6.0,
                'City_Props_GasLamp.adr': 3.1}
 CITY_TREES = {'City_Props_Tree01_Base01.adr'}
-CAMPFIRES = {'Common_Props_CampfireBurntOut.adr'}
+CAMPFIRES = {'Common_Props_CampfireBurntOut.adr', 'Common_Props_Campfire.adr'}
 FENCES = {'Residential_Props_Fence_Tall01_Side01.adr': 1.75}
 
 
@@ -293,7 +489,7 @@ def auto_decorate(objects, opts=None, bounds=None):
                 out.append({'kind': 'fireworks', 'at': [round(cx, 2), round(p[1], 2), round(cz, 2)],
                             'radius': round(min(spread, 700.0), 1), 'auto': 'fireworks'})
     if o['campfires']:
-        for p in by_actor.get(next(iter(CAMPFIRES)), []):
+        for p in (q for actor in sorted(CAMPFIRES) for q in by_actor.get(actor, [])):
             out.append({'kind': 'campfire', 'at': [round(p[0], 2), round(p[1], 2), round(p[2], 2)], 'auto': 'campfires'})
     if o['fences']:
         for actor, h in FENCES.items():
@@ -316,6 +512,11 @@ def auto_decorate(objects, opts=None, bounds=None):
 class SeasonBuild:
     """Builds the Christmas overlay from a season project (see DEFAULT_PROJECT)."""
 
+    # the world this build decorates; a subclass (z1br_new/server/season1315.py) targets another
+    zone = ZONE
+    map_centre, map_radius = MAP_CENTRE, MAP_RADIUS
+    lighting_source = LIGHTING_SOURCE
+
     def __init__(self, packs, assets_dir, data_root, server_dir):
         self.packs = packs                      # asset_studio.packs1.Packs1 over the depot
         self.assets = Path(assets_dir)
@@ -327,30 +528,73 @@ class SeasonBuild:
     # ------------------------------------------------------------ project
     @staticmethod
     def normalise(project):
-        p = json.loads(json.dumps(DEFAULT_PROJECT))
         project = project or {}
-        for key in ('snow', 'lighting', 'lights'):
+        theme = project.get('theme') if project.get('theme') in THEMES else 'christmas'
+        target = project.get('target') if project.get('target') in TARGETS else 'kotk'
+        p = default_project(theme, target)
+        for key in ('snow', 'lighting', 'lights', 'auto'):
             p[key].update({k: v for k, v in (project.get(key) or {}).items() if k in p[key]})
-        p['decor'] = [d for d in (project.get('decor') or []) if isinstance(d, dict) and d.get('kind') in
-                      ('string', 'tree', 'lamp', 'campfire', 'fireworks')][:5000]
-        p['name'] = str(project.get('name') or p['name'])[:60]
+        p['auto'] = {k: bool(v) for k, v in p['auto'].items()}
+        p['decor'] = [SeasonBuild.clean_decor(d) for d in (project.get('decor') or [])
+                      if isinstance(d, dict) and d.get('kind') in DECOR_KINDS][:5000]
+        p['decor'] = [d for d in p['decor'] if d]
+        p['name'] = str(project.get('name') or p['name']).strip()[:60] or p['name']
         s = p['snow']
         s['snowfall'] = s['snowfall'] if s['snowfall'] in SNOWFALL else 'steady'
+        s['bats'] = s['bats'] if s['bats'] in BAT_RATES else 'off'
         s['gather_minutes'] = _clamp(float(s['gather_minutes']), 0, 240)
-        s['start_temp'] = _clamp(float(s['start_temp']), 20, 60)
-        s['end_temp'] = _clamp(float(s['end_temp']), 0, 30)       # at or below 30F = full cover
+        if theme == 'christmas':
+            s['start_temp'] = _clamp(float(s['start_temp']), 20, 60)
+            s['end_temp'] = _clamp(float(s['end_temp']), 0, 30)       # at or below 30F = full cover
+        else:                                                           # above 35F: no snow at all
+            s['start_temp'] = _clamp(float(s['start_temp']), 36, 90)
+            s['end_temp'] = _clamp(float(s['end_temp']), 36, 90)
+            s['snowfall'] = 'off'
         s['fog'] = _clamp(float(s['fog']), 0, 1)
         s['overcast'] = _clamp(float(s['overcast']), 0, 1)
         s['wind'] = _clamp(float(s['wind']), 0, 10)
         s['flake_size'] = _clamp(float(s['flake_size']), 0.4, 3)
         s['ground'], s['flora'], s['shader'] = bool(s['ground']), bool(s['flora']), bool(s['shader'])
         s['fireworks'] = s['fireworks'] if s['fireworks'] in FIREWORK_RATES else 'normal'
+        s['ground_style'] = s['ground_style'] if s['ground_style'] in HALLOWEEN_GROUND else 'autumn'
+        s['ground_amount'] = _clamp(float(s['ground_amount']), 0.2, 0.95)
         L = p['lights']
         L['range'] = _clamp(float(L['range']), 40, 600)
         L['bulb_size'] = _clamp(float(L['bulb_size']), 0.3, 4)
         L['brightness'] = _clamp(float(L['brightness']), 0.2, 4)
         p['lighting']['time'] = _clamp(float(p['lighting'].get('time', 17.5)), 0, 24)
+        if p['lighting'].get('mood') not in MOODS:
+            p['lighting']['mood'] = 'frosty' if theme == 'christmas' else 'spooky'
         return p
+
+    @staticmethod
+    def clean_decor(d):
+        """One decoration kept to known fields and sane numbers, or None."""
+        try:
+            if d['kind'] == 'prop':
+                actor = str(d.get('actor') or '')
+                if not re.fullmatch(r'[\w\-. ]{3,120}\.adr', actor, re.I):
+                    return None
+                at = [round(float(v), 3) for v in d['at'][:3]]
+                out = {'kind': 'prop', 'actor': actor, 'at': at, 'yaw': round(float(d.get('yaw', 0)) % (2 * math.pi), 4),
+                       'scale': round(_clamp(float(d.get('scale', 1)), 0.2, 5), 3)}
+                # the tilt the Terrain tool seated it with (to the ground's slope), at most 35 degrees
+                for key in ('pitch', 'roll'):
+                    if d.get(key):
+                        out[key] = round(_clamp(float(d[key]), -0.62, 0.62), 4)
+                return out
+            if d['kind'] in ('bats', 'candle'):
+                out = {'kind': d['kind'], 'at': [round(float(v), 3) for v in d['at'][:3]]}
+                if d.get('auto'):
+                    out['auto'] = str(d['auto'])[:20]
+                return out
+            if d['kind'] == 'string':
+                [float(v) for v in d['a'][:3] + d['b'][:3]]
+            else:
+                [float(v) for v in d['at'][:3]]
+            return d
+        except (KeyError, TypeError, ValueError, IndexError):
+            return None
 
     # ------------------------------------------------------------ stock files
     def stock(self, name):
@@ -427,31 +671,11 @@ class SeasonBuild:
         return out
 
     def lighting(self, project):
-        text = self.stock(LIGHTING_SOURCE).decode('latin-1')
+        text = self.stock(self.lighting_source).decode('latin-1')
         opts = project['lighting']
         if opts.get('lights_always_on'):
             text = re.sub(r'LightsDisabled=[\d.]+', 'LightsDisabled=0.000000', text)
-        if opts.get('mood') == 'frosty':
-            # A colder, softer daylight: blue-white sun, paler sky, a little less glare.
-            def section(name, fn):
-                nonlocal text
-                m = re.search(r'(\[' + name + r'\]\r?\n)(.*?)(?=\r?\n\[|\Z)', text, re.S)
-                if m:
-                    text = text[:m.start(2)] + fn(m.group(2)) + text[m.end(2):]
-
-            def day(body):
-                body = re.sub(r'SunColor=[^\r\n]*', 'SunColor=236.000000 243.000000 255.000000', body)
-                body = re.sub(r'SkyColor=[^\r\n]*', 'SkyColor=58.000000 74.000000 102.000000', body)
-                body = re.sub(r'SunBrightness=[^\r\n]*', 'SunBrightness=13.500000', body)
-                return body
-
-            def night(body):
-                body = re.sub(r'MoonColor=[^\r\n]*', 'MoonColor=120.000000 150.000000 215.000000', body)
-                body = re.sub(r'MoonBrightness=[^\r\n]*', 'MoonBrightness=4.800000', body)
-                return body
-            section('Day', day)
-            section('Night', night)
-            section('Twilight', night)
+        text = apply_mood(text, opts.get('mood'))
         return text.encode('latin-1')
 
     def snow_burst_particle(self, project):
@@ -483,42 +707,114 @@ class SeasonBuild:
                 raise ValueError(f'Snow_Falling_01.xml changed shape; could not apply {pattern}')
         return text.encode('utf-8')
 
+    @staticmethod
+    def bat_particle(burst):
+        """Bats: a one-shot burst that scatters upwards (spawned around the player by the map-wide
+        RandomEffect area), or a looping swarm circling a spot (placed with the Bats tool). Each bat
+        is a camera-facing sprite on the 4-frame flap sheet, circling (Orbit) and drifting; the
+        flipbook runs through the frames many times over a bat's life (FrameSequence past the frame
+        count: if the client clamps instead of wrapping, the bats glide on one pose)."""
+        if burst:
+            count, cont, spread, life, flaps = 28, 'false', '0.600000', ('3.000000', '5.000000'), 80
+            shape = '<Shape Type="Sphere" Radius="1.500000" InnerRadius="0.000000" />'
+            move = ('        <Controller Type="VelocityFromShape" Bias="0.00, 3.00, 0.00">\n'
+                    '            <SpeedRange Min="4.000000" Max="9.000000" />\n        </Controller>\n'
+                    '        <Controller Type="ApplyDrag" Drag="0.3000" ApplyWind="true" />\n')
+            orbit = ('0.00, 1.00, 0.00', '1.000000', '3.000000', '40.000000', '90.000000')
+            root = 'Continuous="false" EndTime="1.000000"'
+            at, visible = '0.000000, 2.000000, 0.000000', '200.000000'
+        else:
+            count, cont, spread, life, flaps = 14, 'true', '1.000000', ('6.000000', '9.000000'), 140
+            shape = '<Shape Type="Sphere" Radius="8.000000" InnerRadius="3.000000" />'
+            move = ('        <Controller Type="RandomVelocity" Bias="0.00, 0.00, 0.00">\n'
+                    '            <SpeedRange Min="0.500000" Max="1.500000" />\n        </Controller>\n')
+            orbit = ('0.00, 1.00, 0.00', '3.000000', '9.000000', '30.000000', '70.000000')
+            root = 'Continuous="true" EndTime="3600.000000"'
+            at, visible = '0.000000, 9.000000, 0.000000', '250.000000'
+        return f'''<?xml version="1.0" encoding="utf-8" ?>
+<ParticleEntity Version="1" MinimumRadius="0.200000" {root} BoundingRadius="14.000000" OrientToNormal="false">
+    <SpriteEmitter Name="Bats" Count="{count}" Continuous="{cont}" TimeDistribution="{spread}" FullRes="false" ApexControlled="false" ApexOption="0" FaceCamera="true">
+        <LifetimeRange Min="{life[0]}" Max="{life[1]}" />
+        {shape}
+        <Controller Type="PositionFromShape" Offset="0.000000" />
+        <Material Name="SpriteParticle">
+            <Parameter Name="ColorTexture" File="{BAT_TEXTURE}" />
+            <Parameter Name="BumpTexture" File="{BAT_NORMAL}" />
+            <Parameter Name="FrameCount" Value="4" />
+            <Parameter Name="Softness" Value="0.500000" />
+            <Parameter Name="DepthBias" Value="0.250000" />
+            <Parameter Name="HideFlatness" Value="1.000000" />
+            <Parameter Name="Scattering" Value="0.000000" />
+            <Parameter Name="Brightness" Value="2.000000" />
+            <Parameter Name="LitMode" Value="1" />
+            <Parameter Name="BlackPoint" Value="0.000000" />
+            <Parameter Name="ScalePower" Value="1" />
+            <Parameter Name="Scaler" Value="1.000000" />
+            <Parameter Name="ScaleStart" Value="1.000000" />
+            <Parameter Name="ScaleEnd" Value="1.000000" />
+        </Material>
+        <Controller Type="ApplyVelocity" />
+{move}        <Controller Type="SizeRange" Min="0.350000" Max="0.600000" />
+        <Controller Type="ColorRange" Min="0.55, 0.50, 0.48, 1.00" Max="0.35, 0.30, 0.30, 1.00" />
+        <Controller Type="ColorCurve" PreHSV="false">
+            <Curve Start="1.00, 1.00, 1.00, 0.00" Mid="1.00, 1.00, 1.00, 1.00" End="1.00, 1.00, 1.00, 0.00" Tightness="0.000000" />
+            <Domain Min="0.000000" Max="1.000000" />
+        </Controller>
+        <Controller Type="FrameSequence">
+            <Sequence Start="0.000000" End="{flaps}.000000" />
+            <Clamp Min="0.000000" Max="{flaps}.000000" />
+        </Controller>
+        <Controller Name="orbit" Type="Orbit" Axis="{orbit[0]}" Alignment="0.000000" Active="true">
+            <Radius Min="{orbit[1]}" Max="{orbit[2]}" />
+            <Frequency Min="{orbit[3]}" Max="{orbit[4]}" />
+            <Circularity Min="1.000000" Max="1.000000" />
+        </Controller>
+    </SpriteEmitter>
+<Instance Name="Bats_Instance" Emitter="Bats" ParticleCoordinates="World" TrailCoordinates="World" DetailLevel="Low" Spin="0.000000, 0.000000, 1.000000, 0.000000" TimeDilation="0.000000" Position="{at}" Direction="0.001000, 0.001000, 1.000000" Orientation="0.000000, 0.000000, 0.000000, 0.000000" Scale="1.000000, 1.000000, 1.000000" VisibleDistance="{visible}" UseOptionalDistance="false" OptionalDistance="{visible}" Active="true" />
+</ParticleEntity>
+'''.encode('utf-8')
+
     def zone_ecos(self):
         if getattr(self, '_ecos', None) is None:
             import pack2formats
-            self._ecos = pack2formats.decode_zone(self.stock(f'{ZONE}.zone')).get('ecos', [])
+            self._ecos = pack2formats.decode_zone(self.stock(f'{self.zone}.zone')).get('ecos', [])
         return self._ecos
 
+    theme = 'christmas'          # set by build() from the project
+
     def ground_textures(self):
-        """Every Z2 ground type under snow: soft ground (grass, fields, forest floor, dirt,
-        river beds) wears the game's own z2_snow maps; rock, gravel and asphalt are frosted
-        so cliffs and roads still read through."""
-        snow_c, snow_s = (self.stock(n) for n in SNOW_TEXTURE)
+        """Every ground type in the theme's dress (ground_plan): for Christmas soft ground
+        (grass, fields, forest floor, dirt, river beds) wears the game's own z2_snow maps and
+        rock, gravel and asphalt are frosted so cliffs and roads still read through; for
+        Halloween the soft ground turns to dead grass and leaf litter."""
+        snow_c = snow_s = None
         files, notes = {}, []
-        for eco in self.zone_ecos():
-            cnx, sbny = eco.get('colour_nx_map') or '', eco.get('spec_blend_ny_map') or ''
-            name = eco.get('name') or ''
-            if not cnx or cnx.lower() in ('default.dds', SNOW_TEXTURE[0]) or 'cleanroom' in cnx.lower() or cnx in files:
+        for step in ground_plan(self.zone_ecos(), self.theme, *self.ground_style()):
+            cnx, sbny, name = step['cnx'], step['sbny'], step['name']
+            if cnx in files:
                 continue
-            hard = next((a for k, a in HARD_GROUND.items() if k in name.lower()), None)
-            if hard is not None:
-                try:
-                    files[cnx] = frost_dxt5(self.stock(cnx), hard)
-                    notes.append(f'{name}: frosted {round(hard * 100)}%')
-                except ValueError as error:
-                    notes.append(f'{name}: left as is ({error})')
-            elif SOFT_GROUND.search(name):
+            if step['mode'] == 'snow':
+                if snow_c is None:
+                    snow_c, snow_s = (self.stock(n) for n in SNOW_TEXTURE)
                 files[cnx] = snow_c
                 if sbny and sbny.lower() != SNOW_TEXTURE[1]:
                     files[sbny] = snow_s
                 notes.append(f'{name}: snow')
+                continue
+            try:
+                files[cnx] = frost_dxt5(self.stock(cnx), step['amount'], snow=step['colour'], detail=step['detail'])
+                notes.append(f"{name}: {step['mode']} {round(step['amount'] * 100)}%")
+            except ValueError as error:
+                notes.append(f'{name}: left as is ({error})')
         return files, notes
 
     def flora_textures(self):
+        colour, scale = ((0.93, 0.955, 1.0), 1.0) if self.theme == 'christmas' else \
+            (HALLOWEEN_GROUND[self.ground_style()[0]][3], 0.75)
         out = {}
         for name, amount in FLORA_FROST.items():
             try:
-                out[name] = frost_dxt5(self.stock(name), amount, detail=0.25)
+                out[name] = frost_dxt5(self.stock(name), amount * scale, snow=colour, detail=0.25)
             except ValueError:
                 continue
         return out
@@ -679,7 +975,10 @@ class SeasonBuild:
     # ------------------------------------------------------------ build
     def build(self, project):
         project = self.normalise(project)
-        files, report = {}, {'decor': 0, 'bulbs': 0, 'real_lights': 0, 'warnings': []}
+        self.theme = project['theme']
+        self._ground = (project['snow'].get('ground_style', 'autumn'), project['snow'].get('ground_amount'))
+        files, report = {}, {'decor': 0, 'bulbs': 0, 'real_lights': 0, 'warnings': [], 'theme': project['theme'],
+                             'props': 0}
         if project['snow']['shader']:            # experimental: see DEFAULT_PROJECT
             files.update(self.pipelines())
         files[LIGHTING_NAME] = self.lighting(project)
@@ -687,7 +986,7 @@ class SeasonBuild:
         particles_xml = self.stock('ActorParticleEmitterDefinitions.xml').decode('utf-8')
         composites_xml = self.stock('ActorCompositeEffectDefinitions.xml').decode('utf-8')
         lights_xml = self.stock('ActorLightEmitterDefinitions.xml').decode('utf-8')
-        areas_xml = self.stock(f'{ZONE}Areas.xml').decode('utf-8')
+        areas_xml = self.stock(f'{self.zone}Areas.xml').decode('utf-8')
         pid, cid, lid = self.next_id(particles_xml, 4100), self.next_id(composites_xml, 6000), self.next_id(lights_xml, 2300)
         new_particles, new_composites, new_lights, new_areas = [], [], [], []
 
@@ -705,19 +1004,45 @@ class SeasonBuild:
 
         # falling snow: bursts around the camera from one map-wide area (client-only)
         snow = None
-        if SNOW_BURST[s['snowfall']]:
+        if self.theme == 'christmas' and SNOW_BURST[s['snowfall']]:
             files[SNOW_BURST_XML] = self.snow_burst_particle(project)
             new_particles.append(f'\t<EffectDefinition name="Xmas_SnowBurst" id="{pid}" loadType="1" localSpaceDerived="false" '
                                  f'worldOrientation="true" definitionName="{SNOW_BURST_XML}"/>')
             new_composites.append(self.composite('EFX_Xmas_SnowBurst', cid, [('PARTICLE', pid)], None))
-            new_areas.append(self.random_area('Xmas_Snowfall', MAP_CENTRE, MAP_RADIUS, cid, 0.0, 14.0, 0.7, 1.3,
+            new_areas.append(self.random_area('Xmas_Snowfall', self.map_centre, self.map_radius, cid, 0.0, 14.0, 0.7, 1.3,
                                               front=False, ground=True))
             snow = cid
             pid += 1
             cid += 1
         rate = FIREWORK_RATES.get(s['fireworks'])
+        # Halloween: the game's own seasonal bat swarms burst out around the camera now and then
+        bats = BAT_RATES.get(s['bats']) if self.theme == 'halloween' else None
+        bat_burst = bat_swarm = None
+        if bats or any(d.get('kind') == 'bats' for d in project['decor']):
+            for burst in (True, False):
+                xml = 'Xmas_BatBurst.xml' if burst else 'Xmas_BatSwarm.xml'
+                files[xml] = self.bat_particle(burst)
+                new_particles.append(f'\t<EffectDefinition name="{xml[:-4]}" id="{pid}" loadType="1" localSpaceDerived="false" '
+                                     f'worldOrientation="true" definitionName="{xml}"/>')
+                new_composites.append(self.composite('EFX_' + xml[:-4], cid, [('PARTICLE', pid)], None))
+                if burst:
+                    bat_burst = cid
+                else:
+                    bat_swarm = cid
+                pid += 1
+                cid += 1
+        if bats:
+            new_areas.append(self.random_area('Xmas_Bats', self.map_centre, self.map_radius, bat_burst, 25.0, 90.0,
+                                              bats[0], bats[1], front=True, ground=False))
+            report['bat_swarms'] = True
 
         # warm flickering light for lit campfires (the stock campfire effect has none)
+        candle_light = None
+        if any(d.get('kind') == 'candle' for d in project['decor']):
+            new_lights.append(self.light('Xmas_Candle_Light', lid, {'offset': [0, 0.4, 0], 'color': COLOURS['warm'],
+                                                                    'falloff': 4.0}, project['lights'], flicker=True))
+            new_composites.append(self.composite('EFX_Xmas_Candle_Light', cid, [('LIGHT', lid)], None))
+            candle_light, lid, cid = cid, lid + 1, cid + 1
         campfire_light = None
         if any(d.get('kind') == 'campfire' for d in project['decor']):
             new_lights.append(self.light('Xmas_Campfire_Light', lid, {'offset': [0, 0.8, 0], 'color': COLOURS['warm'],
@@ -738,6 +1063,18 @@ class SeasonBuild:
                 props = [(CAMPFIRE_EFFECT, 'fx')] + ([(campfire_light, 'light')] if campfire_light else [])
                 new_areas.append(self.placed_area(name, d['at'], 120.0, props))
                 report['campfires'] = report.get('campfires', 0) + 1
+                continue
+            if d['kind'] == 'candle':
+                props = [(CANDLE_EFFECT, 'fx')] + ([(candle_light, 'light')] if candle_light else [])
+                new_areas.append(self.placed_area(name, d['at'], 60.0, props))
+                report['candles'] = report.get('candles', 0) + 1
+                continue
+            if d['kind'] == 'bats':
+                new_areas.append(self.placed_area(name, d['at'], 250.0, [(bat_swarm, 'fx')]))
+                report['bats'] = report.get('bats', 0) + 1
+                continue
+            if d['kind'] == 'prop':           # a zone object: written into the zone file (zone_with_props)
+                report['props'] += 1
                 continue
             try:
                 centre, particle, light, bulbs = self.decor_piece(d, project['lights'])
@@ -766,10 +1103,10 @@ class SeasonBuild:
         files['ActorCompositeEffectDefinitions.xml'] = self.append_defs(composites_xml, new_composites)
         files['ActorLightEmitterDefinitions.xml'] = self.append_defs(lights_xml, new_lights)
         nl = '\r\n' if '\r\n' in areas_xml else '\n'
-        files[f'{ZONE}Areas.xml'] = (areas_xml.rstrip() + nl + nl.join(a.replace('\n', nl) for a in new_areas) + nl).encode('utf-8')
+        files[f'{self.zone}Areas.xml'] = (areas_xml.rstrip() + nl + nl.join(a.replace('\n', nl) for a in new_areas) + nl).encode('utf-8')
 
         server = {
-            'enabled': True, 'zone': ZONE, 'name': project['name'],
+            'enabled': True, 'zone': self.zone, 'name': project['name'], 'theme': project['theme'],
             # falling snow is client-side now (the map-wide area); nothing to attach to players
             'lighting': LIGHTING_NAME, 'snowfallEffect': None,
             'snowCover': bool(project['snow']['cover'] and project['snow']['shader']),
@@ -780,6 +1117,65 @@ class SeasonBuild:
         report.update({'files': len(files), 'snowfall_effect': snow,
                        'ids': {'particles_to': pid - 1, 'composites_to': cid - 1, 'lights_to': lid - 1}})
         return files, server, report, project
+
+    def ground_style(self):
+        """(Halloween ground style, amount) of the project being built."""
+        return getattr(self, '_ground', ('autumn', None))
+
+    def baked_props(self, props):
+        """Private copies of the tint-driven props the decorations use (BAKED_PROPS): each
+        gets its tint baked into a new colour map and a new actor naming it. Returns
+        (files, {stock actor: baked actor}). Stock files are never changed."""
+        import xml.etree.ElementTree as ET
+        from asset_studio.textures import decode_dds
+        from skinmaker import encode_dxt5
+        files, rename = {}, {}
+        for actor in sorted({d['actor'] for d in props if d['actor'] in BAKED_PROPS}):
+            try:
+                adr = self.stock(actor).decode('utf-8')
+            except ValueError:
+                continue
+            root = ET.fromstring(adr)
+            aliases = {a.get('semanticHash'): a.get('textureName') for a in root.iter('Alias')
+                       if a.get('modelType', '0') == '0'}
+            colour, ds = aliases.get('-1295769314'), aliases.get('1716414136')
+            if not colour or not ds:
+                continue
+            w, h, px = decode_dds(self.stock(colour))[:3]
+            dw, dh, dpx = decode_dds(self.stock(ds))[:3]
+            bw, bh, baked = bake_tint((w, h, px), (dw, dh, dpx), BAKED_PROPS[actor])
+            new_colour, new_actor = BAKED_PREFIX + colour, BAKED_PREFIX + actor
+            files[new_colour] = encode_dxt5(bw, bh, bytearray(baked), mips=True)
+            files[new_actor] = adr.replace(f'textureName="{colour}"', f'textureName="{new_colour}"').encode('utf-8')
+            rename[actor] = new_actor
+        return files, rename
+
+    @staticmethod
+    def zone_with_props(zone_bytes, props, rename=None):
+        """The zone file with the season's placed props added as zone objects (zone_format:
+        byte-exact reader/writer). Each prop joins its actor's existing object list or starts
+        a new one; ids start at 0x7E000000 (zone_build's own additions use 0x7F000000)."""
+        import zone_format
+        zone = zone_format.read(zone_bytes)
+        by_actor = {o['actor'].lower(): o for o in zone['objects']}
+        for i, d in enumerate(props):
+            actor = (rename or {}).get(d['actor'], d['actor'])     # a baked private copy, if any
+            obj = by_actor.get(actor.lower())
+            if obj is None:
+                obj = {'actor': actor, 'render_distance': 400.0, 'count': 0, 'instances': []}
+                if zone['version'] >= 7:
+                    obj['v7'] = 0
+                zone['objects'].append(obj)
+                by_actor[actor.lower()] = obj
+            sc = float(d.get('scale', 1))
+            obj['instances'].append(zone_format.instance(d['at'], (float(d.get('yaw', 0)), float(d.get('pitch', 0)), float(d.get('roll', 0))), (sc, sc, sc),
+                                                         0x7E000000 + i))
+            obj['count'] = len(obj['instances'])
+        out = zone_format.write(zone)
+        again = zone_format.summary(zone_format.read(out, instances=False))
+        if again['instances'] != zone_format.summary(zone)['instances']:
+            raise ValueError('the zone with props did not read back')
+        return out
 
     @staticmethod
     def composite(name, cid, parts, hours):
@@ -842,6 +1238,12 @@ class SeasonBuild:
     # ------------------------------------------------------------ write / install
     def write(self, project, install=False):
         files, server, report, project = self.build(project)
+        props = [d for d in project['decor'] if d['kind'] == 'prop']
+        if props:
+            baked, rename = self.baked_props(props)
+            files.update(baked)
+            files[f'{self.zone}.zone'] = self.zone_with_props(self.stock(f'{self.zone}.zone'), props, rename)
+        server['version'] = project['name']
         self.out.mkdir(parents=True, exist_ok=True)
         for old in self.out.glob('Assets_*.pack'):
             old.unlink()
@@ -906,6 +1308,7 @@ class SeasonBuild:
         server_file.parent.mkdir(parents=True, exist_ok=True)
         server_file.write_text(json.dumps(server, indent=1), encoding='utf-8')
         rec = {'packs': [str(d) for d in dests], 'server': str(server_file), 'placeholders': slots['written'],
+               'version': server.get('version'), 'theme': server.get('theme', 'christmas'),
                'installed_at': datetime.datetime.now().isoformat(timespec='seconds')}
         self.record.parent.mkdir(parents=True, exist_ok=True)
         self.record.write_text(json.dumps(rec, indent=1), encoding='utf-8')
@@ -921,3 +1324,75 @@ class SeasonBuild:
         removed += pack_slots.release_unneeded(self.assets)
         self.record.unlink(missing_ok=True)
         return {'removed': removed}
+
+
+class SeasonStore:
+    """Named versions of each target's season: <data>/projects/seasons/<target>/<slug>.json.
+
+    The first look at a target that has none starts it from the older single project
+    (projects/seasons/christmas.json): KotK takes it as it is, combat training takes its
+    snow and light settings (its decorations were Z2's) and decorates itself."""
+
+    def __init__(self, data_root):
+        self.root = Path(data_root) / 'projects' / 'seasons'
+
+    @staticmethod
+    def slug(name):
+        return re.sub(r'[^a-z0-9]+', '-', str(name).lower()).strip('-')[:48] or 'season'
+
+    def folder(self, target):
+        if target not in TARGETS:
+            raise ValueError(f'unknown season target {target!r}')
+        path = self.root / target
+        if not path.is_dir():
+            path.mkdir(parents=True, exist_ok=True)
+            self._start(target, path)
+        return path
+
+    def _start(self, target, path):
+        try:
+            legacy = json.loads((self.root / 'christmas.json').read_text(encoding='utf-8-sig'))
+        except (OSError, ValueError):
+            legacy = {}
+        first = dict(legacy, target=target, theme='christmas', name='Christmas')
+        if target == 'combat':
+            first['decor'] = []
+        self.save(target, first)
+        self.save(target, default_project('halloween', target))
+
+    def list(self, target):
+        rows = []
+        for f in sorted(self.folder(target).glob('*.json')):
+            try:
+                p = json.loads(f.read_text(encoding='utf-8-sig'))
+            except (OSError, ValueError):
+                continue
+            decor = p.get('decor') or []
+            rows.append({'slug': f.stem, 'name': p.get('name') or f.stem, 'theme': p.get('theme', 'christmas'),
+                         'decor': sum(1 for d in decor if d.get('kind') != 'prop'),
+                         'props': sum(1 for d in decor if d.get('kind') == 'prop'),
+                         'updated': datetime.datetime.fromtimestamp(f.stat().st_mtime).isoformat(timespec='seconds')})
+        return rows
+
+    def get(self, target, slug=None):
+        rows = self.list(target)
+        if not rows:
+            return SeasonBuild.normalise({'target': target})
+        pick = next((r for r in rows if r['slug'] == slug), None) or max(rows, key=lambda r: r['updated'])
+        raw = json.loads((self.folder(target) / f"{pick['slug']}.json").read_text(encoding='utf-8-sig'))
+        return SeasonBuild.normalise(dict(raw, target=target))
+
+    def save(self, target, project):
+        project = SeasonBuild.normalise(dict(project, target=target))
+        path = self.folder(target) / f"{self.slug(project['name'])}.json"
+        tmp = path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(project, indent=1), encoding='utf-8')
+        tmp.replace(path)
+        return path, project
+
+    def delete(self, target, slug):
+        path = self.folder(target) / f'{self.slug(slug)}.json'
+        if not path.is_file():
+            raise ValueError(f'no version {slug!r}')
+        path.unlink()
+        return str(path)

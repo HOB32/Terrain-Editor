@@ -10,6 +10,43 @@ import math
 import re
 
 
+# How the game reads a finish mask (Character.fxo, techniques Multiscroll and MultiscrollOpaque,
+# decoded 2026-09-25): the pixel shader samples maskTexture at the model-space POSITION projected
+# on three planes (blended by the normal), times maskScaleOffset.xy plus .zw - never at the UVs.
+# The UVs only read the _N map, whose R/B channels hold the three regions maskSelector picks. So
+# a mask drawn in UV space cannot work in game: with the zero scale it needs, every pixel reads
+# the one texel at (.zw) = (0,0), which is black on every UV layout - the whole finish vanished
+# (Unicorn AR-15). Only a shipped finish's own mask (already in the game's projection) or a
+# plain white one can go to the game.
+NEUTRAL_MASKS = ('white.dds', 'white_mask.dds', 'white_square.dds')
+ZERO4 = '0.000000 0.000000 0.000000 0.000000'
+ALL_REGIONS = '1.000000 1.000000 1.000000 0.000000'
+
+
+def game_mask(maker, skin):
+    """(mask params the game can use, note or None) for a skin's finish."""
+    template = next((e for e in maker.effects() if e['name'] == skin.get('template_effect')), {})
+    effective = {p['name']: p['value'] for p in template.get('params', [])}
+    effective.update(skin.get('params', {}))
+    custom = {t['name'].lower() for t in skin.get('custom_textures', [])}
+    selector = effective.get('maskSelector') or ALL_REGIONS
+    try:
+        if not any(abs(float(v)) > 1e-6 for v in selector.split()[:3]):
+            selector = ALL_REGIONS          # no region at all would hide the finish
+    except ValueError:
+        selector = ALL_REGIONS
+    mask = '' if skin.get('ignore_template_mask') else effective.get('maskTexture', '')
+    if mask and mask.lower() not in NEUTRAL_MASKS and mask.lower() not in custom:
+        return {'maskTexture': mask, 'maskScaleOffset': effective.get('maskScaleOffset', ZERO4),
+                'maskSelector': selector}, None
+    note = None
+    if mask.lower() in custom:
+        note = (f'The animation mask {mask} is drawn on the texture (UV) layout, and the game projects '
+                "finish masks from the model's shape instead, so it cannot shape the animation in game: "
+                'the finish plays over the whole model.')
+    return {'maskTexture': 'White_Mask.dds', 'maskScaleOffset': ZERO4, 'maskSelector': selector}, note
+
+
 STOCK_ONLY = ('squashX', 'squashY', 'squashZ', 'alphaX', 'alphaY', 'alphaZ',
               'flowPulse', 'flowPeriod')
 
@@ -67,16 +104,26 @@ def compile_finish(maker, skin):
     def finish_decals():
         if skin.get('native_import'):return
         from skinmaker import encode_dxt5
-        for original,document in (skin.get('layer_documents') or {}).items():
+        from skin_layers import _is_third_person
+        # Third-person documents last, so their decals dress first person too (as the layers do).
+        for original,document in sorted((skin.get('layer_documents') or {}).items(),key=lambda kv:_is_third_person(kv[0])):
             overlays=[l for l in document.get('layers',[]) if l.get('after_paint')]
             if not overlays:continue
             w,h,pixels=flatten({**document,'layers':overlays},layer_pixels[original])
             name='Decal_'+hashlib.sha256((str(skin['id'])+original).encode()).hexdigest()[:16]+'.dds'
             result['assets'][name]=encode_dxt5(w,h,pixels,mips=True)
-            from skin_layers import _twin
-            for texture in (original,_twin(original)):      # first- and third-person map alike
+            from skin_layers import _twins,_is_third_person
+            documents={d.lower() for d in skin.get('layer_documents') or {}}
+            for texture in [original]+_twins(original):      # first- and third-person map alike
+                # A first-person document's decal does not take a third-person map that has its own.
+                if texture!=original and texture in documents and not _is_third_person(original):continue
                 result['colours'][texture]=name
     if skin.get('native_import') or (not painted and enabled is None):
+        mask = str((skin.get('params') or {}).get('maskTexture') or '').lower()
+        if not skin.get('native_import') and mask in {t['name'].lower() for t in skin.get('custom_textures', [])}:
+            params, note = game_mask(maker, skin)
+            result['params'].update(params)
+            result['report'] = dict(result['report'] or {'version': 1, 'inGameValidated': False}, gameMaskNote=note)
         finish_decals()
         return result
     from asset_studio.paintmask import declared_mask
@@ -112,10 +159,8 @@ def compile_finish(maker, skin):
     if enabled is not None:
         name = prefix+'_Animation.dds'
         rgba = animation_pixels(ids, enabled)
-        # Raw lossless pixels: compression must not light up unselected parts.
-        result['assets'][name] = encode_raw(mw, mh, rgba)
-        result['params'].update(maskTexture=name, maskSelector='1.000000 1.000000 1.000000 0.000000',
-                                maskScaleOffset='0.000000 0.000000 0.000000 0.000000')
+        # The editor's own coverage mask (UV space) is measured for the report only: the game
+        # cannot read a UV mask (see game_mask), so it is not shipped.
         # Preserve a custom effect mask by multiplying it into the selected parts.
         template = next((e for e in maker.effects() if e['name']==skin.get('template_effect')), {})
         effective = {p['name']:p['value'] for p in template.get('params', [])}
@@ -152,9 +197,17 @@ def compile_finish(maker, skin):
                     px,py=int((u%1)*w)%w,int((v%1)*h)%h
                     value=pixels[(py*w+px)*4]
                     rgba[i:i+3]=bytes((value,)*3)
-            result['assets'][name]=encode_raw(mw,mh,rgba)
         coverage = sum(rgba[::4])/(255*mw*mh)
-        report.update(animationMask=name, animationCoverage=coverage)
+        params, note = game_mask(maker, skin)
+        result['params'].update(params)
+        report.update(animationMask=params['maskTexture'], animationCoverage=coverage)
+        present = set(ids)
+        if any(enabled) and any(0 < part <= len(enabled) and not enabled[part-1] for part in present):
+            note = ((note + ' ') if note else '') + (
+                'The game cannot limit an animation to the parts picked here (it chooses parts only by '
+                "the regions baked into the model's normal map), so it plays on the whole model.")
+        if note:
+            report['gameMaskNote'] = note
         if not any(enabled):
             result['params'].update(brightness1='0.000000',brightness2='0.000000')
         elif coverage <= 0.0:

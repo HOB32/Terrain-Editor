@@ -130,7 +130,12 @@ class _BitWriter:
 class _Encoder:
     def __init__(self, data, dict_size_log2=DEFAULT_DICT_SIZE_LOG2, chain=24, lazy=True):
         self.data = bytes(data)
-        self.window = (1 << dict_size_log2) - 1
+        # Every match (rep matches too, which reuse these distances) keeps dist + len <= 2^20: the
+        # reference compressor never reaches further (lzham_match_accel.cpp caps the dictionary at
+        # N - block_len), and in the game's ring-buffer decoder a longer reach turns the copy into an
+        # overlapping memcpy that only works by luck of the C runtime. The last 64 KiB of reach is
+        # given up so the maximum match length (65536) always fits.
+        self.window = (1 << dict_size_log2) - cMaxHugeMatchLen - 1
         base = LZDecompBase(dict_size_log2)
         self.slots = base.m_num_lzx_slots
         self.pos_base = base.m_lzx_position_base[:self.slots]

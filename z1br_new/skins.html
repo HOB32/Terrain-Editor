@@ -72,7 +72,7 @@ code{font-family:"Cascadia Code",Consolas,monospace;font-size:12px;background:va
   <div class="bar">
     <button id="import" title="Add skins from a .zip exported here (yours or someone else's)">Import .zip</button>
     <input type="file" id="importfile" accept=".zip" hidden>
-    <button id="exportall" title="Download every skin in one .zip: models, textures, icons and a readable folder view">Export all (.zip)</button>
+    <button id="exportall" title="Download every skin in one .zip (under 100 MB): models, textures and icons. Copies of the game's own files are left out and restored from the game on import.">Export all (.zip)</button>
     <button id="hubbuild" title="Build every Skin Maker draft so the newest ones can be added (nothing is installed)">Update from Skin Maker</button>
     <button id="apply" class="primary" title="Rebuild the game's skin files from this list (game must be closed)">Apply to game</button>
     <button id="play" title="Start Z1BR (new)">Play</button>
@@ -167,7 +167,7 @@ function panel(s){
   }
   if(s.status!=='Hub only') body+=`<section><h4>Files</h4><div class="row"><a href="/api/z1br/export?keys=${encodeURIComponent(s.key)}" download><button type="button">Export .zip</button></a>
     ${s.key==='Skin_Custom_LightningMagnum'?'':'<button class="danger" data-a="remove">Remove from game</button>'}</div>
-    <p class="hint">The .zip holds the skin's model, textures, icon and settings — import it on any Z1BR (new) install.</p></section>`;
+    <p class="hint">The .zip holds the skin's own model, textures, icon and settings (copies of game files are restored from the game) — import it on any Z1BR (new) install.</p></section>`;
   return `<div class="panel"><h3>${esc(s.name)}</h3>${facts(s)}${body}</div>`;
 }
 async function loadTargets(s,sel,filter){

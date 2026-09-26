@@ -1859,3 +1859,93 @@ still exists - a handle or scanner holding the tree for a moment after rmtree is
 it left `<key>.tmp` orphaned with the real folder gone, once for the Golden Pumpkin and once for
 the Golden Ape. `_swap()` now renames the existing tree aside first, restores it if the move fails,
 and only deletes it once the new one is in place.
+
+## The attachment's first three u32s: tint, composite effect, material effect (2026-09-25)
+
+Read from a memory dump of the running client (`dump-client-exe.py`, image base 0x140000000):
+
+- Reader 0x140e140a0 fills strings at +0x0 (model), +0x60 (texture alias), +0xc0 (tint alias),
+  +0x120 (decal alias), then u32s at +0x180, +0x184, +0x188, +0x18c (slot), +0x190 (item),
+  +0x194 (group), the record-id set at +0x1a0 and a bool at +0x198.
+- The attach path (0x141082a93..0x141082bd0) passes them to the character's virtual +0x530:
+  +0x180 by value, **+0x184 and +0x188 by pointer**, then slot, item, group and the bool. That is
+  ClientProtocol_1080's attachmentSchema order - tintId, compositeEffectId, effectId - which h1emu
+  fills with the item's EFFECT_ID (the 2016 animated skins: Infernal 16, Golden 21, Bliss 1362...).
+- The +0x530 body is behind the client's obfuscation thunks and was not followed further.
+
+So `equipment1315.writeAttachment` sends a skin's material effect (its menu conversion's
+REWARD_ITEM_MATERIAL_EFFECT_ID, via `appearance-groups1315.effectFor`) as the third u32. This is
+how a skin's animation reaches the zone; confirm in game. `Z1BR_ZONE_SKIN_EFFECTS=0` turns it off.
+
+## Moderator Menu layouts (2026-09-25)
+
+Recovered by running each reader in an emulator (unicorn) over the decrypted dump, after checking the
+method on GameTimeSync 0x141468a00 and the sky 0x140e2e910. Byte widths proven, meanings as marked.
+Builders: `modmenu-packets1315.cjs`; the menu: `modmenu1315.cjs` + `modmenu1315.html` (gateway /modmenu).
+Emulation scripts (explore.py <reader> <ctor|0> <hex header>) were left in the fork session's scratchpad.
+
+- **ClientUpdate.UpdateLocation `11 0a 00`**, 38 bytes: reader 0x1400a0524 (body 0x140e1bca0), consumer
+  0x140ef8d24. `vec4 position | vec4 rotation | u8 apply (non-zero moves the local player, 0x140ef8d95) |
+  u8 moveState (player+0x5d0) | u8 triggerLoadingScreen (client+0x38991, waits for world-ready again)`.
+  Same-zone teleport = `1,0,0`.
+- **UpdateWeatherData `b7`**: reader 0x140e4aab0 = opcode, then the sky reader 0x140e2e910 (the
+  SendZoneDetails block) into client+0x37670, applied by 0x1400fad8a. `b7 | writeSky()`.
+- **ShowSystemMessage `3c`**, 14 bytes + text: reader 0x1400f0ea7. `u32 stringId (only if the text is
+  empty) | string | u32 | u8 colour (0 red 1 green 2 blue 3 yellow 4 white, 0x140ee4330)`. The display
+  0x140f7b930 drops an identical repeat within 5 s.
+- **cUiPacketIdHudMessage `18 1a`**, 34 bytes: reader 0x1400b42a9, `GamePopupMessage` with locale ids
+  only: `u64 | u32 titleStringId | u32 | u32 bodyStringId | u32 x3`. No free text.
+- **cUiPacketIdExecuteScript `18 07`**: reader 0x1400ef39a, `string script | u32 n | n x u32`.
+- **ClientUpdate.ItemDelete `11 04 00`**, 28 bytes: reader 0x1400bb513. `u64 characterId (local ->
+  HandleItemDelete 0x1411e6c00) | u64 itemGuid | u32 | u32 | u8`. 1080 had only the two guids.
+- **AddSimpleNpc `81`**, 75 bytes: reader 0x1400dc209, apply 0x141284800 / 0x14101cf90. `u64 id | u8 |
+  vec3 position | vec3 rotation | u32 | u64 (actor+0x3d8) | u32 modelId (Models.txt, if > 0) | vec4
+  scale | u32 | u8 | f32 health`. No transientId in 1315.
+- **AddLightweightNpc `c3`**, 215 bytes with empty strings: reader 0x1400720f7, ctor 0x1400faabf. Field
+  order in the builder `lightweight()`; attachedObject (+151) must be 0 (non-zero adds 43 bytes).
+  **AddLightweightVehicle `c4`** (reader 0x14009bd03) = that block + `u64 | u32 | u32 | u16 flags(0) |
+  u32 sequenceTime | u8 | string` = 242 bytes. Vehicles.txt 1337 is "Observer" (type 10, control 4 like
+  the parachute): the game's own flying spectator vehicle.
+- **Character.RemovePlayer `0f 01`**, 12 bytes: `u64 id | u16 0` (not 1: removes at once, vtable+0x1e0).
+- **Mount.MountResponse `64 02`**, 74 bytes + strings (reader 0x1400aaa5b, handler 0x1410b3ce0);
+  **Mount.DismountResponse `64 04`**, 26 bytes. Both in the builder.
+- **Character.UpdateCharacterState `0f 0a`**, 22 bytes: `u64 id | u64 stateBits | u32 gameTime` (reader
+  0x1400b3e71, apply 0x141093d80). The client SETS these bits and clears the rest, so bit 0 (visible)
+  must always be sent. Names from the client's table at 0x1427986e4: 25 Invincibility, 26 SafeLanding,
+  28 UserMovementDisabled, 29 Flying, 31 GmHidden, 32 GriefInvulnerability, 33 DevFlag, 35 Invulnerable,
+  36 FriendlyFireImmunity. Whether Flying lifts gravity is NOT verified.
+  `0f 3f` UpdateCharacterStateDelta, 38 bytes: `u64 id | u64 | u64 setBits | u64 clearBits | u32 gameTime`.
+- **Client position updates** (inbound, reliable channel 2, no opcode): h1emu's packed positionUpdate.
+  2026-09-25 captures decode the combat spawn to exactly (-120, 24.88, -450). flags&0x20 is not a plain
+  float heading in 1315 (the menu takes the facing from movement).
+- Not found: a world composite-effect packet (the menu's Effects stay disabled). `cAdminCommandPacketIdNoclip`
+  (09/0a subtype word 0x04a0) is most likely client-to-server only.
+
+### The game's own host panel (ADMIN_PANEL, press O) - 2026-09-25
+
+- New UI (usenewui=1): Lua runs from `client\UI\ScriptsBase.bin` (precompiled Lua 5.1, 36 scripts, the
+  scripts.txt order); the exe reads no Lua from the packs. The old Lua windows, their InGameBrowser and
+  ASInvoke have no movie under the new UI. The CommandHotkeys.xml / CommandAliases.xml systems are absent
+  from this exe. ExecuteScript 18 07 (handler 0x141775629) calls a named Lua function `A:B` with numbers
+  only - it cannot open widgets.
+- ADMIN_PANEL (BRWidgetDefinitions id 103, AdminPanel.gfx) = the organized-play host panel. Action
+  `ToggleHostPanel` (Generic, bound to O) -> EVENT_TOGGLE_HOST_PANEL (0x140f4416d) -> UIRoot
+  `UIState_InGame.handleToggleAdminPanel` -> opens when `UIBindingOrganizedPlay.IsModerator()` (native
+  0x1416ddb30) = role >= 3. Role = u32 at [0x14476df38]+0x10904, read from the SendSelf player blob at
+  **len - 16** (reader 0x140e16d80, write 0x140e18285) - playerData() byte 825 of the template. No later
+  packet changes it. IsInHostedGame = role != 0.
+- Buttons -> **OrganizedGameRequest `09 59 00`** (serializer 0x14128f420): `u32 cmd | u64 guid | f32 x4 |
+  string | u32 arg | u32 0`; cmd 3 message, 4 kick, 6 hour, 8 vehicle max, 9 summon, 11/12 gas paused/on
+  (and 1 goto, 2 teleport, 5 observer, 7 hourpause, 10 gas centre, 13 end, 14 start, 15 spawn item from
+  /host). Mod/block/start/end/auto-start -> `/whitelist` -> **`d0 | u8 sub | u32 worldId | string name |
+  u32 perm | tail`** (sub 1 add / 2 remove with perm 1 owner, 2 moderator, 3 block; 4 start (tail string +
+  u32); 5 end; 6 kick; 7 broadcast (tail string); 8 hour (tail u32); 12 auto start (tail u8); 13 vehicle max).
+- Player list = UI table Participants(Guid, Name), filled by **Spectator `cf 02 00`** (only with role >= 3,
+  0x140ef1a7b): `u32 listType 0 | u32 n | n x entry | u32 0`, entry 84 bytes with empty strings (builder
+  `participants()`). The client never asks: push it on joins and leaves.
+- Server -> panel: `bb 1e 00 | u8 paused`; hour from GameTimeSync; OrganizedGameMessage `09 5a 00` (handler
+  0x14174b930: `u32 stringId | u32 | u32 x3 | string | string x3 | u64 | u8 refresh`) always shows a
+  localized message - not sent.
+- **AddWorldCommand `09 3e 00 | string name`** registers a server command in the client table
+  (__sendworldcommand 0x14172c8b0); typed `/name args` then sends ExecuteCommand `09 40 00 | u32
+  flhash(UPPER(name)) | string args`. A name the client already has locally is refused (AdminCommands.log).

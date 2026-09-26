@@ -66,11 +66,11 @@ class FinishBuildTests(unittest.TestCase):
             self.assertEqual(len(report['paintedParts']),43)
             self.assertEqual(report['animatedParts'],[i for i,v in enumerate(enabled) if v])
             self.assertGreater(report['animationCoverage'],0);self.assertLess(report['animationCoverage'],1)
-            mask=maker.paint_mask_for(maker.guess_actor('67'),'client',regions=4096)
-            index=maker._region_masks[mask['index']]
-            ids=part_ids(index['rgba'],True)
-            _,_,exported=decode_dds((files/report['animationMask']).read_bytes())
-            self.assertEqual(exported,animation_pixels(ids,enabled))
+            # The game reads a finish mask at the projected model position, never the UVs, so the
+            # part mask is not shipped: the effect gets a whole-model mask and says why.
+            self.assertEqual(report['animationMask'],'White_Mask.dds')
+            self.assertFalse(list(files.glob('Finish_*_Animation.dds')))
+            self.assertIn('whole model',report.get('gameMaskNote',''))
             effects=ET.parse(files/'ActorModelMaterialDefinitions.xml')
             effect=next(e for e in effects.findall('.//EffectDefinition') if e.get('name')==row['material_effect_name'])
             values={e.get('name'):e.get('value') for e in effect.findall('Parameter')}

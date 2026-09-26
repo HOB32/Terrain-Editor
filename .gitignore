@@ -44,3 +44,6 @@ launcher/server/data/custom/*
 # OBMU launcher experiment: local only
 Start-OBMU.bat
 launcher/obmu_play.py
+
+# Third-party source (licences vary, never committed)
+third_party/

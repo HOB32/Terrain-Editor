@@ -1,0 +1,3074 @@
+{
+ "vehicles": [
+  {
+   "id": 1,
+   "name": "Offroader",
+   "type": 5,
+   "control": 1,
+   "model": 7225,
+   "modelFile": "Common_OffRoader.adr"
+  },
+  {
+   "id": 2,
+   "name": "PickupTruck",
+   "type": 5,
+   "control": 1,
+   "model": 9258,
+   "modelFile": "Common_PickupTruck.adr"
+  },
+  {
+   "id": 3,
+   "name": "PoliceCar",
+   "type": 5,
+   "control": 1,
+   "model": 9301,
+   "modelFile": "Common_Vehicle_PoliceCar01.adr"
+  },
+  {
+   "id": 4,
+   "name": "Sedan",
+   "type": 5,
+   "control": 1,
+   "model": 10764,
+   "modelFile": "Vehicle_Sedan01.adr"
+  },
+  {
+   "id": 5,
+   "name": "ATV",
+   "type": 5,
+   "control": 1,
+   "model": 9588,
+   "modelFile": "Vehicle_Common_ATV01.adr"
+  },
+  {
+   "id": 6,
+   "name": "ARV",
+   "type": 5,
+   "control": 1,
+   "model": null,
+   "modelFile": null
+  },
+  {
+   "id": 7,
+   "name": "Devil",
+   "type": 5,
+   "control": 1,
+   "model": null,
+   "modelFile": null
+  },
+  {
+   "id": 8,
+   "name": "Spartan",
+   "type": 5,
+   "control": 1,
+   "model": null,
+   "modelFile": null
+  },
+  {
+   "id": 9,
+   "name": "SUV",
+   "type": 5,
+   "control": 1,
+   "model": null,
+   "modelFile": null
+  },
+  {
+   "id": 13,
+   "name": "Parachute",
+   "type": 8,
+   "control": 4,
+   "model": 9374,
+   "modelFile": "Common_Parachute01.adr"
+  },
+  {
+   "id": 15,
+   "name": "Ignition Offroader",
+   "type": 5,
+   "control": 1,
+   "model": null,
+   "modelFile": null
+  },
+  {
+   "id": 16,
+   "name": "Ignition ATV",
+   "type": 5,
+   "control": 1,
+   "model": null,
+   "modelFile": null
+  },
+  {
+   "id": 20,
+   "name": "ARV",
+   "type": 5,
+   "control": 1,
+   "model": null,
+   "modelFile": null
+  },
+  {
+   "id": 21,
+   "name": "Racer",
+   "type": 5,
+   "control": 1,
+   "model": null,
+   "modelFile": null
+  },
+  {
+   "id": 1337,
+   "name": "Observer",
+   "type": 10,
+   "control": 4,
+   "model": null,
+   "modelFile": null
+  }
+ ],
+ "npcs": [
+  {
+   "kind": "Deer",
+   "model": 9002,
+   "file": "Deer001.adr"
+  },
+  {
+   "kind": "Deer",
+   "model": 9253,
+   "file": "Deer_Buck.adr"
+  },
+  {
+   "kind": "Wolf",
+   "model": 9003,
+   "file": "Wolf001.adr"
+  },
+  {
+   "kind": "Bear",
+   "model": 9187,
+   "file": "Bear_Brown.adr"
+  },
+  {
+   "kind": "Rabbit",
+   "model": 9212,
+   "file": "Rabbit_Tan.adr"
+  },
+  {
+   "kind": "Zombie",
+   "model": 9001,
+   "file": "ZombieMale001.adr"
+  },
+  {
+   "kind": "Zombie",
+   "model": 9004,
+   "file": "ZombieMale002.adr"
+  },
+  {
+   "kind": "Zombie",
+   "model": 9188,
+   "file": "ZombieMale_Bob_Tshirt.adr"
+  },
+  {
+   "kind": "Zombie",
+   "model": 9193,
+   "file": "ZombieMale_Bob_Shredded.adr"
+  }
+ ],
+ "props": [
+  {
+   "model": 2,
+   "file": "Common_Props_Meat_MeatRaw.adr"
+  },
+  {
+   "model": 3,
+   "file": "Common_Props_Meat_MeatCooked.adr"
+  },
+  {
+   "model": 4,
+   "file": "Common_Props_Meat_MeatRotten.adr"
+  },
+  {
+   "model": 5,
+   "file": "Common_Props_Meat_MeatBurnt.adr"
+  },
+  {
+   "model": 6,
+   "file": "Common_Props_Bandages_ClothScrap.adr"
+  },
+  {
+   "model": 7,
+   "file": "Common_Props_CannedFood_Coffee.adr"
+  },
+  {
+   "model": 8,
+   "file": "Common_Props_CharcoaBag01.adr"
+  },
+  {
+   "model": 9,
+   "file": "Common_Props_BurlapBag.adr"
+  },
+  {
+   "model": 10,
+   "file": "Common_Props_AmmoBox02.adr"
+  },
+  {
+   "model": 11,
+   "file": "Common_Props_MetalSheet.adr"
+  },
+  {
+   "model": 12,
+   "file": "Common_Props_SmallMetalPipe.adr"
+  },
+  {
+   "model": 15,
+   "file": "Common_Props_FertilizerBag01.adr"
+  },
+  {
+   "model": 16,
+   "file": "Common_Props_GunpowderContainer01.adr"
+  },
+  {
+   "model": 19,
+   "file": "Common_Props_Bedroom_Blanket01.adr"
+  },
+  {
+   "model": 20,
+   "file": "Common_Structures_ModularWall_Wall5m.adr"
+  },
+  {
+   "model": 28,
+   "file": "Common_Props_BarbedWire.adr"
+  },
+  {
+   "model": 29,
+   "file": "Common_Props_MetalBits.adr"
+  },
+  {
+   "model": 30,
+   "file": "Common_Props_MetalScrap.adr"
+  },
+  {
+   "model": 31,
+   "file": "Normandy_Flora_Radial_Twig01.adr"
+  },
+  {
+   "model": 32,
+   "file": "Normandy_Flora_Radial_Grass01.adr"
+  },
+  {
+   "model": 34,
+   "file": "Common_Props_RabbitTrap_Open.adr"
+  },
+  {
+   "model": 35,
+   "file": "Common_Props_RabbitTrap_Closed.adr"
+  },
+  {
+   "model": 36,
+   "file": "Common_Props_Furnace.adr"
+  },
+  {
+   "model": 37,
+   "file": "Common_Structures_Boards.adr"
+  },
+  {
+   "model": 38,
+   "file": "Common_Structures_MetalBoard.adr"
+  },
+  {
+   "model": 39,
+   "file": "Common_Props_Barricade_Wood01.adr"
+  },
+  {
+   "model": 40,
+   "file": "Common_Props_Barricade_Wood02.adr"
+  },
+  {
+   "model": 43,
+   "file": "Common_Props_BarbedWire_Posts.adr"
+  },
+  {
+   "model": 44,
+   "file": "Common_Props_Plants_Ivy01.adr"
+  },
+  {
+   "model": 45,
+   "file": "Common_Props_Plants_Ivy02.adr"
+  },
+  {
+   "model": 46,
+   "file": "Common_Structures_Carport01.adr"
+  },
+  {
+   "model": 47,
+   "file": "Common_Structures_Farm_Shed01.adr"
+  },
+  {
+   "model": 48,
+   "file": "Common_Structures_PlayerBuilt_DirtFoundation20m.adr"
+  },
+  {
+   "model": 49,
+   "file": "Common_Structures_PlayerBuilt_PlywoodMetalGate.adr"
+  },
+  {
+   "model": 50,
+   "file": "Common_Structures_PlayerBuilt_PlywoodMetalWall.adr"
+  },
+  {
+   "model": 51,
+   "file": "Common_Structures_PlayerBuilt_Structure5mx5m.adr"
+  },
+  {
+   "model": 52,
+   "file": "Common_Structures_PlayerBuilt_Structure5mx10m.adr"
+  },
+  {
+   "model": 53,
+   "file": "Common_Structures_PlayerBuilt_StructureStairs.adr"
+  },
+  {
+   "model": 54,
+   "file": "Common_Props_Tarp.adr"
+  },
+  {
+   "model": 55,
+   "file": "Common_Structures_PlayerBuilt_RainCatcher.adr"
+  },
+  {
+   "model": 56,
+   "file": "Common_Props_SpikeTrap.adr"
+  },
+  {
+   "model": 57,
+   "file": "Common_Props_Chest.adr"
+  },
+  {
+   "model": 59,
+   "file": "Common_Props_CropCorn_01.adr"
+  },
+  {
+   "model": 60,
+   "file": "Common_Props_CropCorn_02.adr"
+  },
+  {
+   "model": 61,
+   "file": "Common_Props_CropCorn_03.adr"
+  },
+  {
+   "model": 62,
+   "file": "Common_Props_TilledMound_01.adr"
+  },
+  {
+   "model": 63,
+   "file": "Common_Structures_PlayerBuilt_WoodShackDoor.adr"
+  },
+  {
+   "model": 64,
+   "file": "Common_Props_WoodPlank.adr"
+  },
+  {
+   "model": 65,
+   "file": "Common_Props_WoodStick.adr"
+  },
+  {
+   "model": 66,
+   "file": "Common_Props_Clothes_BaseballCap.adr"
+  },
+  {
+   "model": 67,
+   "file": "Common_Props_Clothes_Beanie.adr"
+  },
+  {
+   "model": 68,
+   "file": "Common_Props_Clothes_MotorcycleHelmet.adr"
+  },
+  {
+   "model": 70,
+   "file": "Common_Props_CarParts_Battery.adr"
+  },
+  {
+   "model": 71,
+   "file": "Common_Props_CarParts_Headlights.adr"
+  },
+  {
+   "model": 72,
+   "file": "Common_Props_CarParts_SparkPlugs.adr"
+  },
+  {
+   "model": 73,
+   "file": "Common_Props_CarParts_Turbocharger.adr"
+  },
+  {
+   "model": 8002,
+   "file": "Normandy_Props_Trees_Dead_Stump01.adr"
+  },
+  {
+   "model": 8006,
+   "file": "Normandy_Props_Trees_Dead_Fallen01.adr"
+  },
+  {
+   "model": 8007,
+   "file": "Normandy_Props_Trees_Dead01.adr"
+  },
+  {
+   "model": 8012,
+   "file": "Common_Props_Oil_Drum01.adr"
+  },
+  {
+   "model": 8013,
+   "file": "Common_Props_Crate_Box01.adr"
+  },
+  {
+   "model": 8014,
+   "file": "Common_Props_Crate_Long01.adr"
+  },
+  {
+   "model": 8015,
+   "file": "Common_Props_Crate_Destroyed01.adr"
+  },
+  {
+   "model": 8018,
+   "file": "Common_Props_WaterContainer_Large.adr"
+  },
+  {
+   "model": 8019,
+   "file": "Common_Props_WaterContainer_Small.adr"
+  },
+  {
+   "model": 8020,
+   "file": "Common_Props_CannedFood_Beets.adr"
+  },
+  {
+   "model": 8021,
+   "file": "Common_Props_Signs_StopSign01.adr"
+  },
+  {
+   "model": 8022,
+   "file": "Common_Props_Signs_StopSign01_Destroyed.adr"
+  },
+  {
+   "model": 8023,
+   "file": "Common_Props_AmmoBoxe01.adr"
+  },
+  {
+   "model": 8024,
+   "file": "Common_Props_ChainLinkFence1x1.adr"
+  },
+  {
+   "model": 8025,
+   "file": "Common_Props_ChainLinkFence1x2.adr"
+  },
+  {
+   "model": 8026,
+   "file": "Common_Props_GlassWindow01.adr"
+  },
+  {
+   "model": 8027,
+   "file": "Common_Props_GlassWindow01_Destroyed01.adr"
+  },
+  {
+   "model": 8028,
+   "file": "Common_Props_GlassWindow01_Destroyed02.adr"
+  },
+  {
+   "model": 8029,
+   "file": "Common_Props_GlassWindow01_Destroyed03.adr"
+  },
+  {
+   "model": 8030,
+   "file": "Common_Props_Signs_Speedsign25.adr"
+  },
+  {
+   "model": 8031,
+   "file": "Common_Props_Signs_Speedsign55.adr"
+  },
+  {
+   "model": 8032,
+   "file": "Common_Props_Signs_TownSign01.adr"
+  },
+  {
+   "model": 8033,
+   "file": "Common_Props_Fences_WoodPlanksGrey1x1.adr"
+  },
+  {
+   "model": 8034,
+   "file": "Common_Props_Fences_WoodPlanksGreyGap1x1.adr"
+  },
+  {
+   "model": 8035,
+   "file": "Common_Props_Fences_WoodPlanksGreyPlank.adr"
+  },
+  {
+   "model": 8036,
+   "file": "Common_Props_Fences_WoodPlanksGreyPosts1x1.adr"
+  },
+  {
+   "model": 8037,
+   "file": "Common_Props_Fences_WoodPlanksGreyPosts1x2.adr"
+  },
+  {
+   "model": 8038,
+   "file": "Common_Props_Fences_WoodPlanksRedWoodPosts1x2.adr"
+  },
+  {
+   "model": 8039,
+   "file": "Common_Props_Fences_WoodPlanksRedwood1x1.adr"
+  },
+  {
+   "model": 8040,
+   "file": "Common_Props_Fences_WoodPlanksRedwoodGap1x1.adr"
+  },
+  {
+   "model": 8041,
+   "file": "Common_Props_Fences_WoodPlanksRedwoodPlank.adr"
+  },
+  {
+   "model": 8042,
+   "file": "Common_Props_Fences_WoodPlanksRedwoodPosts1x1.adr"
+  },
+  {
+   "model": 9005,
+   "file": "Common_Props_Furniture_Dresser01.adr"
+  },
+  {
+   "model": 9006,
+   "file": "Common_Props_Furniture_Armoire01.adr"
+  },
+  {
+   "model": 9007,
+   "file": "Common_Props_GarbageCan01.adr"
+  },
+  {
+   "model": 9008,
+   "file": "Common_Props_GarbageCan01_destroyed.adr"
+  },
+  {
+   "model": 9009,
+   "file": "Common_Props_Doors_ResidentialDoor01.adr"
+  },
+  {
+   "model": 9010,
+   "file": "Common_Props_Kitchen_Dishwasher.adr"
+  },
+  {
+   "model": 9011,
+   "file": "Common_Props_Cabinets_Kitchen01.adr"
+  },
+  {
+   "model": 9012,
+   "file": "Common_Props_Cabinets_Kitchen02.adr"
+  },
+  {
+   "model": 9014,
+   "file": "Common_Props_OldCan01.adr"
+  },
+  {
+   "model": 9015,
+   "file": "Common_Props_OldCan02.adr"
+  },
+  {
+   "model": 9016,
+   "file": "Common_Props_OldSodaCan01.adr"
+  },
+  {
+   "model": 9017,
+   "file": "Common_Props_OldSodaCan02.adr"
+  },
+  {
+   "model": 9018,
+   "file": "Common_Props_OldSodaCan03.adr"
+  },
+  {
+   "model": 9019,
+   "file": "Common_Props_OldSodaCan04.adr"
+  },
+  {
+   "model": 9020,
+   "file": "Common_Props_OldSodaCan05.adr"
+  },
+  {
+   "model": 9021,
+   "file": "Common_Props_OldStyrofoamCup01.adr"
+  },
+  {
+   "model": 9022,
+   "file": "Common_Props_PaperScrap01.adr"
+  },
+  {
+   "model": 9023,
+   "file": "Common_Props_PaperScrap02.adr"
+  },
+  {
+   "model": 9024,
+   "file": "Common_Props_OldStyrofoamContainer01.adr"
+  },
+  {
+   "model": 9025,
+   "file": "Common_Props_OldChipBag01.adr"
+  },
+  {
+   "model": 9026,
+   "file": "Common_Props_Cabinets_Kitchen03.adr"
+  },
+  {
+   "model": 9027,
+   "file": "Common_Props_Cabinets_Kitchen04.adr"
+  },
+  {
+   "model": 9028,
+   "file": "Common_Props_Cabinets_Kitchen05.adr"
+  },
+  {
+   "model": 9029,
+   "file": "Common_Props_Kitchen_Stove.adr"
+  },
+  {
+   "model": 9030,
+   "file": "Common_Props_Kitchen_Fridge.adr"
+  },
+  {
+   "model": 9031,
+   "file": "Common_Props_Cabinets_Bathroom01.adr"
+  },
+  {
+   "model": 9032,
+   "file": "Common_Props_Cabinets_BathroomSink.adr"
+  },
+  {
+   "model": 9033,
+   "file": "Common_Props_Cabinets_KitchenSink.adr"
+  },
+  {
+   "model": 9034,
+   "file": "Common_Props_FileCabinet01.adr"
+  },
+  {
+   "model": 9035,
+   "file": "Common_Props_ToolCabinet01.adr"
+  },
+  {
+   "model": 9037,
+   "file": "Common_Props_Dumpster.adr"
+  },
+  {
+   "model": 9038,
+   "file": "Common_Props_Desk01.adr"
+  },
+  {
+   "model": 9039,
+   "file": "Common_Props_CanOpener01.adr"
+  },
+  {
+   "model": 9040,
+   "file": "Common_Structures_Foundations_5x5m.adr"
+  },
+  {
+   "model": 9041,
+   "file": "Common_Props_Campfire.adr"
+  },
+  {
+   "model": 9043,
+   "file": "Common_Props_Log_Log01.adr"
+  },
+  {
+   "model": 9058,
+   "file": "Common_Props_Gravestone01.adr"
+  },
+  {
+   "model": 9059,
+   "file": "Common_Props_Furniture_CafeChair01.adr"
+  },
+  {
+   "model": 9060,
+   "file": "Common_Props_Furniture_CafeTable01.adr"
+  },
+  {
+   "model": 9061,
+   "file": "Common_Props_Oil_Drum01_Open.adr"
+  },
+  {
+   "model": 9062,
+   "file": "Common_Props_GarbageCan02.adr"
+  },
+  {
+   "model": 9063,
+   "file": "Common_Props_PostalBox01.adr"
+  },
+  {
+   "model": 9064,
+   "file": "Common_Props_SugarBox.adr"
+  },
+  {
+   "model": 9065,
+   "file": "Common_Props_SaltBox01.adr"
+  },
+  {
+   "model": 9066,
+   "file": "Common_Props_Bandages_BandageRoll.adr"
+  },
+  {
+   "model": 9068,
+   "file": "Common_Props_Manhole.adr"
+  },
+  {
+   "model": 9069,
+   "file": "Common_Props_Oil_Drum01_Fire.adr"
+  },
+  {
+   "model": 9074,
+   "file": "Common_Props_ToolCabinet01.adr"
+  },
+  {
+   "model": 9075,
+   "file": "Common_Structures_Houses_Shed.adr"
+  },
+  {
+   "model": 9076,
+   "file": "Common_Structures_Houses_ShedDoor.adr"
+  },
+  {
+   "model": 9077,
+   "file": "Common_Props_Palette01.adr"
+  },
+  {
+   "model": 9078,
+   "file": "Common_Props_Crate_Parts01.adr"
+  },
+  {
+   "model": 9079,
+   "file": "Common_Props_Crate_Parts02.adr"
+  },
+  {
+   "model": 9080,
+   "file": "Common_Props_Crate_Parts03.adr"
+  },
+  {
+   "model": 9086,
+   "file": "Common_Props_RoofHVACUnit.adr"
+  },
+  {
+   "model": 9088,
+   "file": "Common_Props_Crate_Box02.adr"
+  },
+  {
+   "model": 9090,
+   "file": "SpeedTree.RedMaple"
+  },
+  {
+   "model": 9091,
+   "file": "SpeedTree.RedMaple.Stump"
+  },
+  {
+   "model": 9092,
+   "file": "SpeedTree.RedMaple.Burnt"
+  },
+  {
+   "model": 9094,
+   "file": "SpeedTree.WesternRedCedar"
+  },
+  {
+   "model": 9095,
+   "file": "SpeedTree.WesternRedCedar.Stump"
+  },
+  {
+   "model": 9096,
+   "file": "SpeedTree.GreenMaple.Stump"
+  },
+  {
+   "model": 9097,
+   "file": "SpeedTree.GreenMaple"
+  },
+  {
+   "model": 9098,
+   "file": "SpeedTree.GreenMaple.Burnt"
+  },
+  {
+   "model": 9099,
+   "file": "SpeedTree.GreenMapleDead"
+  },
+  {
+   "model": 9100,
+   "file": "SpeedTree.GreenMapleDead.Stump"
+  },
+  {
+   "model": 9101,
+   "file": "SpeedTree.GreenMapleDead.Burnt"
+  },
+  {
+   "model": 9105,
+   "file": "Common_Props_WreckedCar01.adr"
+  },
+  {
+   "model": 9106,
+   "file": "Common_Props_Doors_ResidentialDoor01_Placer.adr"
+  },
+  {
+   "model": 9107,
+   "file": "Common_Props_WreckedCar01_Destroyed.adr"
+  },
+  {
+   "model": 9108,
+   "file": "Common_Props_WreckedTruck01.adr"
+  },
+  {
+   "model": 9109,
+   "file": "Common_Props_WreckedTruck01_Destroyed.adr"
+  },
+  {
+   "model": 9110,
+   "file": "Common_Props_WreckedVan01.adr"
+  },
+  {
+   "model": 9111,
+   "file": "Common_Props_WreckedVan01_Destroyed.adr"
+  },
+  {
+   "model": 9112,
+   "file": "Common_Props_Fences_StoneWallWroughtIron.adr"
+  },
+  {
+   "model": 9113,
+   "file": "Common_Props_BarbedWireFence1x1.adr"
+  },
+  {
+   "model": 9114,
+   "file": "Common_Props_BarbedWireFence1x2.adr"
+  },
+  {
+   "model": 9115,
+   "file": "Common_Structures_PlayerBuilt_DirtFoundation20m.adr"
+  },
+  {
+   "model": 9116,
+   "file": "Common_Structures_PlayerBuilt_Structure5mx5m.adr"
+  },
+  {
+   "model": 9117,
+   "file": "Common_Structures_PlayerBuilt_PlywoodMetalWall.adr"
+  },
+  {
+   "model": 9118,
+   "file": "Common_Structures_PlayerBuilt_PlywoodMetalGate.adr"
+  },
+  {
+   "model": 9119,
+   "file": "SpeedTree.BlackBerry"
+  },
+  {
+   "model": 9120,
+   "file": "SpeedTree.BlackBerry.Stump"
+  },
+  {
+   "model": 9121,
+   "file": "Common_Props_Well.adr"
+  },
+  {
+   "model": 9122,
+   "file": "SpeedTree.Trout"
+  },
+  {
+   "model": 9123,
+   "file": "SpeedTree.Trout.Stump"
+  },
+  {
+   "model": 9124,
+   "file": "Common_Props_Furniture_Armoire02_Rustic.adr"
+  },
+  {
+   "model": 9125,
+   "file": "Common_Props_Furniture_Dresser02_Rustic.adr"
+  },
+  {
+   "model": 9126,
+   "file": "Common_Props_Canteen.adr"
+  },
+  {
+   "model": 9127,
+   "file": "Common_Props_ChestDEMOonly.adr"
+  },
+  {
+   "model": 9129,
+   "file": "Common_Props_BurlapBag.adr"
+  },
+  {
+   "model": 9130,
+   "file": "Common_Structures_PlayerBuilt_WoodFoundation15m.adr"
+  },
+  {
+   "model": 9135,
+   "file": "Common_Props_GasCan01.adr"
+  },
+  {
+   "model": 9136,
+   "file": "Common_Props_Doors_ChurchDoor01.adr"
+  },
+  {
+   "model": 9137,
+   "file": "Common_Props_Bedroom_NightStand01.adr"
+  },
+  {
+   "model": 9149,
+   "file": "Common_Props_LivingRoom_Ottoman01.adr"
+  },
+  {
+   "model": 9150,
+   "file": "Common_Props_LivingRoom_Ottoman02_Leather.adr"
+  },
+  {
+   "model": 9151,
+   "file": "Common_Props_LivingRoom_EntertainmentCenter01.adr"
+  },
+  {
+   "model": 9156,
+   "file": "Common_Props_WaterContainer_Small_Empty.adr"
+  },
+  {
+   "model": 9157,
+   "file": "Common_Props_WaterContainer_Small_Dirty.adr"
+  },
+  {
+   "model": 9159,
+   "file": "Common_Props_WaterContainer_Small_Purified.adr"
+  },
+  {
+   "model": 9163,
+   "file": "Common_Props_CropSeeds_OnGround.adr"
+  },
+  {
+   "model": 9164,
+   "file": "Common_Props_CropCorn_OnGround.adr"
+  },
+  {
+   "model": 9165,
+   "file": "Common_Props_Doors_ResidentialDoor02.adr"
+  },
+  {
+   "model": 9166,
+   "file": "Common_Props_Doors_ResidentialDoor02_Placer.adr"
+  },
+  {
+   "model": 9167,
+   "file": "Common_Props_Doors_ResidentialDoor03.adr"
+  },
+  {
+   "model": 9168,
+   "file": "Common_Props_Doors_ResidentialDoor03_Placer.adr"
+  },
+  {
+   "model": 9169,
+   "file": "Common_Props_Doors_ResidentialDoor04.adr"
+  },
+  {
+   "model": 9170,
+   "file": "Common_Props_Doors_ResidentialDoor04_Placer.adr"
+  },
+  {
+   "model": 9171,
+   "file": "Common_Props_Doors_ResidentialDoor05.adr"
+  },
+  {
+   "model": 9172,
+   "file": "Common_Props_Doors_ResidentialDoor05_Placer.adr"
+  },
+  {
+   "model": 9174,
+   "file": "Common_Props_BearTrap01.adr"
+  },
+  {
+   "model": 9175,
+   "file": "Common_Props_BearTrapOpen01.adr"
+  },
+  {
+   "model": 9176,
+   "file": "Common_Props_LandMine01.adr"
+  },
+  {
+   "model": 9178,
+   "file": "Common_Props_WreckedTruck01_OpenDoors.adr"
+  },
+  {
+   "model": 9179,
+   "file": "Common_Props_WreckedCar01_OpenDoors.adr"
+  },
+  {
+   "model": 9180,
+   "file": "Common_Structures_PlayerBuilt_Loveshack5mx5m.adr"
+  },
+  {
+   "model": 9181,
+   "file": "Common_Structures_PlayerBuilt_LoveShackDoor.adr"
+  },
+  {
+   "model": 9182,
+   "file": "Common_Props_Lighter.adr"
+  },
+  {
+   "model": 9183,
+   "file": "Common_Props_Doors_BuisnessDoorGlass01.adr"
+  },
+  {
+   "model": 9184,
+   "file": "Common_Props_Doors_BuisnessDoorGlassBroken01.adr"
+  },
+  {
+   "model": 9185,
+   "file": "Common_Props_Doors_BuisnessDoorGlassBroken02.adr"
+  },
+  {
+   "model": 9186,
+   "file": "Common_Props_Doors_BuisnessDoorGlassBroken03.adr"
+  },
+  {
+   "model": 9189,
+   "file": "Common_Props_CropWheat03.adr"
+  },
+  {
+   "model": 9190,
+   "file": "Common_Props_CropWheat02.adr"
+  },
+  {
+   "model": 9191,
+   "file": "Common_Props_CropWheat01.adr"
+  },
+  {
+   "model": 9192,
+   "file": "Common_Structures_PlayerBuilt_LoveshackSmall.adr"
+  },
+  {
+   "model": 9196,
+   "file": "Common_Props_Bedroom_TVStand01.adr"
+  },
+  {
+   "model": 9205,
+   "file": "Common_Props_Barbeque01.adr"
+  },
+  {
+   "model": 9215,
+   "file": "Vehicle_C130.adr"
+  },
+  {
+   "model": 9218,
+   "file": "Common_Props_MilitaryCrate.adr"
+  },
+  {
+   "model": 9219,
+   "file": "Common_Props_MilitaryCrate_Parachute.adr"
+  },
+  {
+   "model": 9220,
+   "file": "Common_Props_Doors_BuisnessDoorGlass01_Placer.adr"
+  },
+  {
+   "model": 9221,
+   "file": "Common_Props_FirstAidKit.adr"
+  },
+  {
+   "model": 9222,
+   "file": "Common_Props_CargoContainer01.adr"
+  },
+  {
+   "model": 9223,
+   "file": "Common_Structures_PlayerBuilt_WoodShack.adr"
+  },
+  {
+   "model": 9224,
+   "file": "Common_Props_Doors_OfficeDoor01.adr"
+  },
+  {
+   "model": 9225,
+   "file": "Common_Props_Office_FilingCabinet.adr"
+  },
+  {
+   "model": 9226,
+   "file": "Common_Props_Office_Cabinets01.adr"
+  },
+  {
+   "model": 9227,
+   "file": "Common_Props_Office_Cabinets02.adr"
+  },
+  {
+   "model": 9228,
+   "file": "Common_Props_Office_Cabinets03.adr"
+  },
+  {
+   "model": 9229,
+   "file": "Common_Props_Office_CubeCabinet.adr"
+  },
+  {
+   "model": 9231,
+   "file": "Common_Props_Doors_UnisexLeft01.adr"
+  },
+  {
+   "model": 9232,
+   "file": "Common_Props_Doors_MensLeft01.adr"
+  },
+  {
+   "model": 9233,
+   "file": "Common_Props_Doors_WomensLeft01.adr"
+  },
+  {
+   "model": 9234,
+   "file": "Common_Props_Doors_MensLeft01_Placer.adr"
+  },
+  {
+   "model": 9235,
+   "file": "Common_Props_Doors_UnisexLeft01_Placer.adr"
+  },
+  {
+   "model": 9236,
+   "file": "Common_Props_Doors_WomensLeft01_Placer.adr"
+  },
+  {
+   "model": 9237,
+   "file": "Common_Props_Cabinets_Bathroom02.adr"
+  },
+  {
+   "model": 9238,
+   "file": "Common_Props_IndustrialElements_RedBarrel01.adr"
+  },
+  {
+   "model": 9239,
+   "file": "Common_Props_Cabinets_Kitchen06.adr"
+  },
+  {
+   "model": 9242,
+   "file": "Common_Props_Doors_ChurchDoor01_Placer.adr"
+  },
+  {
+   "model": 9243,
+   "file": "Common_Props_Doors_FreezerDoor01.adr"
+  },
+  {
+   "model": 9244,
+   "file": "Common_Props_Doors_FreezerDoor01_Placer.adr"
+  },
+  {
+   "model": 9245,
+   "file": "Common_Props_Doors_OfficeDoor01_Placer.adr"
+  },
+  {
+   "model": 9246,
+   "file": "Common_Props_Doors_IndustrialDoor01.adr"
+  },
+  {
+   "model": 9247,
+   "file": "Common_Props_Doors_IndustrialDoor01_Placer.adr"
+  },
+  {
+   "model": 9248,
+   "file": "Common_Props_DirtStash.adr"
+  },
+  {
+   "model": 9249,
+   "file": "Common_Props_Clothes_FoldedShirt.adr"
+  },
+  {
+   "model": 9250,
+   "file": "Common_Props_MRE.adr"
+  },
+  {
+   "model": 9254,
+   "file": "Common_Props_Lockers_LockerPolice.adr"
+  },
+  {
+   "model": 9255,
+   "file": "Common_Props_Lockers_LockerWeapons.adr"
+  },
+  {
+   "model": 9256,
+   "file": "Common_Props_Lab_GlassCabinet01.adr"
+  },
+  {
+   "model": 9280,
+   "file": "SpeedTree.WesternCedarSapling"
+  },
+  {
+   "model": 9281,
+   "file": "SpeedTree.WesternCedarSapling.Stump"
+  },
+  {
+   "model": 9282,
+   "file": "SpeedTree.SaplingMaple"
+  },
+  {
+   "model": 9283,
+   "file": "SpeedTree.SaplingMaple.Stump"
+  },
+  {
+   "model": 9284,
+   "file": "SpeedTree.WhiteBirch"
+  },
+  {
+   "model": 9285,
+   "file": "SpeedTree.WhiteBirch.Stump"
+  },
+  {
+   "model": 9287,
+   "file": "Common_Props_AmmoBoxe01b.adr"
+  },
+  {
+   "model": 9301,
+   "file": "Common_Vehicle_PoliceCar01.adr"
+  },
+  {
+   "model": 9316,
+   "file": "Common_Vehicle_PoliceCar01_Destroyed.adr"
+  },
+  {
+   "model": 9326,
+   "file": "Common_Props_PicNicTable_01.adr"
+  },
+  {
+   "model": 9328,
+   "file": "Common_Props_Bedroom_BedCombined01.adr"
+  },
+  {
+   "model": 9329,
+   "file": "Common_Props_Bedroom_BedCombined02.adr"
+  },
+  {
+   "model": 9330,
+   "file": "Common_Props_Bedroom_BedCombined03.adr"
+  },
+  {
+   "model": 9331,
+   "file": "Common_Props_Bedroom_Mattress01.adr"
+  },
+  {
+   "model": 9332,
+   "file": "Common_Props_Doors_CamperDoor01_Placer.adr"
+  },
+  {
+   "model": 9333,
+   "file": "Common_Props_Doors_CamperDoor01.adr"
+  },
+  {
+   "model": 9334,
+   "file": "Common_Props_Doors_CamperDoorGlassBroken01.adr"
+  },
+  {
+   "model": 9335,
+   "file": "Common_Props_Doors_CamperDoorGlassBroken02.adr"
+  },
+  {
+   "model": 9336,
+   "file": "Common_Props_Bedroom_BedFrame01.adr"
+  },
+  {
+   "model": 9337,
+   "file": "Common_Props_FireHydrant.adr"
+  },
+  {
+   "model": 9338,
+   "file": "SpeedTree.DevilClub"
+  },
+  {
+   "model": 9339,
+   "file": "SpeedTree.VineMaple"
+  },
+  {
+   "model": 9340,
+   "file": "SpeedTree.RedCedar"
+  },
+  {
+   "model": 9341,
+   "file": "SpeedTree.DevilClub.Stump"
+  },
+  {
+   "model": 9342,
+   "file": "SpeedTree.VineMaple.Stump"
+  },
+  {
+   "model": 9344,
+   "file": "SpeedTree.RedCedar.Stump"
+  },
+  {
+   "model": 9346,
+   "file": "SpeedTree.RedCedar.Detached"
+  },
+  {
+   "model": 9347,
+   "file": "Common_Props_TreasureChest.adr"
+  },
+  {
+   "model": 9349,
+   "file": "Common_Props_BundleOfArrows.adr"
+  },
+  {
+   "model": 9352,
+   "file": "Common_Props_Cabinets_CabinetSet01.adr"
+  },
+  {
+   "model": 9353,
+   "file": "Common_Props_Cabinets_CabinetSet02.adr"
+  },
+  {
+   "model": 9362,
+   "file": "Common_Props_Cabinets_CabinetSet03.adr"
+  },
+  {
+   "model": 9363,
+   "file": "Common_Props_Cabinets_CabinetSet04.adr"
+  },
+  {
+   "model": 9364,
+   "file": "Common_Props_Cabinets_CabinetSet05.adr"
+  },
+  {
+   "model": 9365,
+   "file": "Common_Props_Cabinets_CabinetSet06.adr"
+  },
+  {
+   "model": 9366,
+   "file": "Common_Props_Cabinets_CabinetSet07.adr"
+  },
+  {
+   "model": 9367,
+   "file": "Common_Props_Cabinets_CabinetSet08.adr"
+  },
+  {
+   "model": 9368,
+   "file": "Common_Props_Cabinets_CabinetSet09.adr"
+  },
+  {
+   "model": 9369,
+   "file": "Common_Props_Cabinets_CabinetSet10.adr"
+  },
+  {
+   "model": 9370,
+   "file": "Common_Props_Cabinets_CabinetSet11.adr"
+  },
+  {
+   "model": 9371,
+   "file": "Vehicle_Common_NullObserver.adr"
+  },
+  {
+   "model": 9372,
+   "file": "Common_Props_Bomb.adr"
+  },
+  {
+   "model": 9373,
+   "file": "Common_Props_Auto_Mech_TrashCan_Fire.adr"
+  },
+  {
+   "model": 9376,
+   "file": "SpeedTree.PaperBirch"
+  },
+  {
+   "model": 9377,
+   "file": "SpeedTree.PaperBirch.Stump"
+  },
+  {
+   "model": 9379,
+   "file": "SpeedTree.PaperBirch.Detached"
+  },
+  {
+   "model": 9380,
+   "file": "SpeedTree.OregonOak"
+  },
+  {
+   "model": 9381,
+   "file": "SpeedTree.OregonOak.Stump"
+  },
+  {
+   "model": 9383,
+   "file": "SpeedTree.OregonOak.Detached"
+  },
+  {
+   "model": 9384,
+   "file": "Common_Props_CargoContainer01_Lights.adr"
+  },
+  {
+   "model": 9387,
+   "file": "Common_Props_Barell01.adr"
+  },
+  {
+   "model": 9389,
+   "file": "Common_Props_IndustrialElements_SpecialAmmoCrate01.adr"
+  },
+  {
+   "model": 9391,
+   "file": "Common_Props_BurlapBagLRG.adr"
+  },
+  {
+   "model": 9394,
+   "file": "Common_Props_Dam_WaterValve01.adr"
+  },
+  {
+   "model": 9395,
+   "file": "Common_Props_Dryer.adr"
+  },
+  {
+   "model": 9396,
+   "file": "Common_Props_Washer.adr"
+  },
+  {
+   "model": 9399,
+   "file": "Common_Props_Bathroom_Toilet01.adr"
+  },
+  {
+   "model": 9400,
+   "file": "Common_Props_MailBox01.adr"
+  },
+  {
+   "model": 9401,
+   "file": "Common_Props_MailBox02.adr"
+  },
+  {
+   "model": 9402,
+   "file": "Common_Props_Fence_Ranch1x1.adr"
+  },
+  {
+   "model": 9403,
+   "file": "Common_Props_Fence_Ranch1x2.adr"
+  },
+  {
+   "model": 9406,
+   "file": "Common_Props_WorkBench01.adr"
+  },
+  {
+   "model": 9407,
+   "file": "Common_Structures_PlayerBuilt_PlywoodMetalWall2.adr"
+  },
+  {
+   "model": 9408,
+   "file": "Common_Structures_PlayerBuilt_Structure5mX5m2.adr"
+  },
+  {
+   "model": 9411,
+   "file": "Common_Structures_PlayerBuilt_Structure5mX10m2.adr"
+  },
+  {
+   "model": 9417,
+   "file": "Common_Props_Map_Folded_County.adr"
+  },
+  {
+   "model": 9418,
+   "file": "Common_Props_Clothes_TacticalHelmet.adr"
+  },
+  {
+   "model": 9419,
+   "file": "Common_Props_Clothes_Respirator.adr"
+  },
+  {
+   "model": 9427,
+   "file": "Common_Props_Map_Folded_County_Crude.adr"
+  },
+  {
+   "model": 9428,
+   "file": "Common_Props_BeeBoxHive.adr"
+  },
+  {
+   "model": 9429,
+   "file": "Common_Props_Clothes_Workboots.adr"
+  },
+  {
+   "model": 9431,
+   "file": "Common_Props_DuctTape_DuctTapeFullRoll.adr"
+  },
+  {
+   "model": 9432,
+   "file": "Common_Props_TintedWindow01.adr"
+  },
+  {
+   "model": 9433,
+   "file": "Common_Props_TintedWindow01_Destroyed01.adr"
+  },
+  {
+   "model": 9434,
+   "file": "Common_Props_TintedWindow01_Destroyed02.adr"
+  },
+  {
+   "model": 9435,
+   "file": "Common_Props_TintedWindow01_Destroyed03.adr"
+  },
+  {
+   "model": 9438,
+   "file": "Common_Props_Firehouse_Cots.adr"
+  },
+  {
+   "model": 9445,
+   "file": "Common_Props_Clothes_Goggles_NightVision.adr"
+  },
+  {
+   "model": 9446,
+   "file": "Common_Structures_PlayerBuilt_PlywoodMetalWallWithDoor.adr"
+  },
+  {
+   "model": 9451,
+   "file": "Common_Props_Doors_RestaurantDoor01_Placer.adr"
+  },
+  {
+   "model": 9452,
+   "file": "Common_Props_Doors_RestaurantDoorGlassBroken01.adr"
+  },
+  {
+   "model": 9453,
+   "file": "Common_Props_Doors_RestaurantDoorGlassBroken02.adr"
+  },
+  {
+   "model": 9454,
+   "file": "Common_Props_Doors_RestaurantDoorGlassBroken03.adr"
+  },
+  {
+   "model": 9455,
+   "file": "Common_Props_Doors_RestaurantDoor01.adr"
+  },
+  {
+   "model": 9456,
+   "file": "Common_Props_SleepingPad.adr"
+  },
+  {
+   "model": 9457,
+   "file": "Common_Props_Military_SandBags_Bag01.adr"
+  },
+  {
+   "model": 9458,
+   "file": "Common_Props_Military_SandBags_Bag02.adr"
+  },
+  {
+   "model": 9459,
+   "file": "Common_Props_Military_SandBags_End01.adr"
+  },
+  {
+   "model": 9460,
+   "file": "Common_Props_Military_SandBags_End02.adr"
+  },
+  {
+   "model": 9461,
+   "file": "Common_Props_Military_SandBags_Round_Corner01.adr"
+  },
+  {
+   "model": 9462,
+   "file": "Common_Props_Military_SandBags_Straight_Medium01.adr"
+  },
+  {
+   "model": 9463,
+   "file": "Common_Props_Military_SandBags_Straight_Long01.adr"
+  },
+  {
+   "model": 9464,
+   "file": "Common_Props_Military_SandBags_Bag02_Base.adr"
+  },
+  {
+   "model": 9465,
+   "file": "Common_Props_Military_SandBags_Straight_Long02_Base.adr"
+  },
+  {
+   "model": 9487,
+   "file": "Common_Structures_PlayerBuilt_FoundationRamp.adr"
+  },
+  {
+   "model": 9488,
+   "file": "Common_Structures_PlayerBuilt_FoundationStairs.adr"
+  },
+  {
+   "model": 9489,
+   "file": "Common_Structures_MilitaryBase_Tower.adr"
+  },
+  {
+   "model": 9491,
+   "file": "Common_Props_Clothes_Gloves_Basic.adr"
+  },
+  {
+   "model": 9492,
+   "file": "Common_Structures_PlayerBuilt_FoundationExpansion.adr"
+  },
+  {
+   "model": 9493,
+   "file": "Common_Structures_PlayerBuilt_Tower.adr"
+  },
+  {
+   "model": 9494,
+   "file": "Common_Props_Doors_BuisnessDoorMetal01_Placer.adr"
+  },
+  {
+   "model": 9495,
+   "file": "Common_Props_Doors_BuisnessDoorMetal01.adr"
+  },
+  {
+   "model": 9496,
+   "file": "Common_Props_Doors_ResidentialFront01_Placer.adr"
+  },
+  {
+   "model": 9497,
+   "file": "Common_Props_Doors_ResidentialFront01.adr"
+  },
+  {
+   "model": 9498,
+   "file": "Common_Props_Doors_PushDoor01.adr"
+  },
+  {
+   "model": 9499,
+   "file": "Common_Props_Doors_PushDoor01_Placer.adr"
+  },
+  {
+   "model": 9500,
+   "file": "Common_Props_Auto_Mech_ToolCaseBlue.adr"
+  },
+  {
+   "model": 9501,
+   "file": "Common_Props_Auto_Mech_ToolCaseRed.adr"
+  },
+  {
+   "model": 9502,
+   "file": "Common_Props_Radio_GMRS.adr"
+  },
+  {
+   "model": 9504,
+   "file": "Common_Props_Clothes_GlassesBiker.adr"
+  },
+  {
+   "model": 9507,
+   "file": "Common_Props_MilitaryBase_BunkBed.adr"
+  },
+  {
+   "model": 9538,
+   "file": "Hospital_Props_Vial.adr"
+  },
+  {
+   "model": 9543,
+   "file": "Hospital_Props_VialEmpty.adr"
+  },
+  {
+   "model": 9550,
+   "file": "Hospital_Props_Spectrometer.adr"
+  },
+  {
+   "model": 9551,
+   "file": "Hospital_Props_Desk.adr"
+  },
+  {
+   "model": 9552,
+   "file": "Hospital_Props_DrugCabinet.adr"
+  },
+  {
+   "model": 9553,
+   "file": "Hospital_Props_LabCountertop.adr"
+  },
+  {
+   "model": 9554,
+   "file": "Hospital_Props_SinkCountertop.adr"
+  },
+  {
+   "model": 9555,
+   "file": "Hospital_Props_MorgueRefrigerator.adr"
+  },
+  {
+   "model": 9556,
+   "file": "Hospital_Props_GrossingStation.adr"
+  },
+  {
+   "model": 9563,
+   "file": "Hospital_Props_LabWorkBench.adr"
+  },
+  {
+   "model": 9574,
+   "file": "Hospital_Props_Locker.adr"
+  },
+  {
+   "model": 9581,
+   "file": "Common_Props_LootBagLRG.adr"
+  },
+  {
+   "model": 9583,
+   "file": "Common_Props_Armor_Kevlar_Basic.adr"
+  },
+  {
+   "model": 9588,
+   "file": "Vehicle_Common_ATV01.adr"
+  },
+  {
+   "model": 9593,
+   "file": "Vehicle_Common_ATV01_Destroyed.adr"
+  },
+  {
+   "model": 9601,
+   "file": "Common_Props_MilitaryBase_RoadBlock_Gate.adr"
+  },
+  {
+   "model": 9603,
+   "file": "Task_Nurse_Hospital_Props_Desk01.adr"
+  },
+  {
+   "model": 9607,
+   "file": "Task_Patient_Hospital_Props_Desk01.adr"
+  },
+  {
+   "model": 9609,
+   "file": "Task_Orderly_Hospital_Props_Desk01.adr"
+  },
+  {
+   "model": 9614,
+   "file": "Task_Nurse_Hospital_Props_DrugCabinet.adr"
+  },
+  {
+   "model": 9619,
+   "file": "Common_Props_Clothes_TacticalHelmet.adr"
+  },
+  {
+   "model": 9657,
+   "file": "Common_Props_Traps_FireTrap.adr"
+  },
+  {
+   "model": 9658,
+   "file": "Common_Props_Traps_FlashTrap.adr"
+  },
+  {
+   "model": 9659,
+   "file": "Common_Props_Traps_GasTrap.adr"
+  },
+  {
+   "model": 9701,
+   "file": "City_Props_GasLamp_Fixture.adr"
+  },
+  {
+   "model": 9702,
+   "file": "City_Props_GasLamp_Fixture_Damage01.adr"
+  },
+  {
+   "model": 9703,
+   "file": "City_Props_GasLamp_Fixture_Damage02.adr"
+  },
+  {
+   "model": 9708,
+   "file": "Common_Props_Clothes_Conveys.adr"
+  },
+  {
+   "model": 9709,
+   "file": "Common_Props_BundleOfExplosiveArrows.adr"
+  },
+  {
+   "model": 9710,
+   "file": "Common_Props_BundleOfIncindiaryArrows.adr"
+  },
+  {
+   "model": 9711,
+   "file": "City_Props_WallLight.adr"
+  },
+  {
+   "model": 9712,
+   "file": "City_Props_WallLight_Damage01.adr"
+  },
+  {
+   "model": 9716,
+   "file": "Vehicle_Common_Helicopter01_IgnitionVFX01.adr"
+  },
+  {
+   "model": 9717,
+   "file": "Common_Props_GarbageCanLid02.adr"
+  },
+  {
+   "model": 9718,
+   "file": "Common_Props_PatioUmbrellaTable01.adr"
+  },
+  {
+   "model": 9721,
+   "file": "Common_Props_PatioChair01.adr"
+  },
+  {
+   "model": 9722,
+   "file": "Common_Props_Gravestone02.adr"
+  },
+  {
+   "model": 9723,
+   "file": "Common_Props_Gravestone02_Destroyed01.adr"
+  },
+  {
+   "model": 9724,
+   "file": "Common_Props_Gravestone03.adr"
+  },
+  {
+   "model": 9725,
+   "file": "Church_Props_StainedGlass.adr"
+  },
+  {
+   "model": 9726,
+   "file": "Church_Props_StainedGlass_Destroyed01.adr"
+  },
+  {
+   "model": 9736,
+   "file": "Common_Props_Clothes_FoldedPants.adr"
+  },
+  {
+   "model": 9738,
+   "file": "City_Props_Dumpster.adr"
+  },
+  {
+   "model": 9757,
+   "file": "Residential_Props_LivingRoom_TV.adr"
+  },
+  {
+   "model": 9764,
+   "file": "City_Props_StopLight.adr"
+  },
+  {
+   "model": 9768,
+   "file": "Vehicle_Common_Helicopter01_Ignition01_CharacterDrop.adr"
+  },
+  {
+   "model": 9775,
+   "file": "City_Props_StreetLight.adr"
+  },
+  {
+   "model": 9776,
+   "file": "City_Props_Tree01.adr"
+  },
+  {
+   "model": 9795,
+   "file": "Common_Props_StreetNameSign_SPine_Maple.adr"
+  },
+  {
+   "model": 9809,
+   "file": "City_Structures_Buildings_Int_WallHole01.adr"
+  },
+  {
+   "model": 9810,
+   "file": "City_Structures_Buildings_Int_WallHoleBlocked01.adr"
+  },
+  {
+   "model": 9811,
+   "file": "Common_Props_StreetNameSign_Oak_Third.adr"
+  },
+  {
+   "model": 9812,
+   "file": "Common_Props_StreetNameSign_Aspen_Third.adr"
+  },
+  {
+   "model": 9813,
+   "file": "Residential_Props_Fence_Tall01_Side01.adr"
+  },
+  {
+   "model": 9814,
+   "file": "Residential_Props_Fence_Tall01_Post01.adr"
+  },
+  {
+   "model": 9815,
+   "file": "Residential_Props_Fence_Tall01_Gate01.adr"
+  },
+  {
+   "model": 9816,
+   "file": "Farm_Props_Fences_Fence01.adr"
+  },
+  {
+   "model": 9817,
+   "file": "Farm_Props_Fences_Fence02.adr"
+  },
+  {
+   "model": 9818,
+   "file": "Farm_Props_Fences_Post01.adr"
+  },
+  {
+   "model": 9819,
+   "file": "Farm_Props_Fences_FenceGate01.adr"
+  },
+  {
+   "model": 9820,
+   "file": "Industrial_Props_ChainLinkFence_Straight.adr"
+  },
+  {
+   "model": 9821,
+   "file": "Industrial_Props_ChainLinkFence_Corner.adr"
+  },
+  {
+   "model": 9822,
+   "file": "Industrial_Props_ChainLinkFence_Gate.adr"
+  },
+  {
+   "model": 9832,
+   "file": "Common_Props_StreetNameSign_Aspen_Second.adr"
+  },
+  {
+   "model": 9835,
+   "file": "Industrial_Props_ChainLinkFence_Breach.adr"
+  },
+  {
+   "model": 9836,
+   "file": "Industrial_Props_ChainLinkFence_Post.adr"
+  },
+  {
+   "model": 9845,
+   "file": "City_Props_StreetLightParking.adr"
+  },
+  {
+   "model": 9846,
+   "file": "City_Props_FireHydrant.adr"
+  },
+  {
+   "model": 9851,
+   "file": "Common_Props_Target_Round10cmRings.adr"
+  },
+  {
+   "model": 9860,
+   "file": "Common_Props_CarParts_Keys.adr"
+  },
+  {
+   "model": 9911,
+   "file": "Industrial_Props_Crates_Crate01.adr"
+  },
+  {
+   "model": 9912,
+   "file": "Industrial_Props_Crates_Crate02.adr"
+  },
+  {
+   "model": 9913,
+   "file": "City_Props_NewsPaperVending.adr"
+  },
+  {
+   "model": 9916,
+   "file": "City_Props_ParkingMeter.adr"
+  },
+  {
+   "model": 9917,
+   "file": "City_Props_PostalBox01.adr"
+  },
+  {
+   "model": 9918,
+   "file": "City_Props_TrafficSigns_Town.adr"
+  },
+  {
+   "model": 9919,
+   "file": "City_Props_GarbageCan01.adr"
+  },
+  {
+   "model": 9920,
+   "file": "City_Props_GarbageCan02.adr"
+  },
+  {
+   "model": 9921,
+   "file": "City_Props_UtilityBox.adr"
+  },
+  {
+   "model": 9924,
+   "file": "Residential_Props_CommunalMailbox.adr"
+  },
+  {
+   "model": 9925,
+   "file": "Residential_Props_MunicipalGarbageCans.adr"
+  },
+  {
+   "model": 9927,
+   "file": "City_Props_TrafficSigns_StopSigns.adr"
+  },
+  {
+   "model": 9929,
+   "file": "City_Props_ParkingMeter_Damaged.adr"
+  },
+  {
+   "model": 9943,
+   "file": "City_Props_StreetSigns_StreetNames_Sign.adr"
+  },
+  {
+   "model": 9944,
+   "file": "DTO_Signs_StreetsignPole.adr"
+  },
+  {
+   "model": 9948,
+   "file": "City_Props_TrafficSigns_HighWay_LargeSigns_Road_TwoPost01.adr"
+  },
+  {
+   "model": 9950,
+   "file": "City_Props_StreetSigns_StreetNames_SignPost.adr"
+  },
+  {
+   "model": 9982,
+   "file": "City_Props_TrafficSigns_HighWay_LargeSigns_Wood_TwoPost01.adr"
+  },
+  {
+   "model": 9987,
+   "file": "Commercial_Props_PendantLighting.adr"
+  },
+  {
+   "model": 9988,
+   "file": "Commercial_Props_PendantLighting_Damaged.adr"
+  },
+  {
+   "model": 9992,
+   "file": "City_Props_TrafficSigns_HighWay.adr"
+  },
+  {
+   "model": 9993,
+   "file": "CampGround_Props_Cooler.adr"
+  },
+  {
+   "model": 9994,
+   "file": "Cabins_Props_Barrels_Basket01.adr"
+  },
+  {
+   "model": 9995,
+   "file": "CampGround_Props_Tent01.adr"
+  },
+  {
+   "model": 9996,
+   "file": "CampGround_Props_Tent01_Damaged.adr"
+  },
+  {
+   "model": 9997,
+   "file": "Residential_Props_PatioFurnitureSet_Chair.adr"
+  },
+  {
+   "model": 9998,
+   "file": "Residential_Props_PatioFurnitureSet_Table.adr"
+  },
+  {
+   "model": 9999,
+   "file": "CampGround_Props_FoldingChair01.adr"
+  },
+  {
+   "model": 10000,
+   "file": "Church_Props_FoldingChairs.adr"
+  },
+  {
+   "model": 10001,
+   "file": "Restaurant_Props_CafeTableandChairs_Chair.adr"
+  },
+  {
+   "model": 10002,
+   "file": "Restaurant_Props_CafeTableandChairs_Table.adr"
+  },
+  {
+   "model": 10003,
+   "file": "Restaurant_Props_CafeTableandChairs_Umbrella.adr"
+  },
+  {
+   "model": 10004,
+   "file": "Restaurant_Props_SquareTableAndChairs_Chair.adr"
+  },
+  {
+   "model": 10005,
+   "file": "Common_Props_SpikeTrap_10m.adr"
+  },
+  {
+   "model": 10010,
+   "file": "Industrial_Props_Barriers_CrowdBarrier01.adr"
+  },
+  {
+   "model": 10018,
+   "file": "Dam_Props_LightEmergency.adr"
+  },
+  {
+   "model": 10019,
+   "file": "Dam_Props_LightLamp.adr"
+  },
+  {
+   "model": 10020,
+   "file": "Dam_Props_LightWall.adr"
+  },
+  {
+   "model": 10021,
+   "file": "Dam_Props_LightFlood.adr"
+  },
+  {
+   "model": 10022,
+   "file": "Residential_Props_Bedroom_LampSmall.adr"
+  },
+  {
+   "model": 10023,
+   "file": "Residential_Props_Bedroom_LampLarge.adr"
+  },
+  {
+   "model": 10024,
+   "file": "City_Structures_Blockade_Floodlight01.adr"
+  },
+  {
+   "model": 10025,
+   "file": "Residential_Props_Bedroom_CeilingFan_Spinning.adr"
+  },
+  {
+   "model": 10026,
+   "file": "Residential_Props_Bedroom_CeilingFan.adr"
+  },
+  {
+   "model": 10027,
+   "file": "City_Props_StopLight_NoLeftTurnLight.adr"
+  },
+  {
+   "model": 10028,
+   "file": "City_Props_StopLight_NoArm.adr"
+  },
+  {
+   "model": 10029,
+   "file": "Common_DPO_MarketCrate_Crate01.adr"
+  },
+  {
+   "model": 10030,
+   "file": "Commercial_Props_ShoppingCart.adr"
+  },
+  {
+   "model": 10035,
+   "file": "Common_Props_MilitaryBase_HighFence1x1_Corner.adr"
+  },
+  {
+   "model": 10036,
+   "file": "Common_Props_MilitaryBase_HighFence1x1.adr"
+  },
+  {
+   "model": 10037,
+   "file": "Common_Props_MilitaryBase_HighFence1x2.adr"
+  },
+  {
+   "model": 10040,
+   "file": "Common_Props_Clothes_Jeds.adr"
+  },
+  {
+   "model": 10047,
+   "file": "Common_Props_MilitaryBase_RoadBlock_GatePost_RM.adr"
+  },
+  {
+   "model": 10048,
+   "file": "Common_Props_MilitaryBase_RoadBlock_Support_RM.adr"
+  },
+  {
+   "model": 10050,
+   "file": "Common_Props_Clothes_SkiMask.adr"
+  },
+  {
+   "model": 10051,
+   "file": "CampGround_Props_Lantern01_Destroyed.adr"
+  },
+  {
+   "model": 10053,
+   "file": "CampGround_Props_Lantern01.adr"
+  },
+  {
+   "model": 10055,
+   "file": "Vehicles_Camper01_Door.adr"
+  },
+  {
+   "model": 10058,
+   "file": "Common_Props_Armor_Homemade.adr"
+  },
+  {
+   "model": 10065,
+   "file": "Common_Props_Gunbench.adr"
+  },
+  {
+   "model": 10075,
+   "file": "Hospital_Props_BodyBag01.adr"
+  },
+  {
+   "model": 10076,
+   "file": "Hospital_Props_BodyBag02.adr"
+  },
+  {
+   "model": 10078,
+   "file": "Commercial_Props_FireExtinguisher.adr"
+  },
+  {
+   "model": 10079,
+   "file": "Commercial_Props_FireExtinguisher_JustHanger.adr"
+  },
+  {
+   "model": 10084,
+   "file": "Vehicle_Common_PickupTruck_Tintable.adr"
+  },
+  {
+   "model": 10085,
+   "file": "Common_Vehicle_Sedan_Tintable_01.adr"
+  },
+  {
+   "model": 10119,
+   "file": "Common_Vehicle_PoliceCar_Tintable_01.adr"
+  },
+  {
+   "model": 10132,
+   "file": "Common_Props_AmmoBoxes_AK47.adr"
+  },
+  {
+   "model": 10133,
+   "file": "Common_Props_AmmoBoxes_M1911.adr"
+  },
+  {
+   "model": 10134,
+   "file": "Common_Props_AmmoBoxes_M9_01.adr"
+  },
+  {
+   "model": 10135,
+   "file": "Common_Props_AmmoBoxes_Magnum.adr"
+  },
+  {
+   "model": 10136,
+   "file": "Common_Props_AmmoBoxes_SMG.adr"
+  },
+  {
+   "model": 10137,
+   "file": "Common_Props_AmmoBoxes_Shotgun.adr"
+  },
+  {
+   "model": 10138,
+   "file": "Residential_Props_Fence_Tall01_Side02.adr"
+  },
+  {
+   "model": 10190,
+   "file": "Common_Props_AmmoBoxes_Sniper.adr"
+  },
+  {
+   "model": 10192,
+   "file": "Farm_Props_Tools_Wheelbarrow01.adr"
+  },
+  {
+   "model": 10199,
+   "file": "Church_Props_Gravestones.adr"
+  },
+  {
+   "model": 10239,
+   "file": "Common_Vehicle_Sedan_Tintable_01_Static.adr"
+  },
+  {
+   "model": 10240,
+   "file": "Common_Vehicle_PoliceCar_Tintable_01_Static.adr"
+  },
+  {
+   "model": 10241,
+   "file": "Vehicle_Common_PickupTruck_Tintable_Static.adr"
+  },
+  {
+   "model": 10242,
+   "file": "Vehicle_ATV01_Static.adr"
+  },
+  {
+   "model": 10395,
+   "file": "Farm_Props_CorralFence_Fence01.adr"
+  },
+  {
+   "model": 10396,
+   "file": "Farm_Props_CorralFence_GateDoor01.adr"
+  },
+  {
+   "model": 10397,
+   "file": "Farm_Props_CorralFence_Gate01.adr"
+  },
+  {
+   "model": 10398,
+   "file": "Farm_Props_CorralFence_FenceBroken01.adr"
+  },
+  {
+   "model": 10492,
+   "file": "Cabins_Props_Woodpiles_Pile01.adr"
+  },
+  {
+   "model": 10493,
+   "file": "Cabins_Props_Woodpiles_Pile02.adr"
+  },
+  {
+   "model": 10494,
+   "file": "Industrial_Props_FoldedLadder.adr"
+  },
+  {
+   "model": 10495,
+   "file": "Parks_Props_Slide.adr"
+  },
+  {
+   "model": 10520,
+   "file": "Parks_Props_BouncyAnimals.adr"
+  },
+  {
+   "model": 10521,
+   "file": "City_Props_FireHydrant.adr"
+  },
+  {
+   "model": 10525,
+   "file": "Common_Props_AmmoBoxes_MP7.adr"
+  },
+  {
+   "model": 10531,
+   "file": "Common_Props_AmmoBoxes_MP7.adr"
+  },
+  {
+   "model": 10565,
+   "file": "Parks_Props_WaterFountains.adr"
+  },
+  {
+   "model": 10719,
+   "file": "Common_Props_AmmoBoxes_RPG7.adr"
+  },
+  {
+   "model": 10764,
+   "file": "Vehicle_Sedan01.adr"
+  },
+  {
+   "model": 10844,
+   "file": "Cabins_Structures_Cabins_Cabin01_SmallOverhang.adr"
+  },
+  {
+   "model": 10845,
+   "file": "City_Structures_Blockade_Fence01.adr"
+  },
+  {
+   "model": 10846,
+   "file": "City_Structures_Blockade_FenceWire01.adr"
+  },
+  {
+   "model": 10847,
+   "file": "City_Structures_Blockade_Gate01.adr"
+  },
+  {
+   "model": 10848,
+   "file": "City_Structures_Blockade_Loudspeaker01.adr"
+  },
+  {
+   "model": 10849,
+   "file": "Vehicle_Common_Helicopter01_Grounded01.adr"
+  },
+  {
+   "model": 10850,
+   "file": "City_Structures_Blockade_Tower01.adr"
+  },
+  {
+   "model": 10851,
+   "file": "City_Structures_BridgeNarrow01.adr"
+  },
+  {
+   "model": 10852,
+   "file": "City_Structures_ClockTower.adr"
+  },
+  {
+   "model": 10853,
+   "file": "City_Structures_ElevatedTrain_Station01.adr"
+  },
+  {
+   "model": 10854,
+   "file": "City_Structures_ElevatedTrain_Straight01.adr"
+  },
+  {
+   "model": 10855,
+   "file": "City_Structures_ElevatedTrain_Support01.adr"
+  },
+  {
+   "model": 10856,
+   "file": "Commercial_Props_ShoppingCenterSign01.adr"
+  },
+  {
+   "model": 10857,
+   "file": "Commercial_Structures_Buildings_GasStation01_Canopy01.adr"
+  },
+  {
+   "model": 10858,
+   "file": "Commercial_Structures_Buildings_GasStation01_Sign01.adr"
+  },
+  {
+   "model": 10860,
+   "file": "Common_Props_RadioTower01.adr"
+  },
+  {
+   "model": 10861,
+   "file": "Fairgrounds_Props_Ferriswheel_Large01.adr"
+  },
+  {
+   "model": 10862,
+   "file": "Fairgrounds_Props_PennantFlags.adr"
+  },
+  {
+   "model": 10863,
+   "file": "Farm_Props_Windmill_Support.adr"
+  },
+  {
+   "model": 10864,
+   "file": "Farm_Structures_Buildings_Silo01.adr"
+  },
+  {
+   "model": 10865,
+   "file": "Industrial_Props_Cranes_Crane02.adr"
+  },
+  {
+   "model": 10866,
+   "file": "Industrial_Props_Cranes_Crane03.adr"
+  },
+  {
+   "model": 10867,
+   "file": "Industrial_Props_ElectricSubstationCage.adr"
+  },
+  {
+   "model": 10868,
+   "file": "Industrial_Props_ElectricSubstationTower.adr"
+  },
+  {
+   "model": 10869,
+   "file": "Industrial_Props_Silos_Silo01.adr"
+  },
+  {
+   "model": 10870,
+   "file": "Industrial_Props_Towers_TransmissionTower_Tower01.adr"
+  },
+  {
+   "model": 10871,
+   "file": "Industrial_Props_Towers_WaterTower_Tower01.adr"
+  },
+  {
+   "model": 10872,
+   "file": "Industrial_Structures_Buildings_HorseStables_Stable01.adr"
+  },
+  {
+   "model": 10873,
+   "file": "LakesRivers_Props_Dock_Post01.adr"
+  },
+  {
+   "model": 10874,
+   "file": "Military_Props_Lighttower01.adr"
+  },
+  {
+   "model": 10875,
+   "file": "Parks_Props_Swings.adr"
+  },
+  {
+   "model": 10876,
+   "file": "Industrial_Props_Powerlines_UtilityPole_Pole01.adr"
+  },
+  {
+   "model": 10877,
+   "file": "Vehicle_Sedan01_Static.adr"
+  },
+  {
+   "model": 10889,
+   "file": "Vehicle_Sedan01_Destroyed.adr"
+  },
+  {
+   "model": 10911,
+   "file": "Vehicle_AirCargo01_Grounded.adr"
+  },
+  {
+   "model": 10918,
+   "file": "Vehicle_AirCargo01.adr"
+  },
+  {
+   "model": 10922,
+   "file": "Common_Props_LandMine01.adr"
+  },
+  {
+   "model": 10927,
+   "file": "Vehicle_ARV01.adr"
+  },
+  {
+   "model": 10929,
+   "file": "Common_Props_SemiTrailerFlatbed_Ramp.adr"
+  },
+  {
+   "model": 10943,
+   "file": "Vehicle_JetBomber01.adr"
+  },
+  {
+   "model": 10995,
+   "file": "Industrial_Props_ShippingContainer01.adr"
+  },
+  {
+   "model": 10998,
+   "file": "Common_Props_AmmoBoxes_AK47.adr"
+  },
+  {
+   "model": 10999,
+   "file": "Vehicle_ARV01_Destroyed.adr"
+  },
+  {
+   "model": 11007,
+   "file": "Common_Props_StumpLog_Stump01.adr"
+  },
+  {
+   "model": 11008,
+   "file": "Common_Props_StumpLog_Log01.adr"
+  },
+  {
+   "model": 11009,
+   "file": "Car1_Destructibles_Crate_Wood.adr"
+  },
+  {
+   "model": 11058,
+   "file": "Vehicle_ARV01_Static.adr"
+  },
+  {
+   "model": 11063,
+   "file": "Vehicle_Devil01.adr"
+  },
+  {
+   "model": 11064,
+   "file": "City_Props_StopLight_NoUpperArm.adr"
+  },
+  {
+   "model": 11070,
+   "file": "Vehicle_Devil01_Destroyed.adr"
+  },
+  {
+   "model": 11076,
+   "file": "Common_Props_CampingTable01.adr"
+  },
+  {
+   "model": 11077,
+   "file": "Common_Props_CrowdBarrier01_RM.adr"
+  },
+  {
+   "model": 11078,
+   "file": "Common_Props_Fences_WoodPlanksGreyPosts1x2_RM.adr"
+  },
+  {
+   "model": 11079,
+   "file": "Common_Props_Fences_WoodPlanksGreyPosts1x1_RM.adr"
+  },
+  {
+   "model": 11080,
+   "file": "Common_Props_Fences_WoodPlanksGreyGap1x1_RM.adr"
+  },
+  {
+   "model": 11081,
+   "file": "Common_Props_Fences_WoodPlanksGrey1x1_RM.adr"
+  },
+  {
+   "model": 11082,
+   "file": "Common_Props_Fence_Ranch1x1_RM.adr"
+  },
+  {
+   "model": 11083,
+   "file": "Common_Props_Fence_Ranch1x2_RM.adr"
+  },
+  {
+   "model": 11084,
+   "file": "Cabins_Props_Woodpiles_Pile01_RM.adr"
+  },
+  {
+   "model": 11085,
+   "file": "Cabins_Props_Woodpiles_Pile02_RM.adr"
+  },
+  {
+   "model": 11086,
+   "file": "CampGround_Props_Lantern01_RM.adr"
+  },
+  {
+   "model": 11088,
+   "file": "City_Props_Benches01_RM.adr"
+  },
+  {
+   "model": 11089,
+   "file": "City_Props_ParkingMeter_RM.adr"
+  },
+  {
+   "model": 11090,
+   "file": "Commercial_Props_Mannequins_RM.adr"
+  },
+  {
+   "model": 11091,
+   "file": "Common_Props_Auto_Mech_TrashCan_RM.adr"
+  },
+  {
+   "model": 11092,
+   "file": "Common_Props_PatioPlasticChair01_RM.adr"
+  },
+  {
+   "model": 11093,
+   "file": "Common_Props_PatioUmbrellaTable01_RM.adr"
+  },
+  {
+   "model": 11094,
+   "file": "Common_Props_MailBox02_RM.adr"
+  },
+  {
+   "model": 11095,
+   "file": "Common_Props_MilitaryBase_RoadBlock_Gate_RM.adr"
+  },
+  {
+   "model": 11096,
+   "file": "Farm_Props_CordsofWood_RM.adr"
+  },
+  {
+   "model": 11097,
+   "file": "Parks_Props_BouncyAnimals01_RM.adr"
+  },
+  {
+   "model": 11098,
+   "file": "Parks_Props_BouncyAnimals02_RM.adr"
+  },
+  {
+   "model": 11099,
+   "file": "Parks_Props_Slide_RM.adr"
+  },
+  {
+   "model": 11105,
+   "file": "Vehicle_Spartan01.adr"
+  },
+  {
+   "model": 11106,
+   "file": "Vehicle_Spartan01_Destroyed.adr"
+  },
+  {
+   "model": 11111,
+   "file": "Vehicle_SUV01.adr"
+  },
+  {
+   "model": 11112,
+   "file": "Vehicle_SUV01_Destroyed.adr"
+  },
+  {
+   "model": 11117,
+   "file": "Vehicle_Spartan01.adr"
+  },
+  {
+   "model": 11119,
+   "file": "Common_Structures_Office_Office01_rm_Window.adr"
+  },
+  {
+   "model": 11120,
+   "file": "Common_Structures_Office_Office01_rm_Window_Destroyed01.adr"
+  },
+  {
+   "model": 11121,
+   "file": "Common_Structures_Office_Office01_rm_Window_Destroyed02.adr"
+  },
+  {
+   "model": 11122,
+   "file": "Common_Structures_Office_Office01_rm_Window_Destroyed03.adr"
+  },
+  {
+   "model": 11183,
+   "file": "LakesRivers_Props_Dock_Short01.adr"
+  },
+  {
+   "model": 11184,
+   "file": "LakesRivers_Props_Dock_Post01.adr"
+  },
+  {
+   "model": 11200,
+   "file": "Common_Props_Tents_01.adr"
+  },
+  {
+   "model": 11201,
+   "file": "Common_Props_Tents_01_Damaged.adr"
+  },
+  {
+   "model": 11202,
+   "file": "Common_Props_Tents_02.adr"
+  },
+  {
+   "model": 11203,
+   "file": "Common_Props_Tents_02_Damaged.adr"
+  },
+  {
+   "model": 11268,
+   "file": "Common_Props_ChainLinkFence1x1_RM.adr"
+  },
+  {
+   "model": 11269,
+   "file": "Common_Props_ChainLinkFence1x2_RM.adr"
+  },
+  {
+   "model": 11270,
+   "file": "Common_Props_Furniture_CafeChair01_RM.adr"
+  },
+  {
+   "model": 11271,
+   "file": "Common_Props_Oil_Drum01_RM.adr"
+  },
+  {
+   "model": 11272,
+   "file": "Common_Props_PatioChair01_RM.adr"
+  },
+  {
+   "model": 11273,
+   "file": "Common_Props_Barbeque01_RM.adr"
+  },
+  {
+   "model": 11274,
+   "file": "Common_Props_BarbequeLid01_RM.adr"
+  },
+  {
+   "model": 11275,
+   "file": "Common_Props_FireHydrant_RM.adr"
+  },
+  {
+   "model": 11276,
+   "file": "Common_Props_GarbageCan01_RM.adr"
+  },
+  {
+   "model": 11277,
+   "file": "Common_Props_Stoplight01_RM.adr"
+  },
+  {
+   "model": 11278,
+   "file": "Common_Props_StreetLight01_RM.adr"
+  },
+  {
+   "model": 11279,
+   "file": "Common_Props_Barrels_MetalBarrel01_RM.adr"
+  },
+  {
+   "model": 11280,
+   "file": "Common_Props_Barrels_MetalBarrel02_RM.adr"
+  },
+  {
+   "model": 11281,
+   "file": "Common_Props_Barrels_MetalBarrel04_RM.adr"
+  },
+  {
+   "model": 11282,
+   "file": "City_Props_ParkingMeter_RM.adr"
+  },
+  {
+   "model": 11283,
+   "file": "Common_Props_Furniture_Stool01_RM.adr"
+  },
+  {
+   "model": 11284,
+   "file": "Common_Props_MailBox01_RM.adr"
+  },
+  {
+   "model": 11285,
+   "file": "Common_Props_PicNicTable01_RM.adr"
+  },
+  {
+   "model": 11286,
+   "file": "Common_Props_RestaurantTable01_RM.adr"
+  },
+  {
+   "model": 11287,
+   "file": "Parks_Props_Swings_RM.adr"
+  },
+  {
+   "model": 11288,
+   "file": "Industrial_Props_FoldedLadder_RM.adr"
+  },
+  {
+   "model": 11289,
+   "file": "Common_Props_BarbedWire_Posts.adr"
+  },
+  {
+   "model": 11290,
+   "file": "Common_Props_BarbedWire.adr"
+  },
+  {
+   "model": 11291,
+   "file": "Common_Props_BarbedWireFence1x1.adr"
+  },
+  {
+   "model": 11292,
+   "file": "Common_Props_BarbedWireFence1x2.adr"
+  },
+  {
+   "model": 11293,
+   "file": "Common_Props_Furniture_CafeTable01_RM.adr"
+  },
+  {
+   "model": 11294,
+   "file": "Common_Props_GarbageCan02.adr"
+  },
+  {
+   "model": 11295,
+   "file": "Common_Props_GarbageCan03_RM.adr"
+  },
+  {
+   "model": 11296,
+   "file": "Common_Props_GarbageCanLid02_RM.adr"
+  },
+  {
+   "model": 11297,
+   "file": "Common_Props_GasLamp_Post01_RM.adr"
+  },
+  {
+   "model": 11298,
+   "file": "Common_Props_Gravestone01_RM.adr"
+  },
+  {
+   "model": 11299,
+   "file": "Common_Props_Gravestone02_RM.adr"
+  },
+  {
+   "model": 11300,
+   "file": "Common_Props_Gravestone03_RM.adr"
+  },
+  {
+   "model": 11301,
+   "file": "Common_Props_MilitaryBase_HighFence1x1_RM.adr"
+  },
+  {
+   "model": 11302,
+   "file": "Common_Props_MilitaryBase_HighFence1x2_RM.adr"
+  },
+  {
+   "model": 11303,
+   "file": "Common_Props_ShoppingCart01_RM.adr"
+  },
+  {
+   "model": 11304,
+   "file": "Common_Props_IndustrialElements_GridCart_RM.adr"
+  },
+  {
+   "model": 11305,
+   "file": "Common_Props_IndustrialElements_HandCart_RM.adr"
+  },
+  {
+   "model": 11306,
+   "file": "Common_Props_Oil_Drum01_Fire.adr"
+  },
+  {
+   "model": 11307,
+   "file": "Common_Props_Oil_Drum01_Open.adr"
+  },
+  {
+   "model": 11308,
+   "file": "Common_Props_PostalBox01_RM.adr"
+  },
+  {
+   "model": 11309,
+   "file": "Common_Props_RestaurantChair01_RM.adr"
+  },
+  {
+   "model": 11310,
+   "file": "Common_Props_RestaurantChair02_RM.adr"
+  },
+  {
+   "model": 11311,
+   "file": "Hospital_Props_DividerCurtain.adr"
+  },
+  {
+   "model": 11312,
+   "file": "Vehicle_JetBomber01_Console.adr"
+  },
+  {
+   "model": 11323,
+   "file": "Common_Props_Signs_Route14Sign.adr"
+  },
+  {
+   "model": 11324,
+   "file": "Common_Props_Signs_Route14Sign_East.adr"
+  },
+  {
+   "model": 11325,
+   "file": "Common_Props_Signs_Route14Sign_South.adr"
+  },
+  {
+   "model": 11326,
+   "file": "Common_Props_Signs_Route14Sign_West.adr"
+  },
+  {
+   "model": 11327,
+   "file": "Common_Props_Signs_CamperPicnicCampgroundSign01.adr"
+  },
+  {
+   "model": 11328,
+   "file": "Common_Props_Signs_CampgroundRunamok.adr"
+  },
+  {
+   "model": 11329,
+   "file": "Common_Props_Signs_GasFoodLodgingSign01.adr"
+  },
+  {
+   "model": 11330,
+   "file": "Common_Props_Signs_GasFoodRepairSign01.adr"
+  },
+  {
+   "model": 11331,
+   "file": "Common_Props_Signs_Highway25Sign.adr"
+  },
+  {
+   "model": 11332,
+   "file": "Common_Props_Signs_Highway25Sign_South.adr"
+  },
+  {
+   "model": 11333,
+   "file": "Common_Props_Signs_JHallsLane.adr"
+  },
+  {
+   "model": 11334,
+   "file": "Common_Props_Signs_OutoutBoundsSign01.adr"
+  },
+  {
+   "model": 11335,
+   "file": "Common_Props_Signs_PleasantValley1Mile.adr"
+  },
+  {
+   "model": 11336,
+   "file": "Common_Props_Signs_SerenityFalls01.adr"
+  },
+  {
+   "model": 11337,
+   "file": "Common_Props_Signs_Speedsign25.adr"
+  },
+  {
+   "model": 11338,
+   "file": "Common_Props_Signs_Speedsign55.adr"
+  },
+  {
+   "model": 11339,
+   "file": "Common_Props_Signs_StopSign01.adr"
+  },
+  {
+   "model": 11340,
+   "file": "Common_Props_Signs_TownSign01.adr"
+  },
+  {
+   "model": 11341,
+   "file": "Common_Props_Signs_TownSign02.adr"
+  },
+  {
+   "model": 11342,
+   "file": "Common_Props_Signs_TownSign03.adr"
+  },
+  {
+   "model": 11343,
+   "file": "Common_Props_Signs_TruckStop01.adr"
+  },
+  {
+   "model": 11344,
+   "file": "Common_Props_Sign_Danger_RM.adr"
+  },
+  {
+   "model": 11345,
+   "file": "Common_Props_Sign_noEntry.adr"
+  },
+  {
+   "model": 11346,
+   "file": "Common_Props_Signs_StreetSignPost01.adr"
+  },
+  {
+   "model": 11347,
+   "file": "Common_Props_CampingChair01_RM.adr"
+  },
+  {
+   "model": 11352,
+   "file": "Common_Props_ChainLinkFenceBreach1x1_RM.adr"
+  },
+  {
+   "model": 11355,
+   "file": "Vehicle_ARV02.adr"
+  },
+  {
+   "model": 11358,
+   "file": "Vehicle_Devil02.adr"
+  },
+  {
+   "model": 11367,
+   "file": "Common_Props_FrostedWindow01.adr"
+  },
+  {
+   "model": 11368,
+   "file": "Common_Props_FrostedWindow01_Destroyed01.adr"
+  },
+  {
+   "model": 11369,
+   "file": "Common_Props_FrostedWindow01_Destroyed02.adr"
+  },
+  {
+   "model": 11370,
+   "file": "Common_Props_FrostedWindow01_Destroyed03.adr"
+  },
+  {
+   "model": 11414,
+   "file": "Common_Props_MilitaryCrate_Small.adr"
+  },
+  {
+   "model": 11415,
+   "file": "Common_Props_MilitaryCrate_Large.adr"
+  },
+  {
+   "model": 11423,
+   "file": "Vehicle_ARV02_Static.adr"
+  },
+  {
+   "model": 11491,
+   "file": "Common_Props_PumpkinCandy_Lootbag.adr"
+  },
+  {
+   "model": 11543,
+   "file": "Common_Props_Meat_TurkeyRaw.adr"
+  },
+  {
+   "model": 11552,
+   "file": "Common_Props_Meat_TurkeyRaw.adr"
+  },
+  {
+   "model": 11587,
+   "file": "Common_Props_Santa_Mask.adr"
+  },
+  {
+   "model": 11588,
+   "file": "Common_Props_Christmas_Lootbag.adr"
+  },
+  {
+   "model": 11622,
+   "file": "Comon_Props_ChristmasPresents_Large.adr"
+  },
+  {
+   "model": 11623,
+   "file": "Comon_Props_ChristmasPresents_Medium.adr"
+  },
+  {
+   "model": 11624,
+   "file": "Comon_Props_ChristmasPresents_Small.adr"
+  },
+  {
+   "model": 11640,
+   "file": "Common_Props_Clothes_Bandana01.adr"
+  },
+  {
+   "model": 11850,
+   "file": "Vehicle_Common_ATV01_Tintable_Static.adr"
+  },
+  {
+   "model": 11917,
+   "file": "Common_Props_MilitaryCrate_wAudio.adr"
+  },
+  {
+   "model": 12076,
+   "file": "Common_Props_HotDog.adr"
+  }
+ ],
+ "effects": [
+  {
+   "name": "PFX_Seasonal_Fireworks_TripleBurst",
+   "id": 5551
+  },
+  {
+   "name": "PFX_Seasonal_Halloween_Bats_ExplosionSkeleton",
+   "id": 5171
+  },
+  {
+   "name": "PFX_Seasonal_Holiday_Snow_Explosion",
+   "id": 5214
+  },
+  {
+   "name": "PFX_Seasonal_SnowPile",
+   "id": 6924
+  },
+  {
+   "name": "EFX_Fire_Campfire",
+   "id": 1207
+  },
+  {
+   "name": "EFX_SmokePlume_01",
+   "id": 156
+  },
+  {
+   "name": "PFX_RallyPoint_Smoke_Orange",
+   "id": 3621
+  },
+  {
+   "name": "PFX_RallyPoint_Smoke_Green",
+   "id": 3622
+  },
+  {
+   "name": "PFX_RallyPoint_Smoke_Purple",
+   "id": 3623
+  },
+  {
+   "name": "PFX_RallyPoint_Smoke_Yellow",
+   "id": 3624
+  },
+  {
+   "name": "PFX_LootBag_Pumpkin_Spawn_01",
+   "id": 6870
+  },
+  {
+   "name": "PFX_Reward_Helmet_PumpkinMask_Fire_Green",
+   "id": 6871
+  },
+  {
+   "name": "PFX_Skirmish_GoldenGun_Impact_KillFireworks",
+   "id": 6127
+  },
+  {
+   "name": "EFX_Ash_Area",
+   "id": 160
+  }
+ ],
+ "weather": [
+  "foggyday",
+  "foggynight",
+  "h1emubaseweather",
+  "h1emubaseweather-old",
+  "morning",
+  "sunset",
+  "winter",
+  "z1br",
+  "z1nightcustom"
+ ]
+}

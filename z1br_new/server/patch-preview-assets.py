@@ -465,6 +465,37 @@ def build(client, assets, reference, stage=False, wardrobe=False, custom_skins=N
         lambda name: [] if name in replacements else model_errors(name), table, additions,
         weapon_models=weapon_models, classic=classic)
     appearance_report['firstPersonRowsAdded'] = first_person_added
+    # Seasonal files (season1315.py, e.g. Christmas in PracticeZone): <client>/season/data_x64_0/*
+    # go into this pack as well - replacements of files this pack owns (the effect tables,
+    # PracticeZoneAreas.xml) and new names (effects, snowy textures). The check below still
+    # refuses anything owned by another pack.
+    season_report = []
+    season_dir = client / 'season' / 'data_x64_0'
+    if season_dir.is_dir():
+        for path in sorted(season_dir.iterdir()):
+            if not path.is_file():
+                continue
+            content = path.read_bytes()
+            if path.name.startswith('Actor') and path.name.endswith('Definitions.xml'):
+                # Effect tables are shared with the skins (custom-wardrobe merges its private
+                # rows too): add only the season's own rows - ids the stock table lacks - to
+                # whichever version this build already has, refusing any id collision.
+                stock_ids = {e.get('id') for e in ET.fromstring(asset(path.name))}
+                merged = ET.fromstring(replacements.get(path.name) or asset(path.name))
+                have = {e.get('id') for e in merged}
+                for row in ET.fromstring(content):
+                    if row.get('id') in stock_ids:
+                        continue
+                    if row.get('id') in have:
+                        raise ValueError(f'Season effect id {row.get("id")} collides in {path.name}')
+                    merged.append(row)
+                    have.add(row.get('id'))
+                replacements[path.name] = ET.tostring(merged, encoding='utf-8', xml_declaration=True)
+            elif path.name in replacements and replacements[path.name] != content:
+                raise ValueError('Season file collides with a skin build replacement: ' + path.name)
+            else:
+                replacements[path.name] = content
+            season_report.append(path.name)
     source = assets / 'data_x64_0.pack2'
     source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     original_header, rows = index(source)
@@ -525,7 +556,7 @@ def build(client, assets, reference, stage=False, wardrobe=False, custom_skins=N
                 'itemCount': len(items), 'unchangedAssetsVerified': len(original_hashes - replacement_hashes.keys()),
                 'replacedAssets': list(replacements), 'linkedPacks': len(packs) - 1,
                 'appearance': appearance_report, 'wardrobe': wardrobe_report,
-                'legacyWeapons': legacy_report}
+                'legacyWeapons': legacy_report, 'seasonFiles': len(season_report)}
     (overlay / 'dynamic-appearance.bin.tmp').write_bytes(appearance_data)
     (overlay / 'preview-model-manifest.json.tmp').write_text(json.dumps(manifest, indent=2))
     if stage:
@@ -536,6 +567,11 @@ def build(client, assets, reference, stage=False, wardrobe=False, custom_skins=N
             (overlay/'pending-update.json').write_text(json.dumps(pending, indent=2))
         print(json.dumps({'staged': True, 'models': len(changes), 'appearance': appearance_report}))
         return
+    # packs season1315.py rebuilt as independent copies (listed there with their reason)
+    try:
+        season_packs = json.loads((overlay / 'season-packs.json').read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError):
+        season_packs = {}
     for pack in packs:
         if pack == source:
             continue
@@ -543,7 +579,7 @@ def build(client, assets, reference, stage=False, wardrobe=False, custom_skins=N
         if link.exists() or link.is_symlink():
             # A hard link (used where Windows refuses unprivileged symlinks) is the same file.
             linked = link.resolve() == pack if link.is_symlink() else os.path.samefile(link, pack)
-            if not linked:
+            if not linked and pack.name not in season_packs:
                 raise ValueError('Unexpected file in preview asset directory: ' + str(link))
         else:
             try:

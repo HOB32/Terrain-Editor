@@ -20,13 +20,20 @@ let queue=[],working=false,generation=0;
 const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:true});
 if(!gl){status('WebGL 2 is not available in this browser.',true);return;}
 function program(vs,fs){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;}
-// Christmas preview (terrain-season.js): snow on everything facing up, thawed round lit campfires.
-const SNOW=`uniform float uSnow;uniform int uMeltN;uniform vec4 uMelt[24];
-vec3 snowy(vec3 c,vec3 n,vec3 p,float side){if(uSnow<=0.)return c;float up=smoothstep(.45,.8,n.y),m=1.;
- for(int i=0;i<24;i++){if(i>=uMeltN)break;vec4 q=uMelt[i];m=min(m,smoothstep(q.w*.55,q.w,length(p.xz-q.xz)));}
- float lum=dot(c,vec3(.3,.59,.11));vec3 s=vec3(.9,.93,.98)*(.8+.4*lum);return mix(c,s,uSnow*m*max(up,side));}`;
-const LIGHT=`vec3 shade(vec3 base,vec3 n,vec3 p){vec3 L=normalize(vec3(.45,.8,.35));float d=max(dot(n,L),0.);vec3 col=base*(.36+.78*d)+base*vec3(.05,.06,.08)*max(n.y,0.);
- float f=1.-exp(-length(p-uEye)*uFog);return mix(col,vec3(.11,.14,.17),clamp(f,0.,.9));}`;
+// Season preview (terrain-season.js), the way the season builds dress the game:
+//  - each ground type gets exactly the build's recolour (season_build.ground_plan: snow, frost
+//    or autumn, the same affine map frost_dxt5 applies to the texture's colours), uLook[layer];
+//  - models only whiten where the engine's snow pass would draw (uSnow, off unless the
+//    experimental snow pass is switched on - it is off in game);
+//  - the theme's fog colour and light (uFogCol, uLightTint).
+const SNOW=`uniform float uSnow;
+vec3 snowy(vec3 c,vec3 n,vec3 p,float side){if(uSnow<=0.)return c;float up=smoothstep(.45,.8,n.y);
+ float lum=dot(c,vec3(.3,.59,.11));vec3 s=vec3(.9,.93,.98)*(.8+.4*lum);return mix(c,s,uSnow*max(up,side));}`;
+const LOOK=`uniform float uSeason;uniform vec4 uLook[32];uniform float uLookDetail[32];uniform vec4 uLookAvg;
+vec3 looked(vec3 c,int i){if(uSeason<=0.)return c;vec4 L=uLook[i];if(L.a<=0.)return c;float d=uLookDetail[i],lum=dot(c,vec3(.3,.59,.11));
+ return mix(c,L.rgb*((1.-d)+d*2.*lum),L.a);}`;
+const LIGHT=`uniform vec3 uFogCol,uLightTint;vec3 shade(vec3 base,vec3 n,vec3 p){vec3 L=normalize(vec3(.45,.8,.35));float d=max(dot(n,L),0.);vec3 col=(base*(.36+.78*d)+base*vec3(.05,.06,.08)*max(n.y,0.))*uLightTint;
+ float f=1.-exp(-length(p-uEye)*uFog);return mix(col,uFogCol,clamp(f,0.,.9));}`;
 // Ground: the chunk's own ground type at every metre, blended between the four
 // nearest samples and textured with that ground type's colour map.
 const ground=program(`#version 300 es
@@ -37,14 +44,16 @@ in vec3 vN;in vec3 vP;in vec4 vCol;uniform vec3 uEye;uniform vec2 uH;uniform flo
 uniform sampler2D uGrid;uniform sampler2DArray uTex;uniform float uRep[32];out vec4 o;
 ${LIGHT}
 ${SNOW}
+${LOOK}
 void corner(ivec2 at,float w,inout vec3 acc,inout float ws){int s=int(uSide)-1;at=clamp(at,ivec2(0),ivec2(s));float id=floor(texelFetch(uGrid,at,0).r*255.+.5);
- if(id>=uLayers||w<=0.)return;int i=int(id);acc+=texture(uTex,vec3(vP.xz*uRep[i]/64.,id)).rgb*w;ws+=w;}
+ if(id>=uLayers||w<=0.)return;int i=int(id);acc+=looked(texture(uTex,vec3(vP.xz*uRep[i]/64.,id)).rgb,i)*w;ws+=w;}
 void main(){vec3 n=normalize(vN);float h=clamp((vP.y-uH.x)/max(uH.y-uH.x,1.),0.,1.),s=1.-clamp(n.y,0.,1.);
  vec3 c=mix(vec3(.26,.34,.18),vec3(.45,.41,.29),smoothstep(.35,.75,h));c=mix(c,vec3(.40,.39,.37),smoothstep(.18,.45,s));
  if(uMode>.5&&vCol.a>.01)c=vCol.rgb/vCol.a;
  if(uMode>1.5){vec2 g=vP.xz-uGridAt;ivec2 b=ivec2(floor(g));vec2 f=fract(g);vec3 acc=vec3(0.);float ws=0.;
   corner(b,(1.-f.x)*(1.-f.y),acc,ws);corner(b+ivec2(1,0),f.x*(1.-f.y),acc,ws);corner(b+ivec2(0,1),(1.-f.x)*f.y,acc,ws);corner(b+ivec2(1,1),f.x*f.y,acc,ws);
   if(ws>.001)c=acc/ws;}
+ else if(uSeason>0.)c=mix(c,uLookAvg.rgb*(.8+.4*dot(c,vec3(.3,.59,.11))),uLookAvg.a);
  c=snowy(c,n,vP,.35);
  vec3 col=shade(c,n,vP);if(uWire>.5)col=mix(col,vec3(1.,.72,.25),.55);o=vec4(pow(col,vec3(1./1.1)),1.);}`);
 // Placed objects: one draw per model part, one matrix per placement.
@@ -56,11 +65,15 @@ ${LIGHT}
 ${SNOW}
 void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 base=uHasTex>.5?texture(uTex,vUV).rgb:uCol;o=vec4(pow(shade(snowy(base*uTint,n,vP,.12),n,vP),vec3(1./1.1)),1.);}`);
 const loc=(p,names)=>Object.fromEntries(names.map(n=>[n,n.startsWith('a')?gl.getAttribLocation(p,n):gl.getUniformLocation(p,n)]));
-const G=loc(ground,['aPos','aNrm','aCol','uVP','uEye','uH','uFog','uWire','uMode','uLayers','uSide','uGridAt','uGrid','uTex','uRep','uSnow','uMeltN','uMelt']);
-const PR=loc(props,['aPos','aNrm','aUV','aM0','aM1','aM2','aM3','uVP','uEye','uCol','uTint','uFog','uHasTex','uTex','uSnow','uMeltN','uMelt']);
-let snowAmount=0,melts=new Float32Array(96),meltCount=0;
-function setSnow(v,list){snowAmount=v;meltCount=Math.min(24,(list||[]).length);melts.fill(0);(list||[]).slice(0,24).forEach((q,i)=>melts.set(q,i*4));}
-function snowUniforms(L){gl.uniform1f(L.uSnow,snowAmount);gl.uniform1i(L.uMeltN,meltCount);gl.uniform4fv(L.uMelt,melts);}
+const G=loc(ground,['aPos','aNrm','aCol','uVP','uEye','uH','uFog','uWire','uMode','uLayers','uSide','uGridAt','uGrid','uTex','uRep','uSnow','uSeason','uLook','uLookDetail','uLookAvg','uFogCol','uLightTint']);
+const PR=loc(props,['aPos','aNrm','aUV','aM0','aM1','aM2','aM3','uVP','uEye','uCol','uTint','uFog','uHasTex','uTex','uSnow','uFogCol','uLightTint']);
+// the season look: set by terrain-season.js, cleared when its tab closes
+const FOG=[.11,.14,.17],WHITE=[1,1,1];
+let snowAmount=0,season=null,treeTint=null;
+function setSnow(v){snowAmount=v||0;}
+function setSeason(look){season=look||null;treeTint=look&&look.trees||null;snowAmount=look?look.props||0:0;}
+function snowUniforms(L){gl.uniform1f(L.uSnow,snowAmount);gl.uniform3fv(L.uFogCol,season?.fog||FOG);gl.uniform3fv(L.uLightTint,season?.light||WHITE);
+ if(L.uSeason){gl.uniform1f(L.uSeason,season?1:0);if(season){gl.uniform4fv(L.uLook,season.look);gl.uniform1fv(L.uLookDetail,season.detail);gl.uniform4fv(L.uLookAvg,season.avg);}}}
 const MLOC=[PR.aM0,PR.aM1,PR.aM2,PR.aM3];
 function buffer(data,target=gl.ARRAY_BUFFER){const b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;}
 
@@ -101,8 +114,31 @@ function uploadChunk(c){
  let gridTex=null,grid=c.grid,gridData=null;
  if(grid){gridData=b64(grid.data,Uint8Array);gridTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,gridTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,grid.side,grid.side,0,gl.RED,gl.UNSIGNED_BYTE,gridData);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);}
- return {name:c.name,vao,bufs,tri,wire,gridTex,grid,gridData,count:idx.length,wcount:lines.length,min:c.min,max:c.max,box:[x0,z0,x1,z1],info:c,pos,idx,props:[],objects:[],alive:true};
+ return {name:c.name,vao,bufs,tri,wire,gridTex,grid,gridData,count:idx.length,wcount:lines.length,min:c.min,max:c.max,box:[x0,z0,x1,z1],info:c,pos,idx,props:[],objects:[],alive:true,
+  sample:gridSampler(pos,idx,x0,z0,x1,z1)};
 }
+// Chunks are regular height grids: index the vertices once and answer heightAt() in O(1) (bilinear)
+// instead of walking every triangle - the cursor asks a thousand times per mouse move. undefined when
+// the vertices are not a full grid (then heightAt falls back to the triangle walk).
+function gridSampler(pos,idx,x0,z0,x1,z1){
+ // the edge "skirt" vertices repeat grid positions lower down: keep the top height at each point
+ const xs=new Set(),zs=new Set();for(let i=0;i<pos.length;i+=3){xs.add(Math.round(pos[i]*100));zs.add(Math.round(pos[i+2]*100));}
+ const nx=xs.size,nz=zs.size;if(nx<2||nz<2||nx*nz>pos.length/3)return undefined;
+ const dx=(x1-x0)/(nx-1),dz=(z1-z0)/(nz-1),H=new Float32Array(nx*nz).fill(-Infinity),cell=new Int32Array(pos.length/3);
+ for(let i=0,v=0;i<pos.length;i+=3,v++){const ix=Math.round((pos[i]-x0)/dx),iz=Math.round((pos[i+2]-z0)/dz);if(ix<0||ix>=nx||iz<0||iz>=nz)return undefined;
+  cell[v]=iz*nx+ix;if(pos[i+1]>H[iz*nx+ix])H[iz*nx+ix]=pos[i+1];}
+ if(H.some(v=>v===-Infinity))return undefined;
+ // which diagonal each square is split along, read off the mesh's own triangles (skirt triangles skipped)
+ const diag=new Uint8Array((nx-1)*(nz-1));   // 0 = 00-11, 1 = 10-01
+ for(let i=0;i<idx.length;i+=3){const g=[cell[idx[i]],cell[idx[i+1]],cell[idx[i+2]]];
+  if([idx[i],idx[i+1],idx[i+2]].some((v,k)=>pos[v*3+1]<H[g[k]]))continue;
+  const gx=g.map(c=>c%nx),gz=g.map(c=>Math.floor(c/nx)),cx=Math.min(...gx),cz=Math.min(...gz);if(cx>=nx-1||cz>=nz-1)continue;
+  const has=(x,z)=>g.includes(z*nx+x);diag[cz*(nx-1)+cx]=has(cx,cz)&&has(cx+1,cz+1)?0:1;}
+ return (x,z)=>{const fx=(x-x0)/dx,fz=(z-z0)/dz;if(fx<0||fz<0||fx>nx-1||fz>nz-1)return null;
+  const ix=Math.min(nx-2,Math.floor(fx)),iz=Math.min(nz-2,Math.floor(fz)),u=fx-ix,v=fz-iz;
+  const a=H[iz*nx+ix],b=H[iz*nx+ix+1],c=H[(iz+1)*nx+ix],d=H[(iz+1)*nx+ix+1];
+  if(!diag[iz*(nx-1)+ix])return u>=v?a+u*(b-a)+v*(d-b):a+v*(c-a)+u*(d-c);
+  return u+v<=1?a+u*(b-a)+v*(c-a):d+(1-u)*(c-d)+(1-v)*(b-d);};}
 function unloadChunk(name){const c=chunks.get(name);if(!c)return;c.alive=false;gl.deleteVertexArray(c.vao);for(const b of [...c.bufs,c.tri,c.wire])gl.deleteBuffer(b);if(c.gridTex)gl.deleteTexture(c.gridTex);for(const s of c.props)freeSet(s);for(const s of Object.values(c.markerSets||{}))freeSet(s);for(const s of c.treeSets||[])freeSet(s);chunks.delete(name);}
 function chunkAtXZ(x,z){for(const c of chunks.values())if(x>=c.box[0]&&x<=c.box[2]&&z>=c.box[1]&&z<=c.box[3])return c;return null;}
 function raster(c){ // the chunk's ground height at every metre, rasterised once
@@ -142,9 +178,49 @@ function geometry(actor){
  if(!meshes.has(key))meshes.set(key,limit(()=>api(`/api/terrain/mesh?actor=${encodeURIComponent(actor)}${far?'&far=1':''}`)).then(m=>{
   const pos=b64(m.positions,Float32Array),nrm=b64(m.normals,Float32Array),uv=m.uvs?b64(m.uvs,Float32Array):new Float32Array(pos.length/3*2),idx=b64(m.indices,Uint32Array);
   let r=0;for(let i=0;i<pos.length;i+=3)r=Math.max(r,Math.hypot(pos[i],pos[i+1],pos[i+2]));
+  bounds.set(actor,modelBounds(pos));
   return {actor,pos,idx,colour:m.colour,tris:m.triangles,radius:r,parts:m.parts||[{first:0,count:idx.length,texture:null}],
    bufs:[buffer(pos),buffer(nrm.length===pos.length?nrm:new Float32Array(pos.length)),buffer(uv)],ibuf:buffer(idx,gl.ELEMENT_ARRAY_BUFFER)};}));
  return meshes.get(key);}
+// ------------------------------------------------------------ sitting models on the ground
+// A placed model should look native: its base on the ground, not floating at one edge or buried at the
+// other. modelBounds() measures what touches the ground - the contact height (the origin, unless the
+// mesh starts above it: foundations below the origin are meant to be buried) and the footprint of the
+// bottom slice only, so a lamp post or a tree is not judged by its canopy. conform() samples the ground
+// across that footprint (turned with the model), fits a plane, and returns the position and rotation:
+// small props tilt to the plane and bed in a little (more on bumpy ground); large ones stay upright
+// with their lowest corner touching, as the map's own buildings sit.
+const bounds=new Map();   // actor -> {contact, height, bx0, bx1, bz0, bz1}
+function modelBounds(pos){
+ let y0=Infinity,y1=-Infinity;for(let i=1;i<pos.length;i+=3){if(pos[i]<y0)y0=pos[i];if(pos[i]>y1)y1=pos[i];}
+ if(!Number.isFinite(y0))return null;const contact=Math.max(y0,0),cut=contact+Math.max(.25,(y1-contact)*.15);
+ let bx0=Infinity,bx1=-Infinity,bz0=Infinity,bz1=-Infinity;
+ for(let i=0;i<pos.length;i+=3)if(pos[i+1]<=cut){bx0=Math.min(bx0,pos[i]);bx1=Math.max(bx1,pos[i]);bz0=Math.min(bz0,pos[i+2]);bz1=Math.max(bz1,pos[i+2]);}
+ if(!Number.isFinite(bx0))return null;
+ return {contact,height:Math.max(.1,y1-contact),bx0,bx1,bz0,bz1};}
+const fitMode=()=>$('fitMode')?.value||'auto';
+function conform(actor,x,z,yaw=0,scale=1,mode=fitMode()){
+ const h0=heightAt(x,z);if(h0==null)return null;
+ if(mode==='off')return {pos:[x,h0,z],rot:[yaw,0,0]};
+ const b=bounds.get(actor)||{contact:0,height:1,bx0:-.5,bx1:.5,bz0:-.5,bz1:.5},sc=scale||1,cy=Math.cos(yaw),sy=Math.sin(yaw);
+ // 3x3 samples just inside the base footprint, in the model's own (turned) frame
+ const lxs=[b.bx0,(b.bx0+b.bx1)/2,b.bx1].map(v=>v*sc),lzs=[b.bz0,(b.bz0+b.bz1)/2,b.bz1].map(v=>v*sc),pts=[];
+ for(const lx of lxs)for(const lz of lzs){const h=heightAt(x+cy*lx+sy*lz,z-sy*lx+cy*lz);pts.push([lx,lz,h??h0]);}
+ const n=pts.length,mx=pts.reduce((a,p)=>a+p[0],0)/n,mz=pts.reduce((a,p)=>a+p[1],0)/n,mh=pts.reduce((a,p)=>a+p[2],0)/n;
+ let sxx=0,szz=0,sxh=0,szh=0;for(const [lx,lz,h] of pts){sxx+=(lx-mx)**2;szz+=(lz-mz)**2;sxh+=(lx-mx)*(h-mh);szh+=(lz-mz)*(h-mh);}
+ let gx=sxx>1e-6?sxh/sxx:0,gz=szz>1e-6?szh/szz:0;             // the ground's slope along the model's x and z
+ const plane=(lx,lz)=>mh+gx*(lx-mx)+gz*(lz-mz),extent=Math.max(b.bx1-b.bx0,b.bz1-b.bz0)*sc;
+ const slope=Math.atan(Math.hypot(gx,gz)),tilt=mode==='tilt'||(mode==='auto'&&extent<=8&&slope<=.7);
+ const lift=b.contact*sc;
+ if(!tilt){const low=Math.min(...pts.map(p=>p[2]));return {pos:[x,low-lift-.02,z],rot:[yaw,0,0]};}
+ const lim=Math.tan(.61),k=Math.hypot(gx,gz)>lim?lim/Math.hypot(gx,gz):1;gx*=k;gz*=k;   // no more than 35 degrees
+ const len=Math.hypot(gx,1,gz),nx=-gx/len,ny=1/len,nz=-gz/len;
+ // bed it in: a touch for every prop, more where the ground bumps above the fitted plane
+ // (ground above the plane would poke through; ground below it would show a gap under an edge)
+ const res=pts.map(([lx,lz,h])=>h-plane(lx,lz)),above=Math.max(0,...res),below=Math.max(0,...res.map(v=>-v));
+ const sink=Math.min(.4,.02+.02*b.height*sc+.5*above+.6*below);
+ return {pos:[x,plane(0,0)-lift-sink,z],rot:[yaw,Math.atan2(nz,ny),-Math.asin(Math.max(-1,Math.min(1,nx)))]};}
+
 // at most six model requests in flight, so chunks keep streaming meanwhile
 let active=0;const waiting=[];
 function limit(fn){return new Promise((res,rej)=>{const run=()=>{active++;fn().then(res,rej).finally(()=>{active--;waiting.shift()?.();});};active<6?run():waiting.push(run);});}
@@ -245,10 +321,12 @@ function render(ts){requestAnimationFrame(render);const dt=Math.min(.05,(ts-last
  const range=+$('propRange').value,texOn=$('textures').checked,size=+$('texQuality').value;drawn=0;
  const planes=frustum(m);
  if($('objects').checked)for(const c of chunks.values())for(const s of c.props){const d=Math.hypot(s.centre[0]-e[0],s.centre[1]-e[1],s.centre[2]-e[2])-s.spread;if(d>range||(s.small&&d>range*.35)||!inView(planes,s.centre,s.spread+10))continue;drawSet(s,texOn,size);}
- if(layerOn.trees)for(const c of chunks.values())for(const s of c.treeSets||[]){const d=Math.hypot(s.centre[0]-e[0],s.centre[1]-e[1],s.centre[2]-e[2])-s.spread;if(d>range*1.6||!inView(planes,s.centre,s.spread+15))continue;drawSet(s,false,size);}
+ if(layerOn.trees)for(const c of chunks.values())for(const s of c.treeSets||[]){const d=Math.hypot(s.centre[0]-e[0],s.centre[1]-e[1],s.centre[2]-e[2])-s.spread;if(d>range*1.6||!inView(planes,s.centre,s.spread+15))continue;s.tint=treeTint||WHITE;drawSet(s,false,size);}
  for(const c of chunks.values())for(const s of Object.values(c.markerSets||{})){if(!layerOn[s.key])continue;const d=Math.hypot(s.centre[0]-e[0],s.centre[1]-e[1],s.centre[2]-e[2])-s.spread;if(d>Math.max(700,range)||!inView(planes,s.centre,s.spread+10))continue;drawSet(s,false,size);}
  for(const s of roomSets)drawSet(s,texOn,size);
+ drawGhost(texOn,size);
  if(hooks.draw)hooks.draw(m,e,{texOn,size,fog,ts});
+ drawCursor(m,!!(mode||(hooks.active&&hooks.active())));
  gl.bindVertexArray(null);}
 let drawn=0;
 // the six clip planes of a view-projection matrix, for skipping what is off screen
@@ -260,8 +338,16 @@ function drawSet(s,texOn,size){gl.bindVertexArray(s.vao);gl.uniform3fv(PR.uTint,
   gl.drawElementsInstanced(gl.TRIANGLES,p.count,gl.UNSIGNED_INT,p.first*4,s.n);}drawn+=s.n;}
 requestAnimationFrame(render);
 function move(dt){
+ // the double-click / middle-click glide to a spot
+ if(cam.goal){const k=1-Math.exp(-dt*7);for(let i=0;i<3;i++)cam.target[i]+=(cam.goal.target[i]-cam.target[i])*k;cam.dist+=(cam.goal.dist-cam.dist)*k;
+  if(Math.hypot(cam.goal.target[0]-cam.target[0],cam.goal.target[2]-cam.target[2])<.05&&Math.abs(cam.goal.dist-cam.dist)<.5)cam.goal=null;}
+ if(keys.has('q'))cam.yaw+=1.7*dt;if(keys.has('e'))cam.yaw-=1.7*dt;
+ if(keys.has('pageup')||keys.has('+')||keys.has('='))cam.dist=Math.max(4,cam.dist*Math.exp(-1.6*dt));
+ if(keys.has('pagedown')||keys.has('-'))cam.dist=Math.min(40000,cam.dist*Math.exp(1.6*dt));
  let fx=0,fz=0;if(keys.has('w')||keys.has('arrowup'))fz-=1;if(keys.has('s')||keys.has('arrowdown'))fz+=1;if(keys.has('a')||keys.has('arrowleft'))fx-=1;if(keys.has('d')||keys.has('arrowright'))fx+=1;
- if(!fx&&!fz)return;const speed=Math.max(25,cam.dist*1.1)*(keys.has('shift')?3.5:1)*dt,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
+ if(!fx&&!fz)return;cam.goal=null;
+ // speed follows the zoom, so close in is slow and precise; Shift is 3.5x
+ const speed=Math.max(6,cam.dist*1.1)*(keys.has('shift')?3.5:1)*dt,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
  cam.target[0]+=(fx*cy+fz*sy)*speed;cam.target[2]+=(-fx*sy+fz*cy)*speed;const h=heightAt(cam.target[0],cam.target[2]);if(h!=null)cam.target[1]+=(h-cam.target[1])*Math.min(1,dt*6);$('empty').hidden=true;}
 
 // ------------------------------------------------------------ streaming
@@ -285,6 +371,44 @@ async function pump(){
  }finally{working=false;current=null;$('load').hidden=true;}}
 function unloadAll(){++generation;queue=[];state.clear();for(const n of [...chunks.keys()])if(!chunks.get(n).isArea)unloadChunk(n);info();drawMap();}
 
+// ------------------------------------------------------------ the cursor on the ground
+// Where a click will land: a ray marched down onto the loaded ground (fast: no triangle loop), shown as a
+// ring with a cross and read out in the info box; placement tools preview their model there (the ghost).
+let cursorPt=null;
+function cursorHit(e){const {o,d}=ray(e);let prev=null;
+ for(let t=1;t<Math.max(6000,cam.dist*8);t+=t<200?.5:t<1000?2:t<4000?8:24){const x=o[0]+d[0]*t,y=o[1]+d[1]*t,z=o[2]+d[2]*t,h=heightAt(x,z);
+  if(h!=null&&y<=h){if(prev==null)return [x,h,z];let a=prev,b=t;for(let i=0;i<14;i++){const m=(a+b)/2,mh=heightAt(o[0]+d[0]*m,o[2]+d[2]*m);if(mh!=null&&o[1]+d[1]*m<=mh)b=m;else a=m;}
+   const px=o[0]+d[0]*b,pz=o[2]+d[2]*b;return [px,heightAt(px,pz)??y,pz];}
+  prev=t;}return null;}
+cv.addEventListener('pointermove',e=>{cursorPt=cursorHit(e);},{passive:true});
+cv.addEventListener('pointerleave',()=>{cursorPt=null;});
+const lineProg=program(`#version 300 es
+in vec3 aPos;uniform mat4 uVP;void main(){gl_Position=uVP*vec4(aPos,1.);}`,`#version 300 es
+precision highp float;uniform vec4 uCol;out vec4 o;void main(){o=uCol;}`);
+const LN=loc(lineProg,['aPos','uVP','uCol']),lineVao=gl.createVertexArray(),lineBuf=gl.createBuffer();
+gl.bindVertexArray(lineVao);gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);gl.enableVertexAttribArray(LN.aPos);gl.vertexAttribPointer(LN.aPos,3,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
+function drawCursor(m,active){
+ if(!cursorPt)return;const [x,y,z]=cursorPt,r=Math.max(.35,cam.dist*.012),pts=[];
+ for(let k=0;k<=32;k++){const a=k/32*Math.PI*2,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;pts.push(px,(heightAt(px,pz)??y)+.08,pz);}
+ const cross=[x-r*1.6,y+.08,z,x+r*1.6,y+.08,z,x,y+.08,z-r*1.6,x,y+.08,z+r*1.6,x,y,z,x,y+r*2.2,z];
+ gl.useProgram(lineProg);gl.uniformMatrix4fv(LN.uVP,false,m);gl.bindVertexArray(lineVao);gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);
+ const col=active?[1,.66,.14,1]:[1,1,1,.55];gl.disable(gl.DEPTH_TEST);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.DYNAMIC_DRAW);gl.uniform4fv(LN.uCol,col);gl.drawArrays(gl.LINE_STRIP,0,pts.length/3);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(cross),gl.DYNAMIC_DRAW);gl.drawArrays(gl.LINES,0,cross.length/3);
+ gl.enable(gl.DEPTH_TEST);gl.bindVertexArray(null);gl.useProgram(null);}
+// the model a placement tool will put down, drawn at the (snapped) cursor. Tools outside this file
+// supply one through hooks.ghost() -> {actor, yaw, scale} (terrain-season.js can use it for props).
+const ghosts=new Map();   // actor -> {set} once its geometry has loaded
+function ghostSpec(){if(hooks.ghost){const g=hooks.ghost();if(g!==undefined)return g;}
+ if(mode==='place'&&$('actorList').value)return {actor:$('actorList').value,yaw:(cam.yaw+Math.PI)%(2*Math.PI),scale:1,snap:true,fit:fitMode()};return null;}
+function drawGhost(texOn,size){const g=ghostSpec();if(!g||!cursorPt)return;
+ let rec=ghosts.get(g.actor);
+ if(!rec){rec={set:null};ghosts.set(g.actor,rec);geometry(g.actor).then(geo=>{rec.set=makeSet(geo,[[0,0,0,0,0,0,1,1,1]],{tint:[1.35,1.2,.8]});}).catch(()=>{});}
+ if(!rec.set)return;const x=g.snap?snapV(cursorPt[0]):cursorPt[0],z=g.snap?snapV(cursorPt[2]):cursorPt[2],s=g.scale||1;
+ const c=conform(g.actor,x,z,g.yaw||0,s,g.fit||'auto');if(!c)return;const [px,py,pz]=c.pos,[yw,pt,rl]=c.rot;
+ gl.bindBuffer(gl.ARRAY_BUFFER,rec.set.inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,propMatrices([[px,py,pz,yw,pt,rl,s,s,s]]));
+ rec.set.centre=[px,py,pz];drawSet(rec.set,texOn,size);}
+
 // ------------------------------------------------------------ controls
 let drag=null;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -296,22 +420,39 @@ cv.addEventListener('pointerdown',e=>{cv.focus();try{cv.setPointerCapture(e.poin
  if(e.button===0&&!e.shiftKey&&mode==='select'&&selected>=0&&room.objects[selected]){const hit=groundHit(e),o=room.objects[selected];
   if(hit&&Math.hypot(hit[0]-o.pos[0],hit[2]-o.pos[2])<Math.max(3,(meshRadius(o.actor)||2)*o.scale[0])){drag={moveObject:true,sx:e.clientX,sy:e.clientY,before:snapshot()};return;}}
  const tool=hooks.active&&hooks.active();
- drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,button:e.button,pan:tool?e.shiftKey:(e.button!==0||e.shiftKey),tool};cv.classList.add('drag');});
+ drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,button:e.button,pan:tool?(e.shiftKey||e.button===1):(e.button!==0||e.shiftKey),tool};   // with a tool: right-drag still orbits, middle / Shift pans
+ if(drag.pan){const h=cursorHit(e),y=h?h[1]:cam.target[1];drag.grabY=y;drag.grab=planeHit(e,y);cam.goal=null;}
+ cv.classList.add('drag');});
 cv.addEventListener('pointermove',e=>{if(hooks.move&&hooks.move(e,!!drag))return;if(!drag)return;
  if(drag.moveSpawn){const s=room.spawns[selSpawn];if(!s)return;const at=planeHit(e,s.pos[1]);if(!at)return;const x=snapV(at[0]),z=snapV(at[2]);s.pos=[x,heightAt(x,z)??s.pos[1],z].map(v=>+v.toFixed(3));drag.moved=true;queueRoom();return;}
- if(drag.moveObject){const o=room.objects[selected];if(!o)return;const at=planeHit(e,o.pos[1]);if(!at)return;const x=snapV(at[0]),z=snapV(at[2]);o.pos=[x,heightAt(x,z)??o.pos[1],z].map(v=>+v.toFixed(3));if($('alignGround').checked)alignToGround(o);drag.moved=true;queueRoom();return;}
+ if(drag.moveObject){const o=room.objects[selected];if(!o)return;const at=planeHit(e,o.pos[1]);if(!at)return;const x=snapV(at[0]),z=snapV(at[2]);o.pos=[x,heightAt(x,z)??o.pos[1],z].map(v=>+v.toFixed(3));refit(o);drag.moved=true;queueRoom();return;}
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
- if(drag.pan){const k=cam.dist/Math.max(300,cv.clientHeight)*1.2,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);cam.target[0]-=(dx*cy-dy*sy)*k;cam.target[2]-=(-dx*sy-dy*cy)*k;}
+ if(drag.pan){const now=drag.grab&&planeHit(e,drag.grabY);
+  if(now&&Math.hypot(now[0]-cam.target[0],now[2]-cam.target[2])<cam.dist*6){cam.target[0]+=drag.grab[0]-now[0];cam.target[2]+=drag.grab[2]-now[2];}
+  else{const k=cam.dist/Math.max(300,cv.clientHeight)*1.2,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);cam.target[0]-=(dx*cy-dy*sy)*k;cam.target[2]-=(-dx*sy-dy*cy)*k;}}
  else{cam.yaw-=dx*.006;cam.pitch=Math.max(.03,Math.min(1.55,cam.pitch+dy*.006));vel.yaw=-dx*.006*.3;vel.pitch=dy*.006*.3;}});
 const up=e=>{if(hooks.up&&hooks.up(e))return;const d=drag;drag=null;cv.classList.remove('drag');if(!d||d.tool)return;
  if(d.moveObject||d.moveSpawn){if(d.moved){pushHistory(d.before);status('Moved.');}else buildClick(e);return;}
- if(e&&d.button===0&&!d.pan&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<5)buildClick(e);};
+ const still=e&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<5;
+ if(still&&d.button===1){focusAt(e);return;}              // middle click: fly to that spot
+ if(still&&d.button===0&&!d.pan)buildClick(e);};
+cv.addEventListener('dblclick',e=>{if(mode||(hooks.active&&hooks.active()))return;focusAt(e);});
+// glide the view to the ground under the mouse and come in close
+function focusAt(e){const h=cursorHit(e);if(!h)return;cam.goal={target:h,dist:Math.min(cam.dist,Math.max(40,cam.dist*.45))};$('empty').hidden=true;}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.max(4,Math.min(40000,cam.dist*Math.exp(Math.max(-1,Math.min(1,e.deltaY/400)))));},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.goal=null;
+ const want=Math.max(4,Math.min(40000,cam.dist*Math.exp(Math.max(-1,Math.min(1,e.deltaY/400))))),k=want/cam.dist,p=cursorHit(e);
+ // scaling the eye and the target about the point under the mouse keeps that point under the mouse
+ if(p){for(const i of [0,2])cam.target[i]=p[i]+(cam.target[i]-p[i])*k;cam.target[1]=p[1]+(cam.target[1]-p[1])*k;
+  const g=heightAt(cam.target[0],cam.target[2]);if(g!=null&&cam.target[1]<g-25)cam.target[1]=g;}   // only rescue a pivot sunk deep underground
+ cam.dist=want;},{passive:false});
 const typing=e=>/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
 addEventListener('keydown',e=>{if(typing(e))return;const k=e.key.toLowerCase();if(hooks.key&&hooks.key(e))return;
- if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)&&!e.ctrlKey){keys.add(k);if(k!=='shift')e.preventDefault();return;}
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift','pageup','pagedown','+','=','-'].includes(k)&&!e.ctrlKey){keys.add(k);if(k!=='shift')e.preventDefault();return;}
+ if((k==='q'||k==='e')&&!e.ctrlKey&&selected<0&&selSpawn<0){keys.add(k);return;}
+ if(k==='t'&&!e.ctrlKey){topDown=!topDown;if(topDown){savedPitch=cam.pitch;cam.pitch=1.55;}else cam.pitch=savedPitch;vel.pitch=0;status(topDown?'Top-down view (T to go back).':'Perspective view.');return;}
  if(k==='f'&&!e.ctrlKey){frame();return;}buildKey(e);});
+let topDown=false,savedPitch=.6;
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 
 // ------------------------------------------------------------ overview map
@@ -346,7 +487,7 @@ function info(){
  if(!chunks.size){$('info').innerHTML='';return;}
  let v=0,objs=0,sets=0,y0=Infinity,y1=-Infinity;for(const c of chunks.values()){v+=c.info.vertices;y0=Math.min(y0,c.min);y1=Math.max(y1,c.max);sets+=c.props.length;for(const s of c.props)objs+=s.n;}
  const t=cam.target;let spawnView=0,treeView=0;for(const c of chunks.values()){for(const [k,rows] of Object.entries(c.markerRows||{}))if(layerOn[k])spawnView+=rows.length;for(const s of c.treeSets||[])treeView+=s.n;}
- $('info').innerHTML=`<b>${zone}</b> · ${chunks.size} chunk${chunks.size===1?'':'s'}${queue.length?` · ${queue.length} queued`:''}<br>${objs.toLocaleString()} objects · ${sets} model sets<br>${spawnView.toLocaleString()} spawn markers shown · ${treeView.toLocaleString()} trees<br>height ${y0.toFixed(0)} to ${y1.toFixed(0)} m<br><span style="color:#6c7482">x ${t[0].toFixed(0)} · z ${t[2].toFixed(0)} · ${fps} fps</span>`;}
+ $('info').innerHTML=`<b>${zone}</b> · ${chunks.size} chunk${chunks.size===1?'':'s'}${queue.length?` · ${queue.length} queued`:''}<br>${objs.toLocaleString()} objects · ${sets} model sets<br>${spawnView.toLocaleString()} spawn markers shown · ${treeView.toLocaleString()} trees<br>height ${y0.toFixed(0)} to ${y1.toFixed(0)} m<br><span style="color:#6c7482">x ${t[0].toFixed(0)} · z ${t[2].toFixed(0)} · ${fps} fps</span>${cursorPt?`<br><span style="color:#f5a524">cursor ${cursorPt.map(v=>v.toFixed(1)).join(' · ')}</span>`:''}`;}
 $('clear').onclick=()=>{unloadAll();$('empty').hidden=false;};
 $('frameBtn').onclick=frame;
 $('detail').onchange=()=>{const names=[...chunks.keys()].filter(n=>!chunks.get(n).isArea);unloadAll();enqueue(names);};
@@ -398,8 +539,8 @@ function roomInfo(){const o=room.objects[selected],sp=room.spawns[selSpawn],coun
   +(sp?`<br><b>Selected spawn:</b> ${SPAWN_KINDS[sp.kind]?.[0]||sp.kind}${sp.detail?' · '+sp.detail:''}<br>yaw ${Math.round((sp.yaw||0)*180/Math.PI)}° · at ${sp.pos.map(v=>v.toFixed(1)).join(', ')}`:'');
  $('undo').disabled=!history.length;$('redo').disabled=!future.length;$('dup').disabled=selected<0&&selSpawn<0;}
 const HINTS={place:'Place: click the ground to drop the chosen model. Drag still orbits.',select:'Select: click an object or spawn you placed, then drag it. Q / E rotate, [ ] scale, Delete removes, Ctrl+D duplicates. Click a game object to copy it in.',spawn:'Spawn: choose a type below, then click the ground. Each click adds one; players face the way the camera faces.'};
-function setMode(m){mode=mode===m?null:m;if(mode&&hooks.toolOff)hooks.toolOff();document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));cv.classList.toggle('build',!!mode);$('builderHint').textContent=HINTS[mode]||'Pick a model and choose Place, then click the ground.';$('spawnKindRow').hidden=mode!=='spawn';if(mode!=='select')hidePick();}
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function setMode(m){mode=mode===m?null:m;if(mode&&hooks.toolOff)hooks.toolOff();document.querySelectorAll('#builder .seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));cv.classList.toggle('build',!!mode);$('builderHint').textContent=HINTS[mode]||'Pick a model and choose Place, then click the ground.';$('spawnKindRow').hidden=mode!=='spawn';if(mode!=='select')hidePick();}
+document.querySelectorAll('#builder .seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function ray(e){const r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width*2-1,ny=1-(e.clientY-r.top)/r.height*2,{e:o}=viewProj(),t=cam.target,f=norm([t[0]-o[0],t[1]-o[1],t[2]-o[2]]),s=norm(cross(f,[0,1,0])),u=cross(s,f),a=r.width/r.height,fy=1/Math.tan(.45);
  return {o,d:norm([f[0]+s[0]*nx*a/fy+u[0]*ny/fy,f[1]+s[1]*nx*a/fy+u[1]*ny/fy,f[2]+s[2]*nx*a/fy+u[2]*ny/fy])};}
 function planeHit(e,y){const {o,d}=ray(e);if(Math.abs(d[1])<1e-6)return null;const t=(y-o[1])/d[1];return t>0?[o[0]+d[0]*t,y,o[2]+d[2]*t]:null;}
@@ -408,6 +549,8 @@ function groundHit(e){ // nearest intersection with the loaded ground (Moller-Tr
  for(const c of chunks.values()){if(c.hit){const t=c.hit(o,d);if(t<best)best=t;continue;}const p=c.pos,ix=c.idx;for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,q=ix[i+2]*3,e1=[p[b]-p[a],p[b+1]-p[a+1],p[b+2]-p[a+2]],e2=[p[q]-p[a],p[q+1]-p[a+1],p[q+2]-p[a+2]],h=cross(d,e2),det=dot(e1,h);if(Math.abs(det)<1e-9)continue;const inv=1/det,s=[o[0]-p[a],o[1]-p[a+1],o[2]-p[a+2]],uu=dot(s,h)*inv;if(uu<0||uu>1)continue;const qq=cross(s,e1),vv=dot(d,qq)*inv;if(vv<0||uu+vv>1)continue;const tt=dot(e2,qq)*inv;if(tt>0&&tt<best)best=tt;}}
  return best<Infinity?[o[0]+d[0]*best,o[1]+d[1]*best,o[2]+d[2]*best]:null;}
 const snapV=v=>{const s=+$('snap').value;return s?Math.round(v/s)*s:v;};
+function refit(o){const c=conform(o.actor,o.pos[0],o.pos[2],o.rot[0],o.scale[0]);if(!c)return;
+ o.pos=c.pos.map(v=>+v.toFixed(3));o.rot=c.rot.map(v=>+v.toFixed(4));}
 function alignToGround(o){const n=normalAt(o.pos[0],o.pos[2]),y=o.rot[0],f=[Math.sin(y),0,Math.cos(y)],r=[Math.cos(y),0,-Math.sin(y)],nl=[dot(n,r),n[1],dot(n,f)];o.rot[1]=+Math.atan2(nl[2],nl[1]).toFixed(4);o.rot[2]=+(-Math.asin(Math.max(-1,Math.min(1,nl[0])))).toFixed(4);}
 function buildClick(e){
  if(!chunks.size){if(mode)status('Fly somewhere on the map first.',true);return;}
@@ -415,7 +558,9 @@ function buildClick(e){
  if(!mode){inspect(hit);return;}
  const x=snapV(hit[0]),z=snapV(hit[2]),y=heightAt(x,z)??hit[1],at=[x,y,z].map(v=>+v.toFixed(3));
  if(mode==='place'){const actor=$('actorList').value;if(!actor){status('Pick a model to place first.',true);return;}
-  change(()=>{const o={actor,pos:at,rot:[+((cam.yaw+Math.PI)%(2*Math.PI)).toFixed(4),0,0],scale:[1,1,1]};if($('alignGround').checked)alignToGround(o);room.objects.push(o);selected=room.objects.length-1;selSpawn=-1;});status(`Placed ${actor.replace('.adr','')}.`);}
+  // the footprint is needed to seat it: the mesh is usually loaded already (the ghost asked for it)
+  const put=()=>change(()=>{const o={actor,pos:at,rot:[+((cam.yaw+Math.PI)%(2*Math.PI)).toFixed(4),0,0],scale:[1,1,1]};refit(o);room.objects.push(o);selected=room.objects.length-1;selSpawn=-1;});
+  if(bounds.has(actor))put();else geometry(actor).then(put,put);status(`Placed ${actor.replace('.adr','')}.`);}
  else if(mode==='select'){let near=-1,best=Infinity,nearSpawn=-1,bestSpawn=Infinity;
   room.objects.forEach((o,i)=>{const d=Math.hypot(o.pos[0]-hit[0],o.pos[2]-hit[2]),reach=Math.max(3,(meshRadius(o.actor)||2)*o.scale[0]);if(d<reach&&d<best){best=d;near=i;}});
   room.spawns.forEach((s,i)=>{const d=Math.hypot(s.pos[0]-hit[0],s.pos[2]-hit[2]);if(d<3&&d<bestSpawn){bestSpawn=d;nearSpawn=i;}});
@@ -457,10 +602,11 @@ function buildKey(e){const k=e.key.toLowerCase();
   if(k==='q')change(()=>{s.yaw=+((s.yaw||0)-step).toFixed(4);});else if(k==='e')change(()=>{s.yaw=+((s.yaw||0)+step).toFixed(4);});
   else if(k==='delete'||k==='backspace')change(()=>{room.spawns.splice(selSpawn,1);selSpawn=-1;});else return;e.preventDefault();return;}
  if(selected<0||!room.objects[selected])return;
- if(k==='q')change(()=>{room.objects[selected].rot[0]=+(room.objects[selected].rot[0]-step).toFixed(4);});
- else if(k==='e')change(()=>{room.objects[selected].rot[0]=+(room.objects[selected].rot[0]+step).toFixed(4);});
- else if(k===']')change(()=>{room.objects[selected].scale=room.objects[selected].scale.map(v=>+(v*1.1).toFixed(3));});
- else if(k==='[')change(()=>{room.objects[selected].scale=room.objects[selected].scale.map(v=>+(v/1.1).toFixed(3));});
+ const o=room.objects[selected];
+ if(k==='q')change(()=>{o.rot[0]=+(o.rot[0]-step).toFixed(4);refit(o);});
+ else if(k==='e')change(()=>{o.rot[0]=+(o.rot[0]+step).toFixed(4);refit(o);});
+ else if(k===']')change(()=>{o.scale=o.scale.map(v=>+(v*1.1).toFixed(3));refit(o);});
+ else if(k==='[')change(()=>{o.scale=o.scale.map(v=>+(v/1.1).toFixed(3));refit(o);});
  else if(k==='delete'||k==='backspace')change(()=>{room.objects.splice(selected,1);selected=-1;});
  else return;e.preventDefault();}
 function renderActors(){const q=$('actorSearch').value.trim().toLowerCase();const rows=actors.filter(a=>!q||a.actor.toLowerCase().includes(q)).slice(0,400);
@@ -481,7 +627,7 @@ $('roomDelete').onclick=async()=>{const name=$('roomName').value.trim();if(!name
  try{const r=await fetch('/api/terrain/rooms/delete',{method:'POST',headers:{'content-type':'application/json','X-Studio-Token':token},body:JSON.stringify({name})});if(!r.ok)throw Error((await r.json()).error);$('roomNew').click();refreshRooms();status(`Deleted ${name}.`);}catch(err){status(err.message,true);}};
 $('builder').addEventListener('toggle',()=>{if(!$('builder').open){setMode(null);return;}if(!actors.length)loadActors();refreshRooms();roomInfo();});
 window.TerrainCore={gl,$,api,status,b64,buffer,program,loc,G,chunks,state,cam,eye,viewProj,ray,makeSet,freeSet,drawSet,geometry,meshFrom,prism,cone,octa,PR,hooks,
- zone:()=>zone,game:()=>game,setGame,setSnow,palette:()=>ecoInfo,overview:()=>overview,openZone,unloadAll,unloadChunk,enqueue,drawMap,info,flyTo,heightAt,zoneSample,
+ zone:()=>zone,game:()=>game,setGame,setSnow,setSeason,cursorHit,cursor:()=>cursorPt,focusAt,conform,modelBounds:a=>bounds.get(a),palette:()=>ecoInfo,overview:()=>overview,openZone,unloadAll,unloadChunk,enqueue,drawMap,info,flyTo,heightAt,zoneSample,
  setMode:m=>{if(mode)setMode(mode);if(m)setMode(m);},mode:()=>mode,builderOpen:()=>$('builder').open,empty:v=>{$('empty').hidden=!v;}};
 (async()=>{try{const g=await api('/api/terrain/games');game=g.current;$('game').innerHTML=g.games.map(x=>`<option value="${x.key}" ${x.available?'':'disabled'}>${x.label}${x.available?'':' (not found)'}</option>`).join('');$('game').value=game;
  await loadZones('Z1');roomInfo();}catch(err){status(err.message,true);}})();

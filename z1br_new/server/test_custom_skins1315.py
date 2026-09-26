@@ -140,9 +140,12 @@ class CustomSkinLibrary(unittest.TestCase):
             effects += list(skin['effectMap'].values()); images += list(skin['imageMap'].values())
             rewards += [skin['ids']['reward'], skin['ids']['recipe']]
             entry = skin['record']['entry']
-            self.assertIn(entry['material_effect_id'], skin['effectMap'])
+            # An animated effect is optional; a skin that has one must map it into its block.
+            if entry.get('material_effect_id'):
+                self.assertIn(entry['material_effect_id'], skin['effectMap'])
             self.assertEqual(len(skin['effects']), len(skin['effectMap']))
-            for name in entry['icon_files']:
+            # Imported builds list icon_files; hand-made records name their icon in the image rows.
+            for name in entry.get('icon_files') or [r['FILE_NAME'] for r in skin['record'].get('images', [])]:
                 self.assertTrue((skin['folder'] / 'files' / name).read_bytes().startswith(b'DDS '))
         for ids in (effects, images, rewards):
             self.assertEqual(len(ids), len(set(ids)))

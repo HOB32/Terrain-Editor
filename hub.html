@@ -127,6 +127,7 @@ table.xp tr.ch td{color:var(--acc)}
     <div class="item" data-tool="studio2"><svg viewBox="0 0 24 24"><path d="M3.5 8.5 7.8 12 12 5l4.2 7 4.3-3.5-1.8 10H5.3z"/></svg><span class="label">KotK assets</span></div>
     <div class="item" data-tool="studio3"><svg viewBox="0 0 24 24"><path d="M12 3c3.2 4 6.2 6.6 6.2 10.6a6.2 6.2 0 0 1-12.4 0C5.8 9.6 8.8 7 12 3z"/></svg><span class="label">Just Survive assets</span></div>
     <div class="item" data-tool="terrain"><svg viewBox="0 0 24 24"><path d="m2.5 19 6-9 4 5.5 3-4 6 7.5z"/><circle cx="16.5" cy="6.5" r="2"/></svg><span class="label">Terrain</span><span class="label nav-badge">Beta</span></div>
+    <div class="item" data-tool="codex"><svg viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10.5M9 8h6M9 11h4"/></svg><span class="label">Codex</span></div>
     <div class="group-label">Advanced</div>
     <div class="item" data-tool="workbench"><svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3.2l8.5 4.3v9L12 20.8l-8.5-4.3z"/><path d="M3.5 7.5 12 11.8l8.5-4.3M12 11.8v9M7.7 5.3l8.6 4.4"/></svg><span class="label">Asset Workbench</span></div>
     <div class="nav-bottom">
@@ -146,6 +147,7 @@ table.xp tr.ch td{color:var(--acc)}
           <div class="menu" id="more-menu" role="menu">
             <button id="sendbtn" role="menuitem" title="Build this skin and add it to the Z1BR skins list (then Apply to game there)">Add to Z1BR game</button>
             <button id="openskinsbtn" role="menuitem">Open Z1BR skins (Apply, Play)</button>
+            <button id="mytexmenu" role="menuitem" title="Download this weapon's textures as full-size PNGs (plus the DDS files)">Extract my textures (PNG)</button>
             <hr>
             <button id="librarybtn" role="menuitem">Browse old skins…</button>
             <button id="movebtn" role="menuitem">Move this onto another model&hellip;</button>
@@ -199,7 +201,7 @@ table.xp tr.ch td{color:var(--acc)}
               <b>Start from</b>
               <button id="pick_ingame" class="sm primary">Use an in-game skin&hellip;</button>
               <button id="pick_anim" class="sm primary" title="The game's own animated finishes - fire, ice, lava, gold glint, galaxy... - with their textures and colours">In-game animations&hellip;</button>
-              <button id="pick_texture" class="sm primary">Apply my texture…</button><input id="base_texture_file" type="file" accept=".dds,.png,.jpg,.jpeg,.webp" hidden><button id="native-textures" class="sm">Extract native textures</button>
+              <button id="pick_texture" class="sm primary">Apply my texture…</button><input id="base_texture_file" type="file" accept=".dds,.png,.jpg,.jpeg,.webp" hidden><button id="my-textures" class="sm primary" title="Your finished textures for this weapon - painted colour map, layers, icons, kill-feed icon - as full-size PNGs, plus the game's own maps it uses">Extract my textures</button><button id="native-textures" class="sm" title="The game's original textures for this model, before your changes">Extract native textures</button>
               <span class="note" style="margin:0">PNG, DDS or JPG replaces the colour map on this model's UVs.</span>
             </div>
             <div id="basecolor" class="note" hidden></div>
@@ -383,6 +385,7 @@ table.xp tr.ch td{color:var(--acc)}
     <iframe id="tool-library" title="Unified Asset Library" hidden></iframe>
     <iframe id="tool-workbench" title="Asset Workbench" hidden></iframe>
     <iframe id="tool-terrain" title="Terrain (beta)" hidden></iframe>
+    <iframe id="tool-codex" title="Codex" hidden></iframe>
     <iframe id="tool-z1brskins" title="Z1BR skins: created and fixed" hidden></iframe>
     <div id="tool-soon" class="soonpage" hidden><h2 id="soontitle"></h2><p id="soontext"></p></div>
   </div>
@@ -414,6 +417,7 @@ document.querySelectorAll('#nav .item').forEach(el=>el.onclick=()=>{ const t=el.
   const studio2=$('#tool-studio2'); studio2.hidden=t!=='studio2'; if(t==='studio2'&&!studio2.src) studio2.src='/studio2/';
   const studio3=$('#tool-studio3'); studio3.hidden=t!=='studio3'; if(t==='studio3'&&!studio3.src) studio3.src='/studio3/';
   const terrainFrame=$('#tool-terrain'); terrainFrame.hidden=t!=='terrain'; if(t==='terrain'&&!terrainFrame.src) terrainFrame.src='/terrain/';
+  const codexFrame=$('#tool-codex'); codexFrame.hidden=t!=='codex'; if(t==='codex'&&!codexFrame.src) codexFrame.src='/codex/';
   const skinsFrame=$('#tool-z1brskins'); skinsFrame.hidden=t!=='z1brskins'; if(t==='z1brskins') skinsFrame.src='/z1br-skins';
   history.replaceState(null,'','/?tool='+t);
   const soon=$('#tool-soon'); soon.hidden=!SOON[t]; if(SOON[t]){ $('#soontitle').textContent=SOON[t][0]; $('#soontext').textContent=SOON[t][1]; } });
@@ -501,6 +505,10 @@ function borrowable(){
   rows.sort((a,b)=> (b.moves-a.moves) || a.e.name.localeCompare(b.e.name));
   return rows;
 }
+// The mask the game gets (skin_finish.game_mask): the game projects finish masks from the model's
+// shape, never its UVs, so a mask drawn on the texture layout (a custom one) and an ignored one
+// both become White_Mask, and the finish plays wherever any part is on.
+function gameMask(){ const n=String(pval('maskTexture')||''); return (cur.ignore_template_mask||(cur.custom_textures||[]).some(t=>t.name.toLowerCase()===n.toLowerCase()))?'White_Mask.dds':n; }
 function pval(name){ const e=tmpl(), t=e&&e.params?e.params.find(p=>p.name===name):null; return STOCK_FX.has(name)?(t?t.value:''):(cur.params[name]??(t?t.value:'')); }
 function renderParams(){
   const t=tmpl()||{params:[]}; const texOpts=[...cur.custom_textures.map(x=>x.name),...B.textures];
@@ -1054,14 +1062,16 @@ async function animDetail(){
     <table class="animlayers" style="margin-top:12px">${lay}</table>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid #fff2">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="sm primary" id="an_over" title="Play this animation on top of the open draft. Its texture, paint, layers and colours stay exactly as they are.">Add over my texture</button>
         <button class="sm" id="an_try" title="Put the finish on the open draft right now, exactly as the game defines it. Nothing is saved.">Quick try on this gun</button>
-        <span class="note" style="margin:0">animation only, instant, not saved</span></div>
+        <span class="note" style="margin:0">Add over my texture keeps your look and adds only the animation (Save to keep it)</span></div>
       <div style="margin-top:12px"><b style="color:#fff">Make the full skin</b> <span class="note" style="margin:0">— effect, every texture, masks refit to each gun, part colours and a baked colour map. One saved draft per gun, ready to Build.</span></div>
       <div class="animguns" id="an_guns" style="margin-top:8px"><span class="note">loading guns…</span></div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
         <button class="sm primary" id="an_make">Make full skin</button><span class="note" id="an_note" style="margin:0"></span></div>
       <div id="an_prog" style="margin-top:8px"></div></div>`;
   $('#an_try').onclick = () => animTry(p);
+  $('#an_over').onclick = () => animOverlay(p).catch(err => msg(err.message, 'err'));
   $('#an_make').onclick = () => animMake(p);
   try {
     const guns = await animGuns();
@@ -1080,6 +1090,28 @@ function animTry(p){
   autoFinishParts(); renderParams(); syncEffect(); readFinishTint(); readMotion(); drawIcon();
   $('#an_note').textContent = 'On the open draft now. Close this window to look; Make full skin for the colours and textures too.';
   msg(`${p.label}: the game's ${e.name} (effect ${e.id}) with its own values`, 'ok');
+}
+
+// The animation alone, over the draft as it is. Only the effect changes: the colour map, painted
+// parts, layers, texture override and an original (native) appearance are left untouched, and no
+// part colours or baked map come with it. A finish's own mask is laid out for the gun it was made
+// for; on any other model it would stamp that layout onto this texture, so there the animation
+// plays over the whole model (narrow it with the parts in Paint).
+async function animOverlay(p){
+  const e = B.effects.find(x => x.name === p.effect);
+  if (!e) { msg('game effect ' + p.effect + ' is not in this install', 'err'); return; }
+  const here = await currentActor();
+  const madeFor = !!here && String(p.sourceActor || '').toLowerCase() === here.toLowerCase();
+  cur.template_effect = e.name; $('#f_tmpl').value = e.name;
+  cur.params = {};                                   // the game's animation: textures, colours, motion, glow
+  cur.ignore_template_mask = !madeFor;
+  if (!madeFor) Object.assign(cur.params, {maskTexture: 'White_Mask.dds', maskSelector: '1.000000 1.000000 1.000000 0.000000',
+                                           maskScaleOffset: '0.000000 0.000000 0.000000 0.000000'});
+  if (!cur.native_import) cur.anim_parts = Array(partCount()).fill(true);
+  V.S.fx = true; $('#v_fx')?.classList.add('on');
+  autoFinishParts(); renderParams(); syncEffect(); readFinishTint(); readMotion();
+  $('#an_note').textContent = 'Added over your texture. Close this window to look, then Save.';
+  msg(`${p.label} plays over your texture${madeFor ? ' with its own mask' : ' across the whole model'}; nothing else changed. Save to keep it.`, 'ok');
 }
 
 async function animMake(p){
@@ -1214,7 +1246,7 @@ const V=(()=>{
   const FS=`#extension GL_OES_standard_derivatives : enable
     precision highp float; varying vec2 vUV; varying vec3 vN; varying vec3 vP; varying vec3 vO; varying vec3 vM; uniform vec3 uAxU,uAxV;
     uniform sampler2D uDec; uniform float uDecOn; uniform vec4 uDecT,uDecR; uniform vec3 uDecI,uDecJ,uDecS,uDecM,uDecH; uniform float uFlowMesh; uniform float uPaintBaked;
-    uniform sampler2D uC,uS,uPM,uP1,uP2,uMask,uN,uIDX,uPAL; uniform float uNReg; uniform vec4 uTil,uScr,uOff,uT1,uT2,uSel,uMSO; uniform float uOver,uB1,uB2,uBloom,uTime,uFx,uShowMask,uRoll,uRegions,uNrmOn,uExposure,uMeshId; uniform vec3 uLight,uEye;
+    uniform sampler2D uC,uS,uPM,uP1,uP2,uMask,uN,uIDX,uPAL; uniform float uNReg,uAnimAll; uniform vec4 uTil,uScr,uOff,uT1,uT2,uSel,uMSO; uniform float uOver,uB1,uB2,uBloom,uTime,uFx,uShowMask,uRoll,uRegions,uNrmOn,uExposure,uMeshId; uniform vec3 uLight,uEye;
     vec3 toLin(vec3 c){ return pow(max(c,vec3(1e-4)),vec3(2.2)); }
     vec3 envMap(vec3 r,float rough){ vec3 sky=mix(vec3(0.05,0.053,0.06),vec3(0.36,0.38,0.42),smoothstep(-0.5,0.7,r.y));
       float k=rough*0.55; float b1=smoothstep(0.80-k,0.985,dot(r,normalize(vec3(0.45,0.78,0.42)))); float b2=smoothstep(0.84-k,0.985,dot(r,normalize(vec3(-0.75,0.30,0.35))));
@@ -1250,7 +1282,7 @@ const V=(()=>{
       // Which parts the finish plays on. maskSelector can only name the three
       // channels of a paint mask, so past three parts it cannot say "this one";
       // where there is a part index, the per-part flag says it instead.
-      float sel=ridx>0.5?animOn:0.; vec2 muv=(abs(uMSO.x)+abs(uMSO.y)>0.0001)?vUV*uMSO.xy+uMSO.zw:vUV; float mk=texture2D(uMask,muv).r; float m=sel*mk*uFx*(1.-painted*(1.-uOver))*clamp(uB1+uB2,0.,1.);
+      float sel=uAnimAll; vec2 muv=(abs(uMSO.x)+abs(uMSO.y)>0.0001)?vUV*uMSO.xy+uMSO.zw:uMSO.zw; float mk=texture2D(uMask,muv).r; float m=sel*mk*uFx*(1.-painted*(1.-uOver))*clamp(uB1+uB2,0.,1.);
       float cr=cos(uRoll), sr=sin(uRoll); mat2 R=mat2(cr,sr,-sr,cr);
       // quick region colours (solid paint per paint-mask region, keeps the texture's surface detail)
       float lum0=dot(albedo,vec3(0.3,0.59,0.11)); float det=clamp(0.42+lum0*1.15,0.,1.25);
@@ -1288,7 +1320,7 @@ const V=(()=>{
       gl_FragColor=vec4(outc,1.); }`;
   const sh=(t,s)=>{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
   const prog=gl.createProgram(); gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS)); gl.linkProgram(prog); gl.useProgram(prog);
-  const U={}; for(const n of ['uMVP','uModel','uC','uS','uPM','uP1','uP2','uMask','uTil','uScr','uOff','uT1','uT2','uSel','uMSO','uNReg','uIDX','uPAL','uOver','uCtr','uInvR','uAxU','uAxV','uFlowMesh','uPaintBaked','uB1','uB2','uBloom','uTime','uFx','uShowMask','uRoll','uRegions','uNrmOn','uExposure','uN','uLight','uEye','uMeshId','uDec','uDecOn','uDecT','uDecR','uDecI','uDecJ','uDecS','uDecM','uDecH']) U[n]=gl.getUniformLocation(prog,n);
+  const U={}; for(const n of ['uMVP','uModel','uC','uS','uPM','uP1','uP2','uMask','uTil','uScr','uOff','uT1','uT2','uSel','uMSO','uNReg','uAnimAll','uIDX','uPAL','uOver','uCtr','uInvR','uAxU','uAxV','uFlowMesh','uPaintBaked','uB1','uB2','uBloom','uTime','uFx','uShowMask','uRoll','uRegions','uNrmOn','uExposure','uN','uLight','uEye','uMeshId','uDec','uDecOn','uDecT','uDecR','uDecI','uDecJ','uDecS','uDecM','uDecH']) U[n]=gl.getUniformLocation(prog,n);
   const A={pos:gl.getAttribLocation(prog,'aPos'),uv:gl.getAttribLocation(prog,'aUV'),nrm:gl.getAttribLocation(prog,'aNrm')};
   const solid=(r,g,b,a=255)=>{ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([r,g,b,a])); return t; };
   const WHITE=solid(255,255,255), GREY=solid(128,128,128), BLACK=solid(0,0,0), FLATN=solid(128,128,255,128), DEFSPEC=solid(0,255,0,90);
@@ -1366,7 +1398,7 @@ const V=(()=>{
     const bind=(unit,loc,t,fb)=>{ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,t||fb); gl.uniform1i(loc,unit); };
     bind(0,U.uC,tex.color,GREY); bind(1,U.uS,tex.spec,DEFSPEC); bind(6,U.uN,tex.normal,FLATN); bind(2,U.uPM,tex.paintmask,WHITE); bind(3,U.uP1,fxTex.p1,WHITE); bind(4,U.uP2,fxTex.p2,WHITE); bind(5,U.uMask,fxTex.mask,WHITE); bind(7,U.uIDX,tex.index,BLACK); bind(8,U.uPAL,palTex,BLACK); bind(9,U.uDec,decal&&decal.tex,BLACK);
     gl.uniform1f(U.uDecOn,decal&&decal.tex&&!S.baseOnly?1:0); if(decal){ gl.uniform4fv(U.uDecT,decal.t); gl.uniform4fv(U.uDecR,decal.r); gl.uniform3fv(U.uDecI,decal.i); gl.uniform3fv(U.uDecJ,decal.j); gl.uniform3fv(U.uDecS,decal.s); gl.uniform3fv(U.uDecM,decal.m); gl.uniform3fv(U.uDecH,decal.h); }
-    gl.uniform4fv(U.uTil,P.til); gl.uniform4fv(U.uScr,P.scr); gl.uniform4fv(U.uOff,P.off); gl.uniform4fv(U.uT1,P.t1); gl.uniform4fv(U.uT2,P.t2); gl.uniform4fv(U.uSel,P.sel); gl.uniform4fv(U.uMSO,P.mso||[0,0,0,0]); gl.uniform1f(U.uNReg,P.nreg||3); gl.uniform1f(U.uOver,P.over?1:0); gl.uniform3f(U.uCtr,center[0],center[1],center[2]); gl.uniform1f(U.uInvR,1/radius); gl.uniform3fv(U.uAxU,axU); gl.uniform3fv(U.uAxV,axV); gl.uniform1f(U.uFlowMesh,P.flowMesh?1:0); gl.uniform1f(U.uB1,P.b1); gl.uniform1f(U.uB2,P.b2); gl.uniform1f(U.uBloom,P.bloom); gl.uniform1f(U.uRoll,P.roll);
+    gl.uniform4fv(U.uTil,P.til); gl.uniform4fv(U.uScr,P.scr); gl.uniform4fv(U.uOff,P.off); gl.uniform4fv(U.uT1,P.t1); gl.uniform4fv(U.uT2,P.t2); gl.uniform4fv(U.uSel,P.sel); gl.uniform4fv(U.uMSO,P.mso||[0,0,0,0]); gl.uniform1f(U.uNReg,P.nreg||3); gl.uniform1f(U.uAnimAll,P.animAll??1); gl.uniform1f(U.uOver,P.over?1:0); gl.uniform3f(U.uCtr,center[0],center[1],center[2]); gl.uniform1f(U.uInvR,1/radius); gl.uniform3fv(U.uAxU,axU); gl.uniform3fv(U.uAxV,axV); gl.uniform1f(U.uFlowMesh,P.flowMesh?1:0); gl.uniform1f(U.uB1,P.b1); gl.uniform1f(U.uB2,P.b2); gl.uniform1f(U.uBloom,P.bloom); gl.uniform1f(U.uRoll,P.roll);
     gl.uniform1f(U.uTime,ts/1000); gl.uniform1f(U.uFx,S.fx&&!S.baseOnly?1:0); gl.uniform1f(U.uShowMask,+S.mask); gl.uniform1f(U.uRegions,pickMode==='uv'?3:pickMode?2:(S.regions?1:0)); gl.uniform1f(U.uNrmOn,S.normals?1:0); gl.uniform1f(U.uExposure,S.exposure);
     for(const [mi,m] of meshes.entries()){ if(S.visibleMeshes&&!S.visibleMeshes.includes(mi))continue; gl.uniform1f(U.uPaintBaked,layerPaintBaked.get(mi)?1:0);gl.uniform1f(U.uMeshId,mi);const mt=meshTex[mi]||tex; bind(0,U.uC,mt.color,GREY);bind(1,U.uS,mt.spec,DEFSPEC);bind(6,U.uN,mt.normal,FLATN); gl.bindBuffer(gl.ARRAY_BUFFER,m.pos); gl.enableVertexAttribArray(A.pos); gl.vertexAttribPointer(A.pos,3,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ARRAY_BUFFER,m.uv); gl.enableVertexAttribArray(A.uv); gl.vertexAttribPointer(A.uv,2,gl.FLOAT,false,0,0);
       gl.bindBuffer(gl.ARRAY_BUFFER,m.nrm); gl.enableVertexAttribArray(A.nrm); gl.vertexAttribPointer(A.nrm,3,gl.FLOAT,false,0,0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.idx); gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0); } }
@@ -1443,9 +1475,9 @@ let fxToken=0;
 async function syncEffect(){ if(!cur)return;if(cur.native_import){++fxToken;V.S.fx=false;V.setFx({});return;}
   // No finish chosen (a transferred cosmetic, say): play none, rather than
   // whichever template happens to be first in the list.
-  if(!cur.template_effect){++fxToken;V.P.b1=V.P.b2=0;V.setFx({});return;} const P=V.P; P.til=vec('uvTiling',[1,1,1,1]); P.scr=vec('uvScroll',[0,0,0,0]); P.off=vec('uvOffset',[0,0,0,0]); P.t1=vec('tint1',[1,1,1,1]); P.t2=vec('tint2',[1,1,1,1]); P.sel=vec('maskSelector',[0,0,0,0]); P.mso=vec('maskScaleOffset',[0,0,0,0]);
+  if(!cur.template_effect){++fxToken;V.P.b1=V.P.b2=0;V.setFx({});return;} const P=V.P; P.til=vec('uvTiling',[1,1,1,1]); P.scr=vec('uvScroll',[0,0,0,0]); P.off=vec('uvOffset',[0,0,0,0]); P.t1=vec('tint1',[1,1,1,1]); P.t2=vec('tint2',[1,1,1,1]); P.sel=vec('maskSelector',[0,0,0,0]); P.mso=vec('maskScaleOffset',[0,0,0,0]); P.animAll=(!Array.isArray(cur.anim_parts)||!cur.anim_parts.length||cur.anim_parts.some(Boolean))?1:0;
   const nz=(v,d)=>{ v=parseFloat(v); return isNaN(v)?d:v; }; P.b1=nz(pval('brightness1'),1); P.b2=nz(pval('brightness2'),1); P.bloom=nz(pval('bloomReduction'),1); P.roll=parseFloat(pval('textureRoll'))||0;
-  syncRegionBoxes(); const token=++fxToken; const t={p1:await V.texture(pval('patternTexture'),cur.custom_textures,false,''),p2:await V.texture(pval('patternTexture2'),cur.custom_textures,false,''),mask:await V.texture(pval('maskTexture'),cur.custom_textures,false,'')}; if(token===fxToken) V.setFx(t); }
+  syncRegionBoxes(); const token=++fxToken; const t={p1:await V.texture(pval('patternTexture'),cur.custom_textures,false,''),p2:await V.texture(pval('patternTexture2'),cur.custom_textures,false,''),mask:await V.texture(gameMask(),cur.custom_textures,false,'')}; if(token===fxToken) V.setFx(t); }
 const tog=(id,key)=>{ $(id).onclick=()=>{ V.S[key]=!V.S[key]; $(id).classList.toggle('on',V.S[key]); }; }; tog('#v_spin','spin'); tog('#v_fx','fx'); tog('#v_mask','mask'); tog('#v_wire','baseOnly'); tog('#v_regions','regions'); tog('#v_nrm','normals'); $('#v_exp').oninput=e=>V.S.exposure=+e.target.value; $('#v_variant').onchange=()=>loadModel();
 // ---- target regions (maskSelector picks paint-mask channels)
 // ---- simple paint tool
@@ -1719,6 +1751,12 @@ function showJobProgress(job,title){ const bar=jobBar(); clearTimeout(jobBarHide
 // exports .zip files. The older clients' builds stay in the menu, labelled by client.
 async function sendToZ1BR(){
   if(buildBusy) return; if(!cur?.name?.trim()){ msg('Give the skin a name first.','err'); return; }
+  // A fix replaces a game skin, which the game draws on the gun's classic model: build it there.
+  if(cur.fix_in_place){ const w=B.weapons.find(x=>String(x.item_id)===String(cur.base_item)), classic=classicActor(w);
+    if(classic&&String(cur.actor||'').toLowerCase()!==classic.toLowerCase()){
+      if(!confirm(`The game shows this skin on the classic model (${classic}), but this draft is on ${cur.actor||'another model'}.\n\nSwitch to the classic model now? Check the paint in the 3D view, then press Add to game again.`)) return;
+      cur.actor=classic; delete cur.actor_source; delete cur.source_catalogue_id; $('#f_actor').value=classic; renderFixCard(); await loadModel();
+      msg(`Switched to ${classic}. Check the paint, then press Add to game.`,'ok'); return; } }
   buildBusy=true; $('#sendbtn').disabled=$('#fixsend').disabled=true; const out=$('#buildout'); out.hidden=false; out.textContent='Saving…';
   try{
     if(!cur.id||signature()!==savedSignature){ const saved=await persistDraft(); if(saved.changed) throw Error('Your draft changed while saving. Save the latest edits first.'); }
@@ -1738,17 +1776,29 @@ async function sendToZ1BR(){
 }
 $('#sendbtn').onclick=sendToZ1BR;
 async function z1brJob(body,out){
-  const r=await fetch('/api/z1br/action',{method:'POST',headers:{'Content-Type':'application/json','X-Z1BR':'1'},body:JSON.stringify(body)});
+  let r; try{ r=await fetch('/api/z1br/action',{method:'POST',headers:{'Content-Type':'application/json','X-Z1BR':'1'},body:JSON.stringify(body)}); }
+  catch(e){ throw new Error('Could not reach the Dev Hub (it may be restarting or closed). Start it, then press the button again.'); }
   const j=await r.json(); if(!r.ok) throw new Error(String(j.error||r.status).replace(/^[A-Za-z]*Error:\s*/,''));
   let job=j.job; const title=job.kind||'Working';
   while(job.state==='running'){ out.textContent=job.log.join('\n')||'Working…'; showJobProgress(job,title);
-    msg(`${title}: ${Math.round((job.progress||0)*100)}% · ${job.stage||'working'}`); await new Promise(res=>setTimeout(res,700)); job=(await (await fetch('/api/z1br/job')).json()).job; }
+    msg(`${title}: ${Math.round((job.progress||0)*100)}% · ${job.stage||'working'}`); await new Promise(res=>setTimeout(res,700));
+    // One dropped poll used to end the export with "Failed to fetch" while the job ran on in the
+    // hub: keep asking for two minutes, and say so plainly if the hub was restarted meanwhile.
+    let next=null, since=Date.now();
+    while(!next){
+      try{ const r=await fetch('/api/z1br/job'); if(r.ok) next=(await r.json()).job; }catch(e){}
+      if(!next){ if(Date.now()-since>120000) throw new Error(`Lost contact with the Dev Hub during "${title}". Is it still running? Start it again, then press the button again.`);
+        msg(`${title}: waiting for the Dev Hub to answer…`); await new Promise(res=>setTimeout(res,2000)); }
+    }
+    if(next.kind!==job.kind||!next.started||next.started!==job.started) throw new Error(`The Dev Hub restarted during "${title}", so it was stopped. Press the button again.`);
+    job=next; }
   out.textContent=job.log.join('\n'); showJobProgress(job,title);
   if(job.state!=='done') throw new Error(job.log[job.log.length-1]||'Failed');
   return job;
 }
-// Export: one button, one file. Saves the skin, builds it and downloads <name>.zip with the draft,
-// its textures/model/icon files and effect, plus the game-ready Z1BR files when it is ready.
+// Export: one button, one file. Saves the skin, builds it and downloads <name>.zip: only Steam H1Z1
+// game files, unpacked and ready for the game (model, textures, decals, icons, animated finish and every
+// game file they use). Import .zip on the Z1BR skins page installs it (skin_manager.export_draft).
 async function exportSkin(){
   if(buildBusy) return; if(!cur?.name?.trim()){ msg('Give the skin a name first.','err'); return; }
   buildBusy=true; $('#exportbtn').disabled=true; const out=$('#buildout'); out.hidden=false; out.textContent='Saving…'; msg('Exporting…');
@@ -1761,6 +1811,19 @@ async function exportSkin(){
   finally{ buildBusy=false; $('#exportbtn').disabled=false; }
 }
 $('#exportbtn').onclick=exportSkin;
+// "Extract my textures": save, build this weapon, download its textures as PNG + DDS (with the bar).
+async function extractMyTextures(){
+  if(buildBusy) return; if(!cur?.name?.trim()){ msg('Give the skin a name and save it first.','err'); return; }
+  buildBusy=true; $('#my-textures').disabled=true; const out=$('#buildout'); out.hidden=false; out.textContent='Saving…';
+  try{
+    if(!cur.id||signature()!==savedSignature){ const saved=await persistDraft(); if(saved.changed) throw Error('Your skin changed while saving. Press Extract my textures again.'); }
+    const job=await z1brJob({action:'textures',name:cur.name},out);
+    const file=job.result.download; download('/api/z1br/download?file='+encodeURIComponent(file),file);
+    msg(`${job.log[job.log.length-1]} Saved as ${file}.`,'ok');
+  }catch(err){ msg(err.message,'err'); out.textContent+='\n'+err.message; }
+  finally{ buildBusy=false; $('#my-textures').disabled=false; }
+}
+$('#my-textures').onclick=extractMyTextures; $('#mytexmenu').onclick=extractMyTextures;
 $('#openskinsbtn').onclick=()=>showTool('z1brskins');
 $('#z1brbtn').onclick=()=>buildZ1BR(true);
 $('#pack2dlbtn').onclick=()=>download('/api/skin/pack2','zz_custom_skins_x64_0.pack2');
@@ -1920,7 +1983,7 @@ async function openImportedSkin(payload){
 window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.source===$('#tool-library').contentWindow&&e.data?.type==='native-draft'){openImportedSkin(e.data);return;}const from=studioBaseOf(e.source);if(!from)return;if(e.data?.type==='studio-skin')openStudioSkin(e.data.id,from);if(e.data?.type==='studio-workbench'&&e.data.url?.startsWith('/workbench?')){$('#tool-workbench').src=e.data.url;showTool('workbench');}});
 const initialQuery=new URLSearchParams(location.search);
 if(initialQuery.has('source'))openStudioSkin(initialQuery.get('source'));
-else if(['skin','library','studio','studio2','studio3','workbench','transfer','terrain','z1brskins'].includes(initialQuery.get('tool')))showTool(initialQuery.get('tool'));
+else if(['skin','library','studio','studio2','studio3','workbench','transfer','terrain','codex','z1brskins'].includes(initialQuery.get('tool')))showTool(initialQuery.get('tool'));
 else showTool('library');
 const pendingNative=sessionStorage.getItem('native-import-draft');
 if(pendingNative){sessionStorage.removeItem('native-import-draft');const pending=JSON.parse(pendingNative);openImportedSkin(pending.skin?pending:{skin:pending,edit:false});}
@@ -1930,5 +1993,6 @@ if(pendingNative){sessionStorage.removeItem('native-import-draft');const pending
 <script src="/skin-anim-layers.js"></script>
 <script src="/skin-texture-layers.js"></script>
 <script src="/ui-shell.js"></script>
+<script src="/skin-layer-fx.js"></script>
 </body>
 </html>

@@ -56,13 +56,17 @@ button{cursor:pointer;font-weight:500}button:hover{background:#22272e}button:dis
 .quick{display:flex;flex-wrap:wrap;gap:4px}.quick button{min-height:26px;font-size:11.5px;padding:0 8px;border-radius:999px}.quick button.on{background:#f5a524;border-color:#f5a524;color:#1c1204}
 .opts{display:flex;flex-direction:column;gap:8px}
 .load{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:12px;background:rgba(19,22,25,.9);border:1px solid #2f353e;border-radius:999px;padding:6px 14px;pointer-events:none}
+.propgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;max-height:220px;overflow:auto;padding-right:2px}
+.propgrid button{min-height:30px;font-size:11.5px;text-align:left;padding:4px 8px;line-height:1.25;white-space:normal}.propgrid button.on{background:#f5a524;border-color:#f5a524;color:#1c1204}
+.tools.five{grid-template-columns:repeat(4,1fr)}.seasonbar{background:#15181c}.seasonbar .seg button{font-size:11.5px}
+#snTheme button.on[data-theme=halloween]{background:#ff7a1a;color:#1c0a00}
 </style>
 <link rel="stylesheet" href="/ui-frame.css"><script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script></head>
 <body>
 <div class="app">
  <aside class="side">
   <div class="head"><b>Terrain</b><span class="beta">BETA</span></div>
-  <div class="tabs" role="tablist"><button id="tabExploreBtn" class="on" role="tab" aria-selected="true">Explore</button><button id="tabCreateBtn" role="tab" aria-selected="false">Create area</button><button id="tabSeasonBtn" role="tab" aria-selected="false" title="Snow, falling snow and Christmas lights for the KotK client's own Z2">Christmas</button></div>
+  <div class="tabs" role="tablist"><button id="tabExploreBtn" class="on" role="tab" aria-selected="true">Explore</button><button id="tabCreateBtn" role="tab" aria-selected="false">Create area</button><button id="tabSeasonBtn" role="tab" aria-selected="false" title="Christmas and Halloween versions of KotK Z2 and the Z1BR (new) combat training zone">Seasons</button></div>
   <section id="tabExplore" class="tabpane">
   <label class="field">Game<select id="game" title="Which game's files to read. Areas built into the game are made on the KotK depot, the client the local launcher runs."></select></label>
   <label class="field">Zone<select id="zone"></select></label>
@@ -138,53 +142,88 @@ button{cursor:pointer;font-weight:500}button:hover{background:#22272e}button:dis
    <div id="areaMapSlot"></div>
   </section>
   <section id="tabSeason" class="tabpane" hidden>
-   <div id="seasonState" class="legend">Christmas edits the KotK depot's own Z2 in place, as overlay packs. Nothing the game ships is changed.</div>
+   <div class="group seasonbar">
+    <div class="seg" id="snTarget" role="group" aria-label="Which game"><button data-target="kotk">Z1BR · KotK Z2</button><button data-target="combat">Z1BR (new) · combat training</button></div>
+    <label class="field">Version<select id="snVersion" aria-label="Saved versions"></select></label>
+    <label class="field">Name<input id="snName" maxlength="60" placeholder="Christmas 2026"></label>
+    <div class="seg" id="snTheme" role="group" aria-label="Theme"><button data-theme="christmas">❄ Christmas</button><button data-theme="halloween">🎃 Halloween</button></div>
+    <div class="row"><button id="snNew" title="Start a new version of the chosen theme">New</button><button id="snSave" class="primary" title="Save this version (Ctrl+S)">Save</button><button id="snSaveAs" title="Save under a new name, keeping the current one">Save as…</button><button id="snDelete" title="Delete this version">Delete</button></div>
+    <div id="seasonState" class="legend"></div>
+   </div>
    <div id="seasonMapSlot"></div>
-   <details class="group" open><summary>Snow</summary>
-    <label class="chk"><input type="checkbox" id="snPreview" checked> Show the snow in this 3D view</label>
-    <label class="chk"><input type="checkbox" id="snGround" checked> Snow texture on all grass, dirt and forest ground (roads and rock frosted)</label>
-    <label class="chk"><input type="checkbox" id="snFlora" checked> Frost the grass tufts, ferns and bushes white</label>
-    <label class="chk" title="The game's own screen-space snow pass. Switching it on made the Z2 ground disappear in game, so it stays off until that is solved."><input type="checkbox" id="snCover"> Experimental: snow shader on roofs, cars and far hills (hid the ground in game - leave off)</label>
-    <label class="field">Fireworks<select id="snFireworks"><option value="off">Off</option><option value="rare">Now and then</option><option value="normal" selected>Regular</option><option value="party">New Year's Eve</option></select></label>
-    <label class="field">Falling snow<select id="snFall"><option value="off">Off</option><option value="light">Light</option><option value="steady" selected>Steady</option><option value="heavy">Heavy</option></select></label>
-    <label class="slider">Gathers<input id="snGather" type="range" min="0" max="90" value="20"><output id="snGatherOut">20 min</output></label>
-    <div class="pair"><label class="field" style="grid-template-columns:auto 1fr">From °F<input id="snStart" type="number" min="20" max="60" step="1" value="38"></label><label class="field" style="grid-template-columns:auto 1fr">To °F<input id="snEnd" type="number" min="0" max="30" step="1" value="27"></label></div>
-    <label class="slider">Fog<input id="snFog" type="range" min="0" max="100" value="35"><output id="snFogOut">35%</output></label>
-    <label class="slider">Clouds<input id="snCloud" type="range" min="0" max="100" value="75"><output id="snCloudOut">75%</output></label>
-    <label class="slider">Wind<input id="snWind" type="range" min="0" max="60" value="15"><output id="snWindOut">1.5</output></label>
-    <label class="slider">Flakes<input id="snFlake" type="range" min="40" max="300" value="100"><output id="snFlakeOut">100%</output></label>
-    <div class="legend">The ground and grass snow is in the textures, so it is always there. The snow shader is the game's own, driven by the temperature: none above 35 °F, full at 30 °F; the server lowers it from "From" to "To" over "Gathers", so roofs, cars and fences whiten as the match goes on (0 = snowy from the start). Falling snow and fireworks are spawned around each player by the game itself.</div>
-   </details>
-   <details class="group" open><summary>Mood</summary>
-    <label class="field">Light<select id="snMood"><option value="frosty" selected>Frosty (cold sun, pale sky)</option><option value="stock">Z2 as shipped</option></select></label>
-    <label class="slider">Time<input id="snTime" type="range" min="0" max="24" step="0.25" value="17.5"><output id="snTimeOut">17:30</output></label>
-    <label class="chk"><input type="checkbox" id="snLightsOn" checked> Street and house lights on all day</label>
-   </details>
-   <details class="group" open><summary>Christmas lights</summary>
-    <div class="tools" role="group" aria-label="Decoration tools"><button data-stool="string" title="String of lights: click where it starts, then where it ends (1)"><svg viewBox="0 0 24 24"><path d="M3 7c6 6 12 6 18 0"/><circle cx="6" cy="10" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="10" r="1.3"/></svg>String<kbd>1</kbd></button><button data-stool="tree" title="Tree of lights with a star (2)"><svg viewBox="0 0 24 24"><path d="M12 3 5 19h14z"/><path d="M12 19v2"/></svg>Tree<kbd>2</kbd></button><button data-stool="lamp" title="A single warm glow, e.g. a porch lamp (3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="4"/><path d="M12 14v7"/></svg>Lamp<kbd>3</kbd></button><button data-stool="erase" title="Remove the decoration nearest the click (4)"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16 17 6l-3-3L4 13l3 3z"/></svg>Remove<kbd>4</kbd></button></div>
+   <label class="chk"><input type="checkbox" id="snPreview" checked> Show it in this 3D view (ground, grass and trees as the build makes them)</label>
+   <details class="group" open><summary>Decorate</summary>
+    <div class="tools five" role="group" aria-label="Decoration tools"><button data-stool="string" title="String of lights: click where it starts, then where it ends (1)"><svg viewBox="0 0 24 24"><path d="M3 7c6 6 12 6 18 0"/><circle cx="6" cy="10" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="10" r="1.3"/></svg>String<kbd>1</kbd></button><button data-stool="tree" title="Cone of lights with a star (2)"><svg viewBox="0 0 24 24"><path d="M12 3 5 19h14z"/><path d="M12 19v2"/></svg>Light tree<kbd>2</kbd></button><button data-stool="lamp" title="A single glow - a porch lamp or a jack-o'-lantern (3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="4"/><path d="M12 14v7"/></svg>Glow<kbd>3</kbd></button><button data-stool="candle" title="Candle flames with a flickering light (4)"><svg viewBox="0 0 24 24"><path d="M10 10h4v11h-4z"/><path d="M12 3c2 2 2 4 0 5-2-1-2-3 0-5z"/></svg>Candles<kbd>4</kbd></button><button data-stool="bats" title="A swarm of the game's Halloween bats circling here (5)"><svg viewBox="0 0 24 24"><path d="M2 11c3-1 4 1 5 3 1-2 3-3 5-1 2-2 4-1 5 1 1-2 2-4 5-3-2 1-3 3-3 6-2-1-4-1-5 1-1-2-3-3-4-1-1-2-3-2-5-1 0-3-1-5-3-5z"/></svg>Bats<kbd>5</kbd></button><button data-stool="campfire" title="Light a campfire (fire, crackle and warm light) (6)"><svg viewBox="0 0 24 24"><path d="M5 20l14-4M5 16l14 4"/><path d="M12 4c3 3 3 6 0 9-3-3-3-6 0-9z"/></svg>Fire<kbd>6</kbd></button><button data-stool="fireworks" title="Fireworks over this spot (7)"><svg viewBox="0 0 24 24"><path d="M12 12v9M12 3v3M6 6l2 2M18 6l-2 2M3 12h3M18 12h3"/></svg>Fireworks<kbd>7</kbd></button><button data-stool="erase" title="Remove the decoration or prop nearest the click (8)"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16 17 6l-3-3L4 13l3 3z"/></svg>Remove<kbd>8</kbd></button></div>
     <div class="pair"><label class="field" style="grid-template-columns:auto 1fr">Colours<select id="snScheme"></select></label><label class="field" style="grid-template-columns:auto 1fr">Tree<select id="snTreeH"><option value="4">4 m</option><option value="7" selected>7 m</option><option value="12">12 m</option><option value="18">18 m</option></select></label></div>
     <label class="chk"><input type="checkbox" id="snTwinkle" checked> Twinkle</label>
+    <div id="snToolHint" class="legend">Pick a tool or a prop, then click the ground in the 3D view. Right-drag orbits.</div>
+   </details>
+   <details class="group" open id="propGroup"><summary>Props <small id="propCount" class="legend"></small></summary>
+    <input id="propSearch" type="search" placeholder="Search this theme's props…" aria-label="Search props">
+    <div id="propGrid" class="propgrid" role="group" aria-label="Themed props"></div>
+    <div class="pair"><label class="slider" style="grid-template-columns:40px 1fr 40px">Turn<input id="propYaw" type="range" min="0" max="345" step="15" value="0"><output id="propYawOut">0°</output></label><label class="slider" style="grid-template-columns:40px 1fr 40px">Size<input id="propScale" type="range" min="50" max="300" step="10" value="100"><output id="propScaleOut">1.0×</output></label></div>
+    <label class="chk"><input type="checkbox" id="propGlow"> Add a glow on top (lantern, jack-o'-lantern)</label>
+    <div class="legend">Props become real objects in the zone file: solid in game, like the map's own. Only props this client has are listed. <b>R</b> turns the next prop 15°.</div>
+   </details>
+   <details class="group" open><summary id="weatherTitle">Snow</summary>
+    <div id="snowOnly" class="opts">
+     <label class="chk"><input type="checkbox" id="snGround" checked> <span id="snGroundLabel">Snow texture on all grass, dirt and forest ground (roads and rock frosted)</span></label>
+     <label class="chk"><input type="checkbox" id="snFlora" checked> <span id="snFloraLabel">Frost the grass tufts, ferns and bushes white</span></label>
+     <label class="field" id="snGroundStyleRow">Ground<select id="snGroundStyle"><option value="autumn">Autumn leaves (orange)</option><option value="dead">Dead grass (dry, straw)</option><option value="ash">Burnt ground (grey ash)</option><option value="swamp">Swamp (dark rotting mud)</option></select></label>
+     <label class="slider" id="snGroundAmtRow">Cover<input id="snGroundAmt" type="range" min="20" max="95" value="60"><output id="snGroundAmtOut">60%</output></label>
+     <label class="chk" id="snCoverRow" title="The game's own screen-space snow pass. Switching it on made the Z2 ground disappear in game and whitened clothing in combat training, so it stays off."><input type="checkbox" id="snCover"> Experimental: snow shader on roofs, cars and far hills (leave off)</label>
+     <label class="field" id="snFallRow">Falling snow<select id="snFall"><option value="off">Off</option><option value="light">Light</option><option value="steady" selected>Steady</option><option value="heavy">Heavy</option></select></label>
+     <label class="field" id="snBatsRow">Bat swarms<select id="snBats"><option value="off">Off</option><option value="rare">Now and then</option><option value="normal" selected>Often</option><option value="swarm">Everywhere</option></select></label>
+     <label class="field">Fireworks<select id="snFireworks"><option value="off">Off</option><option value="rare">Now and then</option><option value="normal" selected>Regular</option><option value="party">New Year's Eve</option></select></label>
+     <label class="slider" id="snGatherRow">Gathers<input id="snGather" type="range" min="0" max="90" value="20"><output id="snGatherOut">20 min</output></label>
+     <div class="pair"><label class="field" style="grid-template-columns:auto 1fr">From °F<input id="snStart" type="number" min="0" max="90" step="1" value="38"></label><label class="field" style="grid-template-columns:auto 1fr">To °F<input id="snEnd" type="number" min="0" max="90" step="1" value="27"></label></div>
+     <label class="slider">Fog<input id="snFog" type="range" min="0" max="100" value="35"><output id="snFogOut">35%</output></label>
+     <label class="slider">Clouds<input id="snCloud" type="range" min="0" max="100" value="75"><output id="snCloudOut">75%</output></label>
+     <label class="slider">Wind<input id="snWind" type="range" min="0" max="60" value="15"><output id="snWindOut">1.5</output></label>
+     <label class="slider" id="snFlakeRow">Flakes<input id="snFlake" type="range" min="40" max="300" value="100"><output id="snFlakeOut">100%</output></label>
+     <div class="legend" id="weatherNote"></div>
+    </div>
+   </details>
+   <details class="group"><summary>Mood and lights</summary>
+    <label class="field">Light<select id="snMood"><option value="frosty">Frosty (cold sun, pale sky)</option><option value="spooky">Spooky (orange sun, purple sky, green moon)</option><option value="blood">Blood moon (red moon, dark red sky)</option><option value="harvest">Harvest moon (big amber moon)</option><option value="stock">As shipped</option></select></label>
+    <label class="slider">Time<input id="snTime" type="range" min="0" max="24" step="0.25" value="17.5"><output id="snTimeOut">17:30</output></label>
+    <label class="chk"><input type="checkbox" id="snLightsOn" checked> Street and house lights on all day</label>
     <label class="slider">Draw to<input id="snRange" type="range" min="60" max="400" step="10" value="180"><output id="snRangeOut">180 m</output></label>
     <label class="slider">Bulbs<input id="snBulb" type="range" min="40" max="300" value="100"><output id="snBulbOut">100%</output></label>
     <label class="slider">Glow<input id="snBright" type="range" min="20" max="300" value="100"><output id="snBrightOut">100%</output></label>
     <label class="chk"><input type="checkbox" id="snReal" checked> Real light on the ground and walls (one small light each)</label>
     <label class="chk"><input type="checkbox" id="snNight"> Only from 4 pm to 8 am</label>
-    <div id="snToolHint" class="legend">Pick a tool, then click the ground in the 3D view. Right-drag orbits.</div>
    </details>
    <details class="group" open><summary>Decorate automatically</summary>
-    <label class="chk"><input type="checkbox" id="adStreets" checked> Garlands between street lamps</label>
-    <label class="chk"><input type="checkbox" id="adTrees" checked> Lights on the city trees</label>
-    <label class="chk"><input type="checkbox" id="adTowns" checked> A big light tree in every town</label>
-    <label class="chk"><input type="checkbox" id="adFences"> Fence lights in the gardens (many)</label>
-    <label class="chk"><input type="checkbox" id="adCampfires" checked> Light every camp site's campfire (fire, crackle and warm light)</label>
-    <label class="chk"><input type="checkbox" id="adFireworks" checked> Fireworks over every town</label>
-    <label class="field">At most<select id="adMax"><option value="300">300 decorations</option><option value="800">800</option><option value="1500" selected>1,500</option><option value="3000">3,000</option></select></label>
-    <div class="row"><button id="adView" title="Only within 1 km of the view">Around the view</button><button id="adAll" class="primary">Whole map</button></div>
+    <div id="autoKotk" class="opts">
+     <label class="chk"><input type="checkbox" id="adStreets" checked> Garlands between street lamps</label>
+     <label class="chk"><input type="checkbox" id="adTrees" checked> Lights on the city trees</label>
+     <label class="chk"><input type="checkbox" id="adTowns" checked> A big light tree in every town</label>
+     <label class="chk"><input type="checkbox" id="adFences"> Fence lights in the gardens (many)</label>
+     <label class="chk"><input type="checkbox" id="adCampfires" checked> Light every camp site's campfire</label>
+     <label class="chk"><input type="checkbox" id="adFireworks" checked> Fireworks over every town</label>
+     <label class="field">At most<select id="adMax"><option value="300">300 decorations</option><option value="800">800</option><option value="1500" selected>1,500</option><option value="3000">3,000</option></select></label>
+     <div class="row"><button id="adView" title="Only within 1 km of the view">Around the view</button><button id="adAll" class="primary">Whole map</button></div>
+    </div>
+    <div id="autoCombat" class="opts" hidden>
+     <label class="chk"><input type="checkbox" id="acBuildings" checked> Lights round every building's eaves</label>
+     <label class="chk"><input type="checkbox" id="acCampfires" checked> Light the zone's campfires</label>
+     <label class="chk"><input type="checkbox" id="acFireworks" checked> Fireworks over the zone</label>
+     <div class="legend">Made from the zone's own buildings and props when it is built, in this version's colours. Your own decorations and props are added on top.</div>
+    </div>
     <div class="row"><button id="adClearAuto">Clear automatic</button><button id="adClearAll">Clear all</button></div>
    </details>
    <div id="seasonInfo" class="legend"></div>
-   <div class="row"><button id="snSave">Save</button><button id="snBuild" class="primary">Build &amp; install</button><button id="snRemove">Uninstall</button></div>
-   <label class="chk"><input type="checkbox" id="snInstall" checked> Install into the KotK client and the launcher's server</label>
+   <details class="group" open id="kotkBuild"><summary>Put it in the game · KotK</summary>
+    <label class="chk"><input type="checkbox" id="snInstall" checked> Install into the KotK client and the launcher's server</label>
+    <div class="row"><button id="snBuild" class="primary">Build &amp; install</button><button id="snRemove">Uninstall</button></div>
+    <div class="legend">Overlay packs straight after the skins (Assets_262-264, plus 287); nothing the game ships is changed. Restart the launcher's servers and the game.</div>
+   </details>
+   <details class="group" open id="combatBuild" hidden><summary>Put it in the game · combat training</summary>
+    <div id="znState" class="legend"></div>
+    <div class="row"><button id="znBuild" title="Build every file into the client's season/preview folder. Nothing in the client changes, so the game can stay open.">Build preview</button><button id="znInstall" class="primary">Install this version</button><button id="znRemove">Remove</button></div>
+    <div class="legend">Install rebuilds the Z1BR (new) client's game files (the skins included) and takes a minute or two: <b>close the game first</b>. Only one version is installed at a time.</div>
+   </details>
   </section>
   <div id="status" class="status" role="status" aria-live="polite">Loading zones…</div>
   <details id="builder" class="group"><summary>Room builder</summary>
@@ -200,7 +239,7 @@ button{cursor:pointer;font-weight:500}button:hover{background:#22272e}button:dis
    <div class="row"><button id="importSpawns" title="Copy the game's spawn points that are switched on in Map layers and loaded around the view">Copy game spawns in view</button><button id="clearSpawns">Clear spawns</button></div>
    <div class="pair"><label class="field" style="grid-template-columns:auto 1fr">Rotate<select id="rotStep"><option value="5">5°</option><option value="15" selected>15°</option><option value="45">45°</option><option value="90">90°</option></select></label>
     <label class="field" style="grid-template-columns:auto 1fr">Snap<select id="snap"><option value="0">off</option><option value="0.5">0.5 m</option><option value="1" selected>1 m</option><option value="4">4 m</option></select></label></div>
-   <label class="chk"><input type="checkbox" id="alignGround"> Tilt objects to the slope</label>
+   <label class="field" style="grid-template-columns:auto 1fr" title="How a placed model sits on the ground">Fit<select id="fitMode"><option value="auto" selected>Sit naturally (small props tilt, buildings upright)</option><option value="tilt">Always tilt to the slope</option><option value="upright">Always upright, no floating corners</option><option value="off">Raw: origin on the ground</option></select></label>
    <div id="builderHint" class="legend">Pick a model and choose Place, then click the ground.</div>
    <div id="roomInfo" class="legend"></div>
    <div class="row"><button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Y)">Redo</button><button id="dup" title="Duplicate (Ctrl+D)">Duplicate</button></div>
@@ -215,7 +254,7 @@ button{cursor:pointer;font-weight:500}button:hover{background:#22272e}button:dis
   <div id="load" class="load" hidden></div>
   <div id="pick" class="pick" hidden></div>
   <div id="info" class="info"></div>
-  <div class="hint" id="hint"><kbd>Drag</kbd> orbit <kbd>Right</kbd> pan <kbd>Wheel</kbd> zoom <kbd>W A S D</kbd> fly <kbd>Shift</kbd> faster <kbd>F</kbd> frame</div>
+  <div class="hint" id="hint"><kbd>Drag</kbd> orbit <kbd>Right</kbd>/<kbd>Middle</kbd> grab &amp; pan <kbd>Wheel</kbd> zoom to cursor <kbd>Dbl-click</kbd> fly there <kbd>WASD</kbd>/<kbd>arrows</kbd> move <kbd>Q E</kbd> turn <kbd>T</kbd> top-down <kbd>Shift</kbd> faster <kbd>F</kbd> frame</div>
  </main>
 </div>
 <script src="/terrain/app.js"></script>

@@ -11,7 +11,9 @@ Double-click **`Start-Z1BR-New.bat`** in the hub root.
 
 - On first run it prepares the client (see below). After that it starts the services and the game.
 - Log in as the saved local `admin` account, then open **Gear / Customise** to see the skins.
-- Time of day is **1 pm** by default. To change it, set `Z1BR_TIME_OF_DAY=HH:MM` before running.
+- Time of day is a static **1 pm** in the menu (LoginZone) and the combat zone. To change it, set `Z1BR_TIME_OF_DAY=HH:MM` before running; `Z1BR_TIME_FLOW=1` lets the clock run from that time.
+- Sky and weather follow the KotK (2016/17) look: the zone's sky is h1emu's `z1br` weather template (haze fog, light cloud layers from `sky_Z_clouds.dds`, 75 F, KotK sun angle) instead of the old flat placeholder. Set `Z1BR_WEATHER=<template>` for another 2016 template (`morning`, `sunset`, `foggyday`, `h1emubaseweather`, ...) or `Z1BR_WEATHER=off` for the old sky.
+- Christmas season (installed with `server/season1315.py`): the combat zone gets snow weather - 27 F with precipitation on, which is what makes the client enable its own snow pass (full snow on ground, roofs, roads and cars; no rain below 30 F) - and a static **21:00** night so the lights show. The menu stays at 1 pm, dry. `Z1BR_SEASON_TIME=HH:MM` changes the night time, `Z1BR_SEASON=0` ignores the season.
 - `Start-Z1BR-New.bat --combat` opens the practice zone. `--auto-login` skips the login click.
 - Don't run it at the same time as `Start-Z1BR.bat`: both use login UDP 1115.
 
@@ -125,10 +127,37 @@ Then rebuild with `python z1br_new/setup_client.py --skins-only`. The manifest l
 - **Records follow the actor:** the build moves each weapon item's appearance records onto the actor the item wears (AR skins → M16A4, AK skins → old AK). The menu and the zone therefore resolve the same model and colour group.
 - **First-person rows:** `FirstPersonAttachments.txt` gets rows for the old and forked weapon actors, which had none.
 - **Zone loadout:** `weapons1315.cjs` issues the skinned item chosen in the menu, on the model from the installed item table. Check with `node --test weapon-skins1315.test.cjs`.
-- **Not carried into the zone yet:** animated material effects such as the Lightning Magnum sheen. They come from the conversion's `REWARD_ITEM_MATERIAL_EFFECT_ID` in the menu's skin manager, and no Equipment field for them has been found.
+- **Animations in the zone:** a skin's animated material effect (Rainbow Unicorn rainbow, Lightning Magnum sheen) comes from the conversion's `REWARD_ITEM_MATERIAL_EFFECT_ID` in the menu. In the zone the server sends it in the Equipment attachment's effectId field (the third u32, as in ClientProtocol_1080's attachmentSchema), looked up per item by `appearance-groups1315.effectFor`. `Z1BR_ZONE_SKIN_EFFECTS=0` turns it off.
 
 ## Differences from the original PC
 
 - The emulator comes from the hub's `launcher/server` npm `h1z1-server` (0.49.1). Only its login and SOE transport plus `h1emu-core` are used. Set `Z1BR_SERVER` to a `local-test-h1z1` checkout to use that instead.
 - The reference data is `Projects\h1z1-server\data\2016`, found by `asset_studio.catalog.find_server_data`.
 - The locale hash uses `asset_studio/localization.py` (checked against the Steam locale).
+
+## Moderator Menu (admins and moderators)
+
+In the combat zone, press **O**: the game's own host panel (player list, summon, kick, hour, broadcast,
+add/remove moderator, block, start/end match). The server marks admins and moderators as the match host
+(role in SendSelf; `Z1BR_HOST_PANEL=0` turns it off). To put it on another key, in the client's
+`InputProfile_User.xml` under `<ActionSet name="Generic">`: `<Action name="ToggleHostPanel" version="5"><Trigger>Home</Trigger></Action>`.
+
+Everything else, in chat: type `/menu` (numbered: `/menu 2 3`), or a command directly:
+
+| Command | Does |
+|---|---|
+| `/god`, `/fly`, `/invis` `[on\|off]` | god mode (health held full + Invincibility state), the Flying state, GmHidden |
+| `/heal`, `/kit`, `/strip` `[player]` | heal, full loadout, no loadout |
+| `/tp x y z`, `/tp <player>`, `/bring <player>`, `/freezep <player>` | teleport (no loading screen), freeze |
+| `/time 21:30 [flow]`, `/weather <snow\|rain\|clear\|fog\|storm\|preset>` | time and weather for everyone, live |
+| `/spawn <offroader\|pickup\|police\|sedan\|atv> [drive]`, `/npc <deer\|wolf\|bear\|rabbit\|zombie>`, `/prop <id\|name>`, `/cleanup` | spawn and remove |
+| `/observe`, `/leave` | the game's own Observer vehicle (flying spectator) |
+| `/sky <text>`, `/announce <text>`, `/players`, `/mod <player> add\|remove\|admin` | messages, who is online, roles |
+
+`/menuurl` prints the full web menu (`http://127.0.0.1:8090/modmenu?t=...`) for a second screen on this PC:
+tabs for players, self, time and weather (live slider), spawn (708 searchable models) and fun.
+
+Roles: `server/state/moderators.json` `{"admins":[...],"moderators":[...]}` by character name; the local
+account owner is always an admin. Code: `server/modmenu1315.cjs` (actions, roles, chat), `modmenu-packets1315.cjs`
+(packet builders, readers documented), `modmenu1315.html` (web menu), catalogue `build-modmenu-catalog.py`.
+Experimental (layouts proven, effect unseen in game): fly, Observer, driving spawned vehicles. NPCs stand still.

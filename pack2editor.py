@@ -674,7 +674,12 @@ def z1br_manager():
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             if current is not None:
-                module.JOB = current.JOB   # keep the last job's log and result across a reload
+                # Keep the last job's log and result across a reload - copied into the NEW Job class,
+                # not by reusing the old object: new code calling a method the old class lacked
+                # (Job.step, the progress bar) failed every job until the hub was restarted.
+                for attr, value in vars(current.JOB).items():
+                    if attr != 'lock':
+                        setattr(module.JOB, attr, value)
             module._loaded_mtime = stamp
             _Z1BR_MANAGER = module
         return _Z1BR_MANAGER
@@ -1072,9 +1077,15 @@ class Handler(BaseHTTPRequestHandler):
             result = m.send_from_skin_maker(body["name"], hub_build, body.get("fixes"))
         elif action == "export":
             name = (body.get("name") or "").strip()
-            draft = next((s for s in SKINS.load_project(pixels=True)["skins"]
+            # Only this draft's pixels: loading every draft's (about 1 GB) just to find one, on
+            # top of the build the export runs, pushed the hub to 3-4 GB.
+            draft = next((s for s in SKINS.load_project()["skins"]
                           if (s.get("name") or "").strip().lower() == name.lower()), None)
+            if draft is not None:
+                SKINS.hydrate(draft)
             result = m.export_draft(name, hub_build, draft)
+        elif action == "textures":
+            result = m.export_textures((body.get("name") or "").strip(), hub_build)
         elif action == "play":
             result = m.play()
         else:

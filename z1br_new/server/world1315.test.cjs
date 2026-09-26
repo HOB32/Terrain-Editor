@@ -30,8 +30,10 @@ test('BR1315 zone payload follows recovered field widths including compressed se
   const r=new Reader(zoneDetails(settings));
   assert.equal(r.byte(),0x14); assert.equal(r.string(),'LoginZone');
   assert.equal(r.uint32(),4); assert.equal(r.byte(),0);
-  for(let i=0;i<21;i++) assert.ok(Number.isFinite(r.take(4).readFloatLE()));
-  assert.equal(r.string(),'');
+  // The sky is the 2016 weather template (default z1br: KotK), in the reader's field order.
+  const sky=require('./world1315.cjs').skyFor({mode:'lobby'});
+  for(let i=0;i<21;i++) assert.equal(r.take(4).readFloatLE(),Math.fround(sky.floats[i]));
+  assert.equal(r.string(),sky.cloudFile);
   for(let i=0;i<12;i++) assert.ok(Number.isFinite(r.take(4).readFloatLE()));
   // first value = world mode; 4 = front-end lobby (enables the customisation editor)
   assert.deepEqual(Array.from({length:5},()=>r.uint32()),[4,1,0,0,0]);
@@ -46,4 +48,22 @@ test('BR1315 zone payload follows recovered field widths including compressed se
   assert.equal(defaults.uint32(),1);assert.equal(defaults.uint32(),0x8f15ddc2);
   assert.equal(defaults.string(),'<faction>');assert.equal(defaults.byte(),1);
   assert.equal(defaults.string(),'Model.DescriptorReplaceString');defaults.end();
+});
+
+test('the zone sky is a named 2016 weather template, field for field',()=>{
+  const {skyTemplate}=require('./world1315.cjs');
+  const templates={t:{overcast:1,fogDensity:0.5,temperature:75,sunAxisX:38,rainMinStrength:2,cloudFile:'sky_Z_clouds.dds',
+    stratusCloudTiling:0.3,cloudShadows:0.5}};
+  const sky=skyTemplate('t',templates);
+  assert.equal(sky.floats.length,21);assert.equal(sky.clouds.length,12);
+  assert.deepEqual([sky.floats[0],sky.floats[1],sky.floats[5],sky.floats[12],sky.floats[19]],[1,0.5,75,38,2]);
+  assert.deepEqual([sky.clouds[0],sky.clouds[11]],[0.3,0.5]);assert.equal(sky.cloudFile,'sky_Z_clouds.dds');
+  assert.equal(skyTemplate('off').cloudFile,'');
+  assert.throws(()=>skyTemplate('missing',templates),/no weather template/);
+});
+
+test('the lobby sky is dry: precipitation above 0 switches on the rain pass (0x142a70862)',()=>{
+  const {skyFor}=require('./world1315.cjs');
+  const sky=skyFor({mode:'lobby'});
+  if(!process.env.Z1BR_WEATHER)assert.equal(sky.floats[4],0);   // globalPrecipitation
 });

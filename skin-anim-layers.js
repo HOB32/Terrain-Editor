@@ -47,7 +47,9 @@ window.AnimLayers=(()=>{
  }
  function changed(){renderParams();syncEffect();if(typeof readMotion==='function')try{readMotion();}catch(e){}render();}
  function ensureFinish(){
-  if(!cur.template_effect||!B.effects.some(e=>e.name===cur.template_effect)){const e=B.effects.find(x=>x.name===DEFAULT_FINISH)||B.effects[0];cur.template_effect=e.name;const t=q('f_tmpl');if(t)t.value=e.name;}
+  if(!cur.template_effect||!B.effects.some(e=>e.name===cur.template_effect)){const e=B.effects.find(x=>x.name===DEFAULT_FINISH)||B.effects[0];cur.template_effect=e.name;const t=q('f_tmpl');if(t)t.value=e.name;
+   // Only the slot being switched on should play, not the template's own two layers.
+   cur.params=Object.assign(cur.params||{},{brightness1:'0.000000',brightness2:'0.000000'});}
   const parts=animParts();if(!parts.some(Boolean)){parts.fill(true);syncQC();}
   V.S.fx=true;q('v_fx')?.classList.add('on');
  }
@@ -67,7 +69,11 @@ window.AnimLayers=(()=>{
  box.addEventListener('change',e=>{
   const el=e.target,k=el.dataset.k,cardEl=el.closest('[data-slot]');if(!cardEl||!cur)return;const n=+cardEl.dataset.slot,s=SLOTS[n];
   if(k==='on'){
-   if(el.checked){ensureFinish();if(BLANK.has(String(pval(s.tex)).toLowerCase()))cur.params[s.tex]=(B.textures||[]).find(t=>/sparkle|noise|tile_/i.test(t))||B.textures?.[0]||'white.dds';if(!(parseFloat(pval(s.bright))>0))cur.params[s.bright]=saved[n]||'8.000000';if(motion(n).speed<0.0001)setMotion(n,0,0.2);msg(`Animated texture ${n} on. Adjust its texture, direction and speed below.`,'ok');}
+   if(el.checked){const fresh=!on(1)&&!on(2);ensureFinish();
+    // The first animated texture on a finished look is an overlay of the user's own: the template's
+    // mask (laid out for whichever gun it came from) must not stamp its pattern over the texture.
+    if(fresh){cur.ignore_template_mask=true;if(q('fin_nomask'))q('fin_nomask').checked=true;
+     if(cur.native_import)Object.assign(cur.params,{maskTexture:'White_Mask.dds',maskSelector:'1.000000 1.000000 1.000000 0.000000',maskScaleOffset:'0.000000 0.000000 0.000000 0.000000'});}if(BLANK.has(String(pval(s.tex)).toLowerCase()))cur.params[s.tex]=(B.textures||[]).find(t=>/sparkle|noise|tile_/i.test(t))||B.textures?.[0]||'white.dds';if(!(parseFloat(pval(s.bright))>0))cur.params[s.bright]=saved[n]||'8.000000';if(motion(n).speed<0.0001)setMotion(n,0,0.2);msg(`Animated texture ${n} on. Adjust its texture, direction and speed below.`,'ok');}
    else{saved[n]=pval(s.bright);cur.params[s.bright]='0.000000';msg(`Animated texture ${n} off.`,'ok');}
    changed();
   }else if(k==='tex'){cur.params[s.tex]=el.value;changed();}

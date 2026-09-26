@@ -2,11 +2,16 @@
 import base64
 import hashlib
 import math
+import operator
+from itertools import repeat
 import re
 import struct
 import zlib
 
 MODES = ('normal','multiply','overlay','screen','darken','lighten','softlight','difference')
+
+
+_WRAP=bytes(i&255 for i in range(511))    # (a+b)&255 for any two bytes, as a lookup
 
 
 def decode_image(url):
@@ -34,16 +39,17 @@ def decode_image(url):
     for y in range(h):
         kind=raw[y*(stride+1)];line=bytearray(raw[y*(stride+1)+1:(y+1)*(stride+1)])
         if kind>4:raise ValueError('Unsupported PNG filter')
-        for i in range(stride):
-            a=line[i-channels] if i>=channels else 0;b=previous[i];c=previous[i-channels] if i>=channels else 0
-            if kind==1:value=a
-            elif kind==2:value=b
-            elif kind==3:value=(a+b)//2
-            elif kind==4:
+        if kind==1:
+            for i in range(channels,stride):line[i]=(line[i]+line[i-channels])&255
+        elif kind==2:
+            line=bytearray(map(_WRAP.__getitem__,map(operator.add,line,previous)))
+        elif kind==3:
+            for i in range(stride):line[i]=(line[i]+((line[i-channels] if i>=channels else 0)+previous[i])//2)&255
+        elif kind==4:
+            for i in range(stride):
+                a=line[i-channels] if i>=channels else 0;b=previous[i];c=previous[i-channels] if i>=channels else 0
                 p=a+b-c;pa,pb,pc=abs(p-a),abs(p-b),abs(p-c)
-                value=a if pa<=pb and pa<=pc else b if pb<=pc else c
-            else:value=0
-            line[i]=(line[i]+value)&255
+                line[i]=(line[i]+(a if pa<=pb and pa<=pc else b if pb<=pc else c))&255
         if channels==4:result[y*w*4:(y+1)*w*4]=line
         else:
             for x in range(w):result[(y*w+x)*4:(y*w+x)*4+4]=line[x*3:x*3+3]+b'\xff'
@@ -51,19 +57,109 @@ def decode_image(url):
     return w,h,result
 
 
+BLEND={'normal':lambda b,t:t,'multiply':lambda b,t:b*t,'screen':lambda b,t:1-(1-b)*(1-t),
+       'overlay':lambda b,t:2*b*t if b<=.5 else 1-2*(1-b)*(1-t),
+       'darken':min,'lighten':max,
+       'softlight':lambda b,t:(1-2*t)*b*b+2*t*b,'difference':lambda b,t:abs(b-t)}
+
+
 def blend_pixel(base, top, opacity, mode):
     ab,at=base[3]/255,top[3]/255*opacity
     ao=at+ab*(1-at)
     if not ao:return (0,0,0,0)
-    out=[]
+    fn=BLEND[mode];out=[]
     for b,t in zip(base[:3],top[:3]):
         b/=255;t/=255
-        value={'normal':lambda:t,'multiply':lambda:b*t,'screen':lambda:1-(1-b)*(1-t),
-               'overlay':lambda:2*b*t if b<=.5 else 1-2*(1-b)*(1-t),
-               'darken':lambda:min(b,t),'lighten':lambda:max(b,t),
-               'softlight':lambda:(1-2*t)*b*b+2*t*b,'difference':lambda:abs(b-t)}[mode]()
-        out.append(math.floor(255*((1-at)*ab*b+(1-ab)*at*t+ab*at*value)/ao+.5))
+        out.append(math.floor(255*((1-at)*ab*b+(1-ab)*at*t+ab*at*fn(b,t))/ao+.5))
     return (*out,math.floor(ao*255+.5))
+
+
+_LUTS={}
+
+
+def _lut(mode,opacity):
+    """blend_pixel for an opaque base and an opaque top at this strength, per channel: every
+    channel's result depends only on its two bytes, so it is a 256x256 table - built from
+    blend_pixel itself, so the result is the same to the byte. Returns (table, output alpha)."""
+    key=(mode,opacity)
+    if key not in _LUTS:
+        table=bytearray(65536)
+        for b in range(256):
+            row=b<<8
+            for t in range(256):
+                table[row|t]=blend_pixel((b,0,0,255),(t,0,0,255),opacity,mode)[0]
+        if len(_LUTS)>64:_LUTS.clear()
+        _LUTS[key]=(bytes(table),blend_pixel((0,0,0,255),(0,0,0,255),opacity,mode)[3])
+    return _LUTS[key]
+
+
+def _opaque_layer(out,image,solid,opacity,mode,n):
+    """Blend a layer with no mask where the base and the layer are opaque everywhere, at C speed.
+    False (nothing done) when some pixel is not opaque."""
+    if out[3::4].count(255)!=n or (image is not None and image[3::4].count(255)!=n):return False
+    table,alpha=_lut(mode,opacity)
+    if image is None:
+        for c in range(3):
+            column=table[solid[c]::256]     # table[b<<8|t] for every b, at this t
+            out[c::4]=out[c::4].translate(column)
+    else:
+        out[:]=bytes(map(table.__getitem__,map(operator.or_,map(operator.lshift,out,repeat(8)),image)))
+    out[3::4]=bytes((alpha,))*n
+    return True
+
+
+_SOME=re.compile(rb'[^\x00]+')     # runs of pixels a layer or mask touches (alpha bytes, not zero)
+_FULL=re.compile(rb'\xff+')        # runs a layer covers completely
+
+
+def _blend_span(out,top,mask,opacity,mode,first,last,memo):
+    """blend_pixel over pixels first..last-1, exactly, with the per-pixel work only where it is
+    needed: a top pixel of alpha 0 leaves the base alone (blend_pixel returns the base pixel, or
+    zero when the base alpha is zero too), an opaque normal one at full strength replaces it, and
+    everything else is computed once per distinct (base, top, strength)."""
+    a0=first*4
+    if top is not None:
+        alpha=top[a0+3:last*4:4]
+        runs=[(first+m.start(),first+m.end(),True) for m in _SOME.finditer(alpha)]
+        # the gaps between runs: top alpha 0
+        gaps,at=[],first
+        for i,j,_ in runs:
+            if at<i:gaps.append((at,i))
+            at=j
+        if at<last:gaps.append((at,last))
+        for i,j in gaps:
+            base_alpha=out[i*4+3:j*4:4]
+            if 0 in base_alpha:
+                for k in range(i,j):
+                    if out[k*4+3]==0:out[k*4:k*4+4]=bytes(4)
+    else:
+        runs=[(first,last,True)]
+    whole=mode=='normal' and mask is None and opacity==1
+    for i,j,_ in runs:
+        if whole and top is not None:
+            at=i
+            for m in _FULL.finditer(top[i*4+3:j*4:4]):
+                fi,fj=i+m.start(),i+m.end()
+                if at<fi:_pixels(out,top,mask,opacity,mode,at,fi,memo)
+                out[fi*4:fj*4]=top[fi*4:fj*4]
+                at=fj
+            if at<j:_pixels(out,top,mask,opacity,mode,at,j,memo)
+        else:
+            _pixels(out,top,mask,opacity,mode,i,j,memo)
+
+
+def _pixels(out,top,mask,opacity,mode,first,last,memo):
+    solid=memo['solid']
+    for k in range(first*4,last*4,4):
+        m=mask[k+3] if mask is not None else 255
+        if not m:continue
+        t=top[k:k+4] if top is not None else solid
+        key=bytes(out[k:k+4])+bytes(t)+bytes((m,))
+        value=memo.get(key)
+        if value is None:
+            strength=opacity*(m/255 if mask is not None else 1)
+            value=memo[key]=bytes(blend_pixel(out[k:k+4],t,strength,mode)) if strength else bytes(out[k:k+4])
+        out[k:k+4]=value
 
 
 def flatten(document, base_pixels=None):
@@ -74,6 +170,9 @@ def flatten(document, base_pixels=None):
     if len(layers)>32:raise ValueError('Use at most 32 layers per material')
     for layer in layers:
         if layer.get('visible',True) is False:continue
+        # The animated finish sits in the stack only to decide where it plays (its mask is made from
+        # the layers above it); it has no pixels of its own and must not bake as a colour fill.
+        if layer.get('kind')=='animation':continue
         mode=layer.get('blend','normal');opacity=float(layer.get('opacity',1))
         if mode not in MODES or not math.isfinite(opacity) or not 0<=opacity<=1:raise ValueError('Invalid layer blend or opacity')
         image=None
@@ -88,18 +187,46 @@ def flatten(document, base_pixels=None):
         if layer.get('mask'):
             mw,mh,mask=decode_image(layer['mask'])
             if (mw,mh)!=(w,h):raise ValueError('Mask dimensions must match the material')
-        for at in range(0,len(out),4):
-            strength=opacity*(mask[at+3]/255 if mask else 1)
-            if strength:out[at:at+4]=bytes(blend_pixel(out[at:at+4],image[at:at+4] if image is not None else solid,strength,mode))
+        if not opacity:continue
+        n=w*h;memo={'solid':solid if image is None else None}
+        if image is None and mask is None and mode=='normal' and opacity==1:
+            out[:]=solid*n            # an opaque normal fill: every pixel becomes the colour
+            continue
+        if mask is not None and mask[3::4].count(255)==n:mask=None    # a full mask masks nothing
+        if mask is None and _opaque_layer(out,image,solid if image is None else None,opacity,mode,n):
+            continue
+        if mask is not None:
+            # only where the mask is not zero; outside it the strength is zero and nothing changes
+            for m in _SOME.finditer(bytes(mask[3::4])):
+                _blend_span(out,image,mask,opacity,mode,m.start(),m.end(),memo)
+        else:
+            _blend_span(out,image,None,opacity,mode,0,n,memo)
     return w,h,out
 
 
-def _twin(texture):
-    """The first/third-person counterpart of a colour map: M16A4_C.dds <-> M16A4_C_3P.dds.
-    A gun's two models share one UV layout (the M16A4's overlap 95%), the _3P map is the same
-    painting at a quarter of the size - so a layer painted on either one fits the other."""
+def _is_third_person(texture):
     stem=texture.lower()[:-4]
-    return (stem[:-3] if stem.endswith('_3p') else stem+'_3p')+'.dds'
+    return stem.endswith('_3p') or '_3p_' in stem
+
+
+def _twins(texture):
+    """Every spelling of the first/third-person counterpart of a colour map. The M16A4 puts _3P at
+    the end (M16A4_C.dds <-> M16A4_C_3P.dds); the AK puts it before the map type
+    (Weapons_AK47_C.dds <-> Weapons_AK47_3P_C.dds). A gun's two models share one UV layout (the
+    M16A4's overlap 95%) and the _3P map is the same painting at a quarter of the size, so a layer
+    painted on either one fits the other. Names that match no texture are simply never looked up."""
+    stem=texture.lower()[:-4]
+    if stem.endswith('_3p'):return [stem[:-3]+'.dds']
+    if '_3p_' in stem:
+        head,_,tail=stem.rpartition('_3p_')
+        return [head+'_'+tail+'.dds']
+    head,_,tail=stem.rpartition('_')
+    return [stem+'_3p.dds']+([head+'_3p_'+tail+'.dds'] if head else [])
+
+
+def _twin(texture):
+    """The first spelling of the twin map (see _twins)."""
+    return _twins(texture)[0]
 
 
 def compile_layers(maker,skin):
@@ -114,16 +241,26 @@ def compile_layers(maker,skin):
     known={r['color'].lower() for r in mesh_textures(actor,model) if r.get('color')}
     # Painted on the gun's first-person model and built on its third-person one (or the reverse):
     # the classic model Z1BR shows every gun on is the _3P one, so the twin map is accepted.
-    foreign=[d for d in documents if d.lower() not in known and _twin(d) not in known]
+    foreign=[d for d in documents if d.lower() not in known and not known.intersection(_twins(d))]
     if foreign:raise ValueError('Layer materials do not belong to this model ('+', '.join(sorted(foreign))+
                                 '); return to the original model or start new layers')
     assets,colours,pixels={},{},{}
+    built={}
     for original,document in documents.items():
         w,h,rgba=flatten({**document,'layers':[l for l in document.get('layers',[]) if not l.get('after_paint')]})
         if w%4 or h%4:raise ValueError('Game colour maps must have dimensions divisible by four')
         name='Layers_'+hashlib.sha256((str(skin['id'])+original).encode()).hexdigest()[:16]+'.dds'
         assets[name]=encode_dxt5(w,h,rgba,mips=True)
-        # bound to both maps, so the private copy's first- and third-person models wear it
-        for texture in (original,_twin(original)):
-            colours.setdefault(texture,name);pixels.setdefault(texture,(w,h,rgba))
+        built[original]=(name,(w,h,rgba))
+    documented={o.lower() for o in built}
+    # Each document wears its own map and covers its first/third-person twin. When a gun has both,
+    # the third-person document dresses both views: that is the look the customise screen and the
+    # world show, and first person has to match it (a separate first-person set is usually an
+    # older, thinner pass - Patriotic AR-15's had only its wear overlays). Before this, first come
+    # first served let the first-person layers take the _3P map, and the AK's twin was never found.
+    third={o for o in built if _is_third_person(o)}
+    for original,(name,image) in sorted(built.items(),key=lambda kv:kv[0] in third):
+        for texture in [original]+_twins(original):
+            if texture!=original and texture in documented and original not in third:continue
+            colours[texture]=name;pixels[texture]=image
     return assets,colours,pixels

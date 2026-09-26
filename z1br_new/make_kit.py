@@ -57,6 +57,13 @@ def make_kit(out_dir=None, log=print):
         raise RuntimeError('The skin library changed after the last "Apply to game". Apply first, so the kit '
                            'matches the library.')
     manifest = json.loads((assets / 'preview-model-manifest.json').read_text(encoding='utf-8'))
+    try:
+        season = json.loads((assets / 'season-packs.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        season = {}
+    missing = [n for n in season if not (assets / n).is_file()]
+    if missing:
+        raise RuntimeError(f'season-packs.json lists {", ".join(missing)}, which is not in PreviewAssets.')
     registry = json.loads((m.LIBRARY / 'registry.json').read_text(encoding='utf-8'))
     skins = registry.get('skins') or {}
     built_at = time.strftime('%Y-%m-%d %H:%M', time.localtime((assets / 'data_x64_0.pack2').stat().st_mtime))
@@ -71,6 +78,12 @@ def make_kit(out_dir=None, log=print):
             log(f'client/PreviewAssets/{name}')
             z.write(assets / name, f'client/PreviewAssets/{name}')
             sums.append((_sha256(assets / name), f'client/PreviewAssets/{name}'))
+        # Packs a season (e.g. Christmas, season1315.py) rebuilt: without them a client would get the
+        # season's data rows but not its zone, so they travel with the skins.
+        for name in season:
+            log(f'client/PreviewAssets/{name} (season)')
+            z.write(assets / name, f'client/PreviewAssets/{name}')
+            sums.append((_sha256(assets / name), f'client/PreviewAssets/{name}'))
         files = sorted(p for p in m.LIBRARY.rglob('*') if p.is_file() and '_retired' not in p.relative_to(m.LIBRARY).parts)
         log(f'server/custom-skins ({len(files)} files)')
         for p in files:
@@ -82,7 +95,7 @@ def make_kit(out_dir=None, log=print):
         z.writestr('import/Z1BR-skins-library.zip', library_zip)
         sums.append((hashlib.sha256(library_zip).hexdigest(), 'import/Z1BR-skins-library.zip'))
         z.writestr('checksums.sha256', ''.join(f'{h}  {n}\n' for h, n in sums))
-        z.writestr('README.txt', _readme(manifest, skins, built_at))
+        z.writestr('README.txt', _readme(manifest, skins, built_at, season))
     os.replace(partial, target)
     for old in out_dir.glob('Z1BR-new-skins-kit-*.zip'):
         if old != target:
@@ -91,7 +104,16 @@ def make_kit(out_dir=None, log=print):
     return target
 
 
-def _readme(manifest, skins, built_at):
+def _readme(manifest, skins, built_at, season=None):
+    season = season or {}
+    season_lines = []
+    if season:
+        season_lines = ['', 'SEASON PACKS (also every player)',
+                        '  These packs were rebuilt for the current season (e.g. Christmas). Copy each over the',
+                        '  client\'s own file of the same name, after checking the original matches:']
+        season_lines += [f'  {name}: original SHA-256 {info.get("sha256")}  ({info.get("why", "")})'
+                         for name, info in season.items()]
+        season_lines += ['  To end the season, put the originals back (and use a kit built without it).']
     rows = []
     for key, s in sorted(skins.items(), key=lambda kv: kv[1].get('index', 0)):
         display = s.get('display') or {}
@@ -111,7 +133,8 @@ def _readme(manifest, skins, built_at):
         '  1. Back up the client\'s Resources\\Assets\\data_x64_0.pack2.',
         '  2. Copy client\\PreviewAssets\\data_x64_0.pack2 over it (or into the folder ClientConfig.ini',
         '     PackFileDir points at, if the client loads packs from a separate folder).',
-        '  Every other game file stays as Steam installed it.',
+        '  Every other game file stays as Steam installed it' + (' (except the season packs below).' if season else '.'),
+        *season_lines,
         '',
         'INSTALL - SERVER (BR1315)',
         '  1. Copy server\\custom-skins into the server folder (replacing its custom-skins).',

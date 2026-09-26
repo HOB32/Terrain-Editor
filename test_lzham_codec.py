@@ -109,5 +109,21 @@ class GameFiles(unittest.TestCase):
             self.assertTrue(all(t[:4] == b'DDS ' and t[84:88] == b'DXT5' for t in textures))
 
 
+class ReferenceLibrary(unittest.TestCase):
+    """third_party/forgelight-chunk ships PlanetSide 2 chunks next to what the real LZHAM library
+    (cnkdec) made of them: our decoder must give the same bytes (the reference keeps the 8-byte
+    magic + version in front)."""
+
+    def test_decoder_matches_the_real_lzham_library(self):
+        base = Path(__file__).parent / 'third_party' / 'forgelight-chunk'
+        pairs = [(f, base / 'decompressed' / f.name) for f in sorted((base / 'chunks').glob('*.cnk1'))]
+        pairs = [(f, r) for f, r in pairs if r.is_file()]
+        if not pairs:
+            self.skipTest('third_party/forgelight-chunk not present')
+        for f, ref in pairs:
+            with self.subTest(file=f.name):
+                self.assertEqual(read_container(f.read_bytes()).decode(), ref.read_bytes()[8:])
+
+
 if __name__ == '__main__':
     unittest.main()

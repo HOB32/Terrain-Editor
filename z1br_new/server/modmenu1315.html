@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moderator Menu</title>
+<style>
+/* Written for the game's embedded browser as well as desktop browsers: flexbox only, ES5 script. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:rgba(8,10,13,.92);color:#e9ecf0;font:13px/1.45 "Segoe UI",Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+.wrap{display:flex;flex-direction:column;height:100%}
+.top{display:flex;align-items:center;padding:10px 14px;background:linear-gradient(90deg,#1b1206,#131619 60%);border-bottom:1px solid #3a2a12}
+.top .logo{font-weight:800;letter-spacing:.12em;color:#f5a524;font-size:15px;text-transform:uppercase}
+.top .who{margin-left:auto;color:#a3abb7;font-size:12px}
+.role{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-left:6px}
+.role.admin{background:#f5a524;color:#1c1204}.role.moderator{background:#62b3ff;color:#061524}.role.player{background:#2f353e;color:#a3abb7}
+.close{margin-left:10px;background:#2a1414;border:1px solid #5a2323;border-radius:6px;padding:3px 10px;cursor:pointer}
+.body{display:flex;flex:1;min-height:0}
+.nav{width:150px;background:#101316;border-right:1px solid #23282f;padding:8px 6px}
+.nav button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;padding:9px 10px;color:#a3abb7;font-weight:600;cursor:pointer;margin-bottom:2px}
+.nav button.on{background:#22272e;color:#fff;box-shadow:inset 3px 0 0 #f5a524}
+.nav button:hover{background:#1a1e23}
+.main{flex:1;overflow:auto;padding:12px 14px;min-width:0}
+.card{background:#15181c;border:1px solid #23282f;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:12px;color:#a3abb7;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;flex-wrap:wrap;margin:-3px}
+.row>*{margin:3px}
+.btn{background:#1f2429;border:1px solid #333a43;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+.btn:hover{background:#2a3038}.btn.go{background:#f5a524;border-color:#f5a524;color:#1c1204}.btn.warn{background:#3a1a1a;border-color:#6a2a2a}
+.btn[disabled]{opacity:.38;cursor:not-allowed}
+.btn.on{background:#3fcf8e;border-color:#3fcf8e;color:#06140d}
+input[type=text],input[type=number],select{background:#0f1215;border:1px solid #333a43;border-radius:7px;padding:6px 8px}
+input[type=range]{width:100%;accent-color:#f5a524}
+.slider{display:flex;align-items:center;margin:6px 0}.slider label{width:110px;color:#a3abb7}.slider input{flex:1}.slider output{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.clock{font-size:34px;font-weight:800;letter-spacing:.04em;text-align:center;color:#ffd24a;text-shadow:0 0 18px rgba(255,190,60,.35)}
+.sky{height:26px;border-radius:6px;background:linear-gradient(90deg,#0b1030 0%,#1a2358 20%,#f08a4b 26%,#8fc7ff 36%,#bfe3ff 50%,#8fc7ff 64%,#f0874b 75%,#1a2358 80%,#0b1030 100%);margin:4px 0 2px}
+.players .p{display:flex;align-items:center;padding:7px 8px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+.players .p:hover{background:#1a1e23}.players .p.sel{border-color:#f5a524;background:#1d1a14}
+.players .p b{flex:1}.players .p small{color:#6c7482;margin-left:8px}
+.list{max-height:260px;overflow:auto;border:1px solid #23282f;border-radius:8px}
+.list .it{padding:6px 9px;border-bottom:1px solid #1d2126;cursor:pointer;display:flex}.list .it:hover{background:#1a1e23}.list .it small{margin-left:auto;color:#6c7482}
+.note{color:#6c7482;font-size:11.5px}
+.lock{color:#ffb4a8;font-size:11px}
+.log{height:74px;overflow:auto;background:#0b0d10;border-top:1px solid #23282f;padding:6px 12px;font-size:12px;font-family:Consolas,monospace}
+.log .ok{color:#8fe3b8}.log .err{color:#ffb4a8}
+.tag{display:inline-block;font-size:10px;padding:0 6px;border-radius:999px;background:#2a3038;color:#a3abb7;margin-left:4px}
+.swatches span{display:inline-block;width:22px;height:22px;border-radius:5px;margin:2px;cursor:pointer;border:2px solid transparent}.swatches span.on{border-color:#fff}
+</style></head>
+<body>
+<div class="wrap">
+ <div class="top"><span class="logo">⚙ Moderator Menu</span><span class="who" id="who">connecting…</span><button class="close" id="closeBtn" title="Close (F10)">✕</button></div>
+ <div class="body">
+  <div class="nav" id="nav">
+   <button data-tab="players" class="on">👥 Players</button>
+   <button data-tab="self">🛡 Self</button>
+   <button data-tab="world">🌤 Time &amp; weather</button>
+   <button data-tab="spawn">🚗 Spawn</button>
+   <button data-tab="fun">✨ Fun</button>
+  </div>
+  <div class="main" id="main"></div>
+ </div>
+ <div class="log" id="log"></div>
+</div>
+<script>
+(function(){
+var T=(location.search.match(/[?&]t=([^&]+)/)||[])[1]||'';
+var S=null,tab='players',target='self',propQuery='',timeTimer=null,skyColour='#ffd24a',driveOn=false;
+function me(){if(!S)return {};for(var i=0;i<S.players.length;i++)if(S.players[i].id===S.me.id)return S.players[i];return {};}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function logLine(text,ok){var d=document.createElement('div');d.className=ok?'ok':'err';d.textContent=new Date().toTimeString().slice(0,8)+'  '+text;$('log').insertBefore(d,$('log').firstChild);}
+function req(method,url,body,cb){var x=new XMLHttpRequest();x.open(method,url,true);x.setRequestHeader('Content-Type','application/json');
+ x.onreadystatechange=function(){if(x.readyState!==4)return;var d={};try{d=JSON.parse(x.responseText||'{}');}catch(e){d={error:'bad reply ('+x.status+')'};}cb(x.status,d);};x.send(body?JSON.stringify(body):null);}
+function load(){req('GET','/modmenu/api/state?t='+encodeURIComponent(T),null,function(st,d){
+ if(d.error){$('who').textContent=d.error;$('main').innerHTML='<div class="card"><h3>Not connected</h3>'+esc(d.error)+'</div>';return;}
+ S=d;$('who').innerHTML=esc(d.me.name)+' <span class="role '+d.me.role+'">'+d.me.role+'</span> · '+esc(d.me.mode)+' · '+d.players.length+' online';render();});}
+function act(name,args,label){args=args||{};if(args.target===undefined&&needsTarget(name))args.target=target;
+ req('POST','/modmenu/api/act',{t:T,action:name,args:args},function(st,d){logLine(d.ok?d.result:(label||name)+': '+d.error,!!d.ok);if(d.ok)setTimeout(load,250);});}
+function needsTarget(n){return ['heal','god','speed','sprint','freeze','loadout','strip','give','teleport'].indexOf(n)>=0;}
+function A(name){return S&&S.actions[name]||{};}
+function btn(name,label,args,cls,title){var a=A(name),dis=!a.allowed||!!a.blocked,why=!a.allowed?'needs '+a.role:(a.blocked||a.about||'');
+ return '<button class="btn '+(cls||'')+'" data-act="'+name+'" data-args=\''+esc(JSON.stringify(args||{}))+'\' '+(dis?'disabled':'')+' title="'+esc(title||why)+'">'+label+'</button>';}
+function lockNote(names){var out=[];for(var i=0;i<names.length;i++){var a=A(names[i]);if(a.blocked)out.push(names[i]+': '+a.blocked);}return out.length?'<div class="lock">'+esc(out.join(' · '))+'</div>':'';}
+function targetName(){if(target==='self')return 'yourself';for(var i=0;i<S.players.length;i++)if(S.players[i].id==target)return S.players[i].name;return 'yourself';}
+
+var VIEWS={
+players:function(){var h='<div class="card"><h3>Online · pick a player</h3><div class="players">';
+ h+='<div class="p '+(target==='self'?'sel':'')+'" data-target="self"><b>Yourself</b><small>'+esc(S.me.name)+'</small></div>';
+ for(var i=0;i<S.players.length;i++){var p=S.players[i];if(p.id===S.me.id)continue;
+  h+='<div class="p '+(target==p.id?'sel':'')+'" data-target="'+p.id+'"><b>'+esc(p.name)+'</b><span class="role '+p.role+'">'+p.role+'</span><small>'+esc(p.mode)+(p.flags.god?' · god':'')+(p.flags.frozen?' · frozen':'')+'</small></div>';}
+ h+='</div></div><div class="card"><h3>Acting on '+esc(targetName())+'</h3><div class="row">'+
+  btn('heal','❤ Heal')+btn('freeze','🧊 Freeze',{on:true})+btn('freeze','Unfreeze',{on:false})+btn('god','🛡 God on',{on:true})+btn('god','God off',{on:false})+
+  btn('loadout','🎒 Full loadout',null,'go')+btn('strip','🚫 No loadout',null,'warn')+'</div>'+lockNote(['strip'])+'</div>';
+ h+='<div class="card"><h3>Teleport</h3><div class="row"><input type="number" id="tx" placeholder="x" style="width:90px"><input type="number" id="ty" placeholder="y" style="width:90px"><input type="number" id="tz" placeholder="z" style="width:90px">'+
+  '<button class="btn go" id="tpGo" '+(A('teleport').allowed?'':'disabled')+'>Teleport '+esc(targetName())+' there</button></div><div class="row">';
+ for(var j=0;j<S.players.length;j++){var q=S.players[j];if(String(q.id)===String(target)||(target==='self'&&q.id===S.me.id))continue;
+  h+=btn('teleport','→ to '+esc(q.name),{toPlayer:q.id});}
+ if(target!=='self')h+=btn('teleport','Bring to me',{toPlayer:S.me.id});
+ h+='</div><div class="note">"To" and "bring" use each player\'s live position from their own movement updates.</div>'+lockNote(['teleport'])+'</div>';
+ return h;},
+self:function(){var f=me().flags||{};return '<div class="card"><h3>Powers</h3><div class="row">'+
+ btn('god',(f.god?'🛡 God: ON':'🛡 God mode'),{on:!f.god,target:'self'},f.god?'on':'')+btn('fly',(f.flying?'🕊 Flying: ON':'🕊 Fly'),{on:!f.flying,target:'self'},f.flying?'on':'')+
+ btn('hide',(f.hidden?'👻 Invisible: ON':'👻 Invisible'),{on:!f.hidden,target:'self'},f.hidden?'on':'')+btn('heal','❤ Heal',{target:'self'})+'</div>'+
+ '<div class="row">'+btn('observer','🎥 Observer vehicle')+btn('dismount','Leave vehicle')+'</div>'+
+ '<div class="note">Fly and the Observer are the game&#39;s own flying modes (not yet seen in game: experimental).</div></div>'+
+ '<div class="card"><h3>Movement</h3><div class="slider"><label>Run speed</label><input type="range" id="spd" min="1" max="40" step="0.5" value="5.5"><output id="spdO">5.5</output></div>'+
+ '<div class="slider"><label>Sprint ×</label><input type="range" id="spr" min="1" max="5" step="0.1" value="1.4"><output id="sprO">1.4</output></div><div class="row">'+btn('speed','Normal speed',{value:5.5,target:'self'})+btn('sprint','Normal sprint',{value:1.4,target:'self'})+'</div></div>'+
+ '<div class="card"><h3>Loadout</h3><div class="row">'+btn('loadout','🎒 Full loadout',{target:'self'},'go')+btn('strip','🚫 No loadout',{target:'self'},'warn')+btn('give','AR-15',{weapon:'ar15',target:'self'})+btn('give','AK-47',{weapon:'ak47',target:'self'})+btn('give','Shotgun',{weapon:'shotgun',target:'self'})+btn('give','.44 Magnum',{weapon:'magnum',target:'self'})+'</div>'+lockNote(['strip'])+'</div>';},
+world:function(){var hrs=S.time?S.time.hours:13,flow=S.time?S.time.flow:false;
+ var h='<div class="card"><h3>Time of day</h3><div class="clock" id="clock">'+fmt(hrs)+'</div><div class="sky"></div>'+
+  '<input type="range" id="time" min="0" max="1435" step="5" value="'+Math.round(hrs*60)+'" '+(A('time').allowed?'':'disabled')+'>'+
+  '<div class="row" style="margin-top:6px"><label class="btn" style="font-weight:500"><input type="checkbox" id="flow" '+(flow?'checked':'')+'> Let time run</label>'+
+  btn('time','🌅 Dawn',{hours:6})+btn('time','☀ Noon',{hours:12})+btn('time','🌇 Sunset',{hours:19.5})+btn('time','🌙 Midnight',{hours:0})+'</div>'+
+  '<div class="note">Drag to change it live for everyone; it holds until changed again.</div></div>';
+ h+='<div class="card"><h3>Weather presets</h3><div class="row">';
+ for(var i=0;i<S.catalog.weather.length;i++)h+=btn('weather',esc(S.catalog.weather[i]),{preset:S.catalog.weather[i]});
+ h+='</div></div><div class="card"><h3>Make your own sky</h3>'+sl('fogDensity','Fog',0,0.02,0.0005,0.001)+sl('overcast','Clouds',0,1,0.05,0.3)+sl('globalPrecipitation','Rain / snow',0,1,0.05,0)+
+  sl('temperature','Temperature °F',0,100,1,60)+sl('wind','Wind',0,10,0.1,1.5)+sl('skyClarity','Clarity',0,1,0.05,1)+
+  '<div class="row">'+btn('weather','Apply this sky',null,'go','',true)+'</div><div class="note">Snow needs rain/snow above 0 and 30 °F or colder; above 35 °F it rains.</div>'+
+  (A('weather').blocked?'':(S.actions.weather&&!S.actions.weather.blocked?'':''))+'</div>';
+ return h;},
+spawn:function(){var h='<div class="card"><h3>Vehicles</h3><div class="row">';
+ for(var i=0;i<S.catalog.vehicles.length;i++){var v=S.catalog.vehicles[i];if(!v.model||v.id===13)continue;h+=btn('vehicle','🚗 '+esc(v.name),{id:v.id,drive:driveOn});}
+ h+='</div><label class="note"><input type="checkbox" id="drive" '+(driveOn?'checked':'')+'> Get in and drive (experimental)</label>'+lockNote(['vehicle'])+'</div><div class="card"><h3>Animals and zombies</h3><div class="row">';
+ for(var j=0;j<S.catalog.npcs.length;j++){var n=S.catalog.npcs[j];h+=btn('npc',(n.kind==='Zombie'?'🧟 ':'🦌 ')+esc(n.file.replace('.adr','')),{model:n.model});}
+ h+='</div>'+lockNote(['npc'])+'</div><div class="card"><h3>Any model <span class="tag">'+S.catalog.props.length+'</span></h3><div class="row"><input type="text" id="propQ" placeholder="Search: crate, tent, barrier, tree…" value="'+esc(propQuery)+'" style="flex:1"><input type="number" id="propScale" value="1" step="0.1" min="0.1" max="20" style="width:70px" title="Scale"></div><div class="list" id="propList"></div>'+lockNote(['prop'])+'</div>'+
+ '<div class="card"><div class="row">'+btn('cleanup','🧹 Remove everything I spawned',null,'warn')+'</div></div>';return h;},
+fun:function(){var cols=['#ffd24a','#ff5a4a','#4ade80','#62b3ff','#c084fc','#ffffff','#ff7ab6'];var sw='';for(var i=0;i<cols.length;i++)sw+='<span data-col="'+cols[i]+'" class="'+(cols[i]===skyColour?'on':'')+'" style="background:'+cols[i]+'"></span>';
+ var h='<div class="card"><h3>Text in the sky</h3><div class="row"><input type="text" id="skyText" maxlength="80" placeholder="GG EZ · MERRY CHRISTMAS · 3… 2… 1…" style="flex:1"><input type="number" id="skySec" value="12" min="2" max="120" style="width:70px" title="Seconds"></div><div class="swatches" id="swatches">'+sw+'</div><div class="row">'+btn('skytext','Write it in the sky',null,'go')+'</div>'+lockNote(['skytext'])+'</div>';
+ h+='<div class="card"><h3>Announcement</h3><div class="row"><input type="text" id="annText" maxlength="200" placeholder="Server restarting in 5 minutes" style="flex:1">'+btn('announce','📣 Announce',null,'go')+'</div></div>';
+ h+='<div class="card"><h3>Effects around you</h3><div class="row">';
+ for(var j=0;j<S.catalog.effects.length;j++){var e=S.catalog.effects[j];h+=btn('effect',esc(e.name.replace(/^(PFX|EFX)_(Seasonal_|Skirmish_|Reward_|RallyPoint_)?/,'').replace(/_/g,' ')),{id:e.id});}
+ return h+'</div>'+lockNote(['effect'])+'</div>';}
+};
+function sl(key,label,min,max,step,val){return '<div class="slider"><label>'+label+'</label><input type="range" data-sky="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output>'+val+'</output></div>';}
+function fmt(h){h=(+h)%24;var m=Math.round(h*60);return ('0'+Math.floor(m/60)%24).slice(-2)+':'+('0'+m%60).slice(-2);}
+function renderProps(){var el=$('propList');if(!el)return;var q=propQuery.toLowerCase(),out='',n=0,a=A('prop'),dis=!a.allowed||a.blocked;
+ for(var i=0;i<S.catalog.props.length&&n<120;i++){var p=S.catalog.props[i];if(q&&p.file.toLowerCase().indexOf(q)<0)continue;n++;
+  out+='<div class="it" data-prop="'+p.model+'"'+(dis?' style="opacity:.5"':'')+'>'+esc(p.file.replace('.adr',''))+'<small>#'+p.model+'</small></div>';}
+ el.innerHTML=out||'<div class="it">Nothing matches.</div>';}
+function render(){$('main').innerHTML=VIEWS[tab]();if(tab==='spawn')renderProps();}
+
+document.addEventListener('click',function(e){var t=e.target;
+ while(t&&t!==document.body){
+  if(t.getAttribute&&t.getAttribute('data-tab')){tab=t.getAttribute('data-tab');var b=$('nav').getElementsByTagName('button');for(var i=0;i<b.length;i++)b[i].className=b[i]===t?'on':'';render();return;}
+  if(t.getAttribute&&t.getAttribute('data-target')){target=t.getAttribute('data-target');render();return;}
+  if(t.getAttribute&&t.getAttribute('data-col')){skyColour=t.getAttribute('data-col');render();return;}
+  if(t.getAttribute&&t.getAttribute('data-prop')){if(!A('prop').allowed||A('prop').blocked){logLine('prop: '+(A('prop').blocked||'not allowed'),false);return;}act('prop',{model:+t.getAttribute('data-prop'),scale:+($('propScale').value||1)});return;}
+  if(t.id==='tpGo'){act('teleport',{to:[+$('tx').value,+$('ty').value,+$('tz').value]});return;}
+  if(t.id==='closeBtn'){try{location.href='modmenu://close';}catch(err){}window.close();return;}
+  if(t.getAttribute&&t.getAttribute('data-act')){if(t.disabled)return;var name=t.getAttribute('data-act'),args=JSON.parse(t.getAttribute('data-args')||'{}');
+   if(name==='weather'&&!args.preset){args={custom:{}};var r=document.querySelectorAll('[data-sky]');for(var k=0;k<r.length;k++)args.custom[r[k].getAttribute('data-sky')]=+r[k].value;}
+   if(name==='skytext')args={text:$('skyText').value,seconds:+$('skySec').value,colour:skyColour};
+   if(name==='announce')args={text:$('annText').value};
+   if(name==='time')args.flow=$('flow')?$('flow').checked:false;
+   act(name,args,t.textContent);return;}
+  t=t.parentNode;}
+});
+document.addEventListener('input',function(e){var t=e.target;
+ if(t.id==='time'){var hrs=t.value/60;$('clock').textContent=fmt(hrs);clearTimeout(timeTimer);timeTimer=setTimeout(function(){act('time',{hours:hrs,flow:$('flow').checked},'time');},180);}
+ else if(t.id==='spd'){$('spdO').textContent=t.value;clearTimeout(timeTimer);timeTimer=setTimeout(function(){act('speed',{value:+t.value,target:'self'});},250);}
+ else if(t.id==='spr'){$('sprO').textContent=t.value;clearTimeout(timeTimer);timeTimer=setTimeout(function(){act('sprint',{value:+t.value,target:'self'});},250);}
+ else if(t.getAttribute('data-sky')){t.nextSibling.textContent=t.value;}
+ else if(t.id==='propQ'){propQuery=t.value;renderProps();}
+ else if(t.id==='drive'){driveOn=t.checked;render();}
+});
+document.addEventListener('keydown',function(e){if(e.keyCode===121||e.keyCode===27){try{location.href='modmenu://close';}catch(err){}}});
+load();setInterval(function(){if(tab==='players')load();},5000);
+})();
+</script>
+</body></html>

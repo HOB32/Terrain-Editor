@@ -46,6 +46,16 @@ function dumpFieldOffsets(data) {
 // (seen after /addallitems): valid JSON followed by the tail of a longer old file.
 // Every login then fails with LoginFailed. Trim such files back to their valid
 // JSON at startup, keeping a .corrupt copy.
+// The launcher's time of day (Z1BR_TIME_OF_DAY, "HH:MM", default 13:00) as seconds into the day,
+// or null for "season" (the installed season sets the clock) / "off" (config.yaml's day cycle).
+function launcherTimeOfDay(text = process.env.Z1BR_TIME_OF_DAY ?? "13:00") {
+  if (/^\s*(season|off)\s*$/i.test(text)) return null;
+  const match = /^\s*(\d{1,2})(?::(\d{2}))?\s*$/.exec(text);
+  if (!match || Number(match[1]) > 23 || Number(match[2] || 0) > 59)
+    throw new Error(`Z1BR_TIME_OF_DAY must be HH:MM, "season" or "off" (got ${text})`);
+  return Number(match[1]) * 3600 + Number(match[2] || 0) * 60;
+}
+
 // Pending world transfers, shared with the login server: { characterId: { world, at } }.
 function pendingWorldFile() {
   return `${require("h1z1-server/out/utils/utils").getAppDataFolderPath()}/z1br_world_transfers.json`;
@@ -523,6 +533,17 @@ class Z1BRZoneServer extends ZoneServer2016 {
       console.log(`map bounds: Z2 +-${half} m`);
     }
     this._season = season.attach(this);
+    // A static clock in every zone (menu and training alike), applied after the season so the
+    // launcher's setting wins. GameTimeSync then sends this time with cycle speed 0, and the
+    // client holds it (h1emu's frozen-time mode, the same as config.yaml gametime.timeFrozen).
+    const timeOfDay = launcherTimeOfDay();
+    if (timeOfDay !== null) {
+      const tm = this.inGameTimeManager;
+      tm.stop();
+      tm.timeFrozenByConfig = true;
+      tm.time = timeOfDay;
+      console.log(`time of day: ${process.env.Z1BR_TIME_OF_DAY ?? "13:00"} (static)`);
+    }
     const customLooks = protocol1087?.mergeCustomAppearance(this.dynamicappearance);
     if (customLooks) {
       // super.start() already packed ReferenceData.DynamicAppearance (the model + colours of

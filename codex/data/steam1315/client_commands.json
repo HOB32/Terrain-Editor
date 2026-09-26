@@ -1,0 +1,926 @@
+{
+ "client": "steam1315",
+ "generated": "2026-09-26",
+ "notes": [
+  "The client command table (processor 0x141746a70 strips \"/\", checks this list, then the server-registered commands).",
+  "Server commands are registered with Command.AddWorldCommand 09 3e 00 | string; typed they send ExecuteCommand 09 40 00 | u32 flhash(UPPER(name)) | string.",
+  "goto/teleport/broadcast/kick/observer print \"You do not have permission\" in this build."
+ ],
+ "commands": [
+  {
+   "name": "__sendworldcommand",
+   "handlers_va": [
+    "0x141723d05"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "__sendzonecommand",
+   "handlers_va": [
+    "0x141723d22"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "abtest",
+   "handlers_va": [
+    "0x141723d79"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "afk",
+   "handlers_va": [
+    "0x141723c91"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "attack",
+   "handlers_va": [
+    "0x1417238c1"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "autotest",
+   "handlers_va": [
+    "0x141723e9b"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "broadcaster",
+   "handlers_va": [
+    "0x1417240c2"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "chatwindow",
+   "handlers_va": [
+    "0x141723ef2"
+   ],
+   "usage": [
+    "/chatwindow logging <true/false/1/0> - toggles local file logging for"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "clienttime",
+   "handlers_va": [
+    "0x141723b14"
+   ],
+   "usage": [
+    "/clienttime set <hh:mm:ss> - sets hours, minutes, second for local tim",
+    "/clienttime hour <hour> - sets the current hour",
+    "/clienttime warp <#> - changes the speed of time to # game seconds per",
+    "/clienttime sync - resyncs your time with the server",
+    "/clienttime pause - toggles time on/off",
+    "/clienttime <advance|reverse> <hours> - advance or reverse time by the"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "currency",
+   "handlers_va": [
+    "0x141723b52"
+   ],
+   "usage": [
+    "/currency add <currency name/Id> <quantity> [Target Name/Guid]   - g",
+    "/currency set <currency name/Id> <quantity> [Target Name/Guid]   - s",
+    "/currency clear [Target Name/Guid]   - remove all of a player's curr",
+    "/currency list  [Target Name/Guid]   - display currency information.",
+    "/currency max [Target Name/Guid]     - Maximizes all of your currenc"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "decode_float",
+   "handlers_va": [
+    "0x141723f83"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "demomode",
+   "handlers_va": [
+    "0x141723c57"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "fog",
+   "handlers_va": [
+    "0x141723c00"
+   ],
+   "usage": [
+    "Usage: /fog [shadows] [turbulence] on/off"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "foregroundzoom",
+   "handlers_va": [
+    "0x141723c74"
+   ],
+   "usage": [
+    "Usage: /foregroundzoom <value>"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "foundationaccess",
+   "handlers_va": [
+    "0x141723e61"
+   ],
+   "usage": [
+    "Usage: FoundationAccess addConstruction <foundationGuid> <name> - adds",
+    "Usage: FoundationAccess removeBuilder <foundationGuid> <name> - remove",
+    "Usage: FoundationAccess addDemolition  <foundationGuid> <name> - adds",
+    "Usage: FoundationAccess removeDemolition  <foundationGuid> <name> - re",
+    "Usage: FoundationAccess addContainer  <foundationGuid> <name> - adds t",
+    "Usage: FoundationAccess removeContainer  <foundationGuid> <name> - rem",
+    "Usage: FoundationAccess list <foundationGuid> - lists the names and as",
+    "Usage: FoundationAccess test <foundationGuid> - lists your permissions"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "goto",
+   "handlers_va": [
+    "0x141723b8c"
+   ],
+   "usage": [
+    "/goto <name/guid> - warps you to this player. Accepts partial strings",
+    "/goto player <name/guid> - same /goto, however this one is explicit,",
+    "/goto npc <name/guid> - same as above.",
+    "/goto npcid <definition id> - Goto the first NPC with this definition",
+    "/goto waypoint [name/guid] - warps to your waypoint, if a target is s",
+    "/goto way <name/guid> - same as above."
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "guild",
+   "handlers_va": [
+    "0x141723ccb"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "hidegasmessage",
+   "handlers_va": [
+    "0x14172404e"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "hidegastimer",
+   "handlers_va": [
+    "0x141724014"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "hideprimarynotif",
+   "handlers_va": [
+    "0x141723fa0"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "hidesecondarynotif",
+   "handlers_va": [
+    "0x141723fda"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "hidesidepanel",
+   "handlers_va": [
+    "0x141724088"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "hit",
+   "handlers_va": [
+    "0x14172392a"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "host",
+   "handlers_va": [
+    "0x141723e27"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "hosted",
+   "handlers_va": [
+    "0x141723e0a"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "ignore",
+   "handlers_va": [
+    "0x141723ce8"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "item",
+   "handlers_va": [
+    "0x141723ab2"
+   ],
+   "usage": [
+    "Type /item for help",
+    "/item add <item definition id> <quantity> <tint id> [targetGuid]  (wo",
+    "/item add all <quantity> <tint id> [targetGuid]  (works with Admin Ta",
+    "/item addRental <item definition id> <quantity> <rentalTermId> [targe",
+    "/item addrange <item definition id start> <item definition id end> <t",
+    "/item delete <item instance id>  [targetGuid]  (works with Admin Targ",
+    "/item deleteId <item definition id> [targetGuid]  (works with Admin T",
+    "/item deleteAll (self only)",
+    "/item drop <item guid> <quantity>",
+    "/item spawn <item definition id> <quantity> [stack size]",
+    "/item find <partialstringsearch>",
+    "/item salvage <item guid>"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "netstats",
+   "handlers_va": [
+    "0x141723ed5"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "observer",
+   "handlers_va": [
+    "0x141723d5c"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "observerold",
+   "handlers_va": [],
+   "usage": [],
+   "alias_of": "demomode; gm invuln; run 40; hideme; foregroundzoom 0; fly"
+  },
+  {
+   "name": "open_pdr",
+   "handlers_va": [
+    "0x141723f66"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "organized",
+   "handlers_va": [
+    "0x141723ded"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "organizedplay",
+   "handlers_va": [
+    "0x141723dd0"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "profanity",
+   "handlers_va": [
+    "0x141723cae"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "report",
+   "handlers_va": [
+    "0x14172398c"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "reportlastdeath",
+   "handlers_va": [
+    "0x141723d96"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "respawn",
+   "handlers_va": [
+    "0x1417239ee"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "run",
+   "handlers_va": [
+    "0x141723b6f"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "serverinfo",
+   "handlers_va": [
+    "0x141723eb8"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "servertime",
+   "handlers_va": [
+    "0x141723ba9"
+   ],
+   "usage": [
+    "/servertime has been deprecated. Use /worldtime (changes time for all"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "settingslowest",
+   "handlers_va": [],
+   "usage": [],
+   "alias_of": "fog off;fog shadows off;shadows off;flora off;zrange far 1000"
+  },
+  {
+   "name": "settingsnormal",
+   "handlers_va": [],
+   "usage": [],
+   "alias_of": "fog on;fog shadows on;shadows on;flora on;zrange far 5000"
+  },
+  {
+   "name": "shadows",
+   "handlers_va": [
+    "0x141723c1d"
+   ],
+   "usage": [
+    "Usage: /shadows <command>, where command is one of the following:"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "showgasmessage",
+   "handlers_va": [
+    "0x14172406b"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "showgastimer",
+   "handlers_va": [
+    "0x141724031"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "showprimarynotif",
+   "handlers_va": [
+    "0x141723fbd"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "showsecondarynotif",
+   "handlers_va": [
+    "0x141723ff7"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "showsidepanel",
+   "handlers_va": [
+    "0x1417240a5"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "spectate",
+   "handlers_va": [
+    "0x141723d3f"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "telemetry",
+   "handlers_va": [
+    "0x141723e44"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "timescene",
+   "handlers_va": [
+    "0x141723e7e"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "universebroadcast",
+   "handlers_va": [
+    "0x141723f49"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "vehicle",
+   "handlers_va": [
+    "0x141723a50"
+   ],
+   "usage": [
+    "/vehicle list - show a list of all the currently defined vehicles",
+    "/vehicle <vehicle Id> [reward set id] [auto mount] [faction Id] - su",
+    "/vehicle fx - list the current effect package mappings for the playe"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "whitelist",
+   "handlers_va": [
+    "0x141723db3"
+   ],
+   "usage": [
+    "Usage: whitelist addOwner <worldId> <station_id or name> - grants the",
+    "Usage: whitelist removeOwner <worldId> <station_id or name> - removes",
+    "Usage: whitelist addMod <worldId> <station_id or name> - grants the pl",
+    "Usage: whitelist removeMod <worldId> <station_id or name> - removes th",
+    "Usage: whitelist addBlock <worldId> <station_id or name> - blocks the",
+    "Usage: whitelist removeBlock <worldId> <station_id or name> - removes",
+    "Usage: whitelist list <worldId> - lists the station id and associated",
+    "Usage: whitelist kick <station_id or name> - kicks the player from the",
+    "Usage: whitelist broadcast <message> - sends a message to all players",
+    "Usage: whitelist addMod <name> - grants the named player mod permissio",
+    "Usage: whitelist removeMod <name> - removes the named player's mod per",
+    "Usage: whitelist addBlock <name> - blocks the named player from playin"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "worldbroadcast",
+   "handlers_va": [
+    "0x141723f2c"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "worldtime",
+   "handlers_va": [
+    "0x141723bc6"
+   ],
+   "usage": [
+    "/worldtime - changes WORLD SERVER time - Usage:",
+    "/worldtime hour <hour> - sets the current hour",
+    "/worldtime pause - toggles time on/off",
+    "/worldtime sync - resyncs the world time",
+    "/worldtime warp <number> - game seconds per real second"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "zonebroadcast",
+   "handlers_va": [
+    "0x141723f0f"
+   ],
+   "usage": [],
+   "alias_of": null
+  },
+  {
+   "name": "zonetime",
+   "handlers_va": [
+    "0x141723be3"
+   ],
+   "usage": [
+    "/zonetime - Changes ZONE SERVER time - Usage:",
+    "/zonetime hour <hour> - sets the current hour",
+    "/zonetime pause - toggles time on/off",
+    "/zonetime sync - resyncs the server time",
+    "/zonetime warp <number> - game seconds per real second"
+   ],
+   "alias_of": null
+  },
+  {
+   "name": "zrange",
+   "handlers_va": [
+    "0x141723c3a"
+   ],
+   "usage": [
+    "Usage: /zrange <near/far> <distance>"
+   ],
+   "alias_of": null
+  }
+ ],
+ "strings": [
+  "enable",
+  "disable",
+  "down",
+  "toggle",
+  "yes",
+  "attack",
+  "hit",
+  "report",
+  "respawn",
+  "clienttime",
+  "run",
+  "goto",
+  "servertime",
+  "worldtime",
+  "zonetime",
+  "fog",
+  "shadows",
+  "zrange",
+  "demomode",
+  "foregroundzoom",
+  "afk",
+  "profanity",
+  "guild",
+  "ignore",
+  "__sendworldcommand",
+  "__sendzonecommand",
+  "spectate",
+  "observer",
+  "abtest",
+  "reportlastdeath",
+  "whitelist",
+  "organizedplay",
+  "organized",
+  "hosted",
+  "host",
+  "telemetry",
+  "foundationaccess",
+  "timescene",
+  "autotest",
+  "serverinfo",
+  "netstats",
+  "chatwindow",
+  "zonebroadcast",
+  "worldbroadcast",
+  "universebroadcast",
+  "open_pdr",
+  "decode_float",
+  "hideprimarynotif",
+  "showprimarynotif",
+  "hidesecondarynotif",
+  "showsecondarynotif",
+  "hidegastimer",
+  "showgastimer",
+  "hidegasmessage",
+  "showgasmessage",
+  "hidesidepanel",
+  "showsidepanel",
+  "broadcaster",
+  "location",
+  "loc",
+  "warp",
+  "clienttime hour",
+  "hour",
+  "fog off;fog shadows off;shadows off;flora off;zrange far 1000",
+  "settingslowest",
+  "fog on;fog shadows on;shadows on;flora on;zrange far 5000",
+  "settingsnormal",
+  "demomode; gm invuln; run 40; hideme; foregroundzoom 0; fly",
+  "observerold",
+  "gm invuln",
+  "god",
+  "outfit",
+  "broadcast",
+  "bcast",
+  "wbcast",
+  "ubcast",
+  "clientcrash",
+  "[No Matches]",
+  "%s was not found online, please specify a valid target.",
+  "Player run speed reset to default.",
+  "Player run speed set to %.3f",
+  "Players in radius %.2f:  %d",
+  "Server sent %s (%s) that conflicts with a local command",
+  "AdminCommands.log",
+  "QuestStartHandler:DismissEndScreen",
+  "RecipeHandler:Show",
+  "ReportPlayerHandler:Show",
+  "ReportPlayerHandler:SetPlayerToReport",
+  "Usage:",
+  "  /vehicle list - show a list of all the currently defined vehicles",
+  "  /vehicle <vehicle Id> [reward set id] [auto mount] [faction Id] - su",
+  "  /vehicle fx - list the current effect package mappings for the playe",
+  "list",
+  "  %d. %s",
+  "That's not a vehicle!",
+  "No vehicle found.",
+  "Failed to find ground to spawn Vehicle.",
+  "Trying to summon vehicle with vehicle ID %d",
+  "add",
+  "all",
+  "\"/item add all\" has been disabled due to a potential crash. please use",
+  "contentpack",
+  "Giving %d of itemId = %d, tintId = %d to target Guid %lld",
+  "Please enter the item definition id of the item you are adding.",
+  "addRental",
+  "Renting %d of itemId = %d to target Guid %lld with rentalTermId %d",
+  "addrange",
+  "\"/item addrange\" has been disabled due to a potential crash if misused",
+  "fill",
+  "Filling inventory with itemId = %d, tintId = %d to target Guid %lld",
+  "delete",
+  "Deleting itemInstanceId=%I64d from target Guid %lld",
+  "drop",
+  "spawn",
+  "Invalid command parameters",
+  "salvage",
+  "consume",
+  "deleteId",
+  "Please enter the item definition id of the item you want to delete. In",
+  "Deleting item id %d from target Guid %lld",
+  "deleterange",
+  "Deleting items in item id range %d to %d for target Guid %lld",
+  "Please enter the item definition id of the item you are deleting.",
+  "deleteAll",
+  "Deleting all items from self",
+  "Requesting item list for target Guid %lld",
+  "find",
+  "reconcile",
+  "Item reconcile for target Guid %lld",
+  "countspawned",
+  "Must specify an item id > 0. ItemId: %d",
+  "check",
+  "Requesting item info for target Guid %lld and item definition %d",
+  "resetcooldowns",
+  "Resetting cooldowns for target guid %lld",
+  "setDurability",
+  "Item durability must be greater than zero, and max durability must be ",
+  "Type /item for help",
+  "cap",
+  "scale",
+  "set",
+  "Please supply a value.",
+  "Please supply an item Id",
+  "Incorrect syntax.  Usage:",
+  " /item add <item definition id> <quantity> <tint id> [targetGuid]  (wo",
+  " /item add all <quantity> <tint id> [targetGuid]  (works with Admin Ta",
+  " /item addRental <item definition id> <quantity> <rentalTermId> [targe",
+  " /item addrange <item definition id start> <item definition id end> <t",
+  " /item delete <item instance id>  [targetGuid]  (works with Admin Targ",
+  " /item deleteId <item definition id> [targetGuid]  (works with Admin T",
+  " /item deleteAll (self only)",
+  " /item drop <item guid> <quantity>",
+  " /item spawn <item definition id> <quantity> [stack size]",
+  " /item find <partialstringsearch>",
+  " /item salvage <item guid>",
+  " /item testrange <item definition id start> <item definition id end> (",
+  " /item list [targetGuid]  (works with Admin Target)",
+  " /item check <item definition id> [targetGuid]  (works with Admin Targ",
+  " /item reconcile [targetGuid]  (works with Admin Target)",
+  " /item resetcooldowns [targetGuid] (works with Admin Target)",
+  " /item add contentpack <content pack Id> [item type] - adds all items ",
+  " /item setdurability itemGuid durability max_durability [targetGuid] (",
+  " /item countspawned <item definition id> expensive for the zone to run",
+  " /item cap scale <itemId|all> <scalar> - scale item cap, if an item id",
+  " /item cap add <itemId|all> <value> - increase or decrease an items ca",
+  " /item cap set <itemId|all> <value> - set items cap to value",
+  " /item cap clear <itemId|all> - remove item cap changes.",
+  " /item cap <itemId|all> - returns item cap info",
+  "pause",
+  "sync",
+  "advance",
+  "reverse",
+  "Usage:",
+  "/clienttime set <hh:mm:ss> - sets hours, minutes, second for local tim",
+  "/clienttime hour <hour> - sets the current hour",
+  "/clienttime warp <#> - changes the speed of time to # game seconds per",
+  "/clienttime sync - resyncs your time with the server",
+  "/clienttime pause - toggles time on/off",
+  "/clienttime <advance|reverse> <hours> - advance or reverse time by the",
+  ":; ",
+  "That is not a character based currency id.",
+  "max",
+  "Usage:",
+  "  /currency add <currency name/Id> <quantity> [Target Name/Guid]   - g",
+  "  /currency set <currency name/Id> <quantity> [Target Name/Guid]   - s",
+  "  /currency clear [Target Name/Guid]   - remove all of a player's curr",
+  "  /currency list  [Target Name/Guid]   - display currency information.",
+  "  /currency max [Target Name/Guid]     - Maximizes all of your currenc",
+  "run speed is %.2f meters/sec",
+  "inc",
+  "dec",
+  "You must exit your vehicle to use the /goto command.",
+  "waypoint",
+  "way",
+  "npcid",
+  " /goto <name/guid> - warps you to this player. Accepts partial strings",
+  " /goto player <name/guid> - same /goto, however this one is explicit, ",
+  " /goto npc <name/guid> - same as above.",
+  " /goto npcid <definition id> - Goto the first NPC with this definition",
+  " /goto waypoint [name/guid] - warps to your waypoint, if a target is s",
+  " /goto way <name/guid> - same as above.",
+  " you can use /warp instead of /goto in all cases.",
+  "/servertime has been deprecated. Use /worldtime (changes time for all ",
+  "/worldtime - changes WORLD SERVER time - Usage:",
+  "/worldtime hour <hour> - sets the current hour",
+  "/worldtime pause - toggles time on/off",
+  "/worldtime sync - resyncs the world time",
+  "/worldtime warp <number> - game seconds per real second",
+  "/zonetime - Changes ZONE SERVER time - Usage:",
+  "/zonetime hour <hour> - sets the current hour",
+  "/zonetime pause - toggles time on/off",
+  "/zonetime sync - resyncs the server time",
+  "/zonetime warp <number> - game seconds per real second",
+  "FogShadowsEnable",
+  "turbulence",
+  "FogEnable",
+  "Usage: /fog [shadows] [turbulence] on/off",
+  "Auto",
+  "Uber",
+  "Custom",
+  "PCF",
+  "maxlocal",
+  "pcbias",
+  "psbias",
+  "ocbias",
+  "osbias",
+  "stats",
+  "Usage: /shadows <command>, where command is one of the following:",
+  "......on/off",
+  "......auto (recommended)",
+  "......low",
+  "......medium",
+  "......high",
+  "......ultra",
+  "......max",
+  "......custom <manager quality (0-3)> <number of maps (1-5)> <map quali",
+  "......pcf on/off",
+  "......maxlocal <maximum spotlight shadows>",
+  "......pcbias <float> perspective const depth bias ",
+  "......psbias <float> perspective scaled depth bias ",
+  "......ocbias <float> orthographic const depth bias ",
+  "......osbias <float> orthographic scaled depth bias ",
+  "far",
+  "near",
+  "near clip is: %.3f",
+  "Usage: /zrange <near/far> <distance>",
+  "OFF",
+  "%s is %s",
+  "Demo Mode Activated",
+  "Demo Mode Deactivated",
+  "Admin Target set to Guid: %llu",
+  "Usage: /foregroundzoom <value>",
+  "Profanity filter is now %s",
+  "quit",
+  "Usage: /outfit invite {player name}",
+  "  /outfit quit",
+  "  /outfit leave",
+  "create",
+  "petition",
+  "decline",
+  "revoke",
+  "motd",
+  "rename",
+  "promote",
+  "demote",
+  "  All outfit names must be surrounded in %c, Ex: %cThe Trapper Keepers",
+  "  {target} can be a CharacterGuid or player name; if none is specified",
+  "  /outfit create <outfitname> {target}",
+  "  /outfit disband <outfit key>",
+  "  /outfit rename <outfit name/key> <newname>",
+  "  /outfit invite {target}",
+  "  /outfit petition <outfitname>",
+  "  /outfit accept [invite|petition] <invitationKey>",
+  "  /outfit decline [invite|petition] <invitationKey>",
+  "  /outfit revoke [invite|petition] <invitationKey>",
+  "  /outfit <promote|demote> <outfit name/key> <rankname> <reason> {targ",
+  "  /outfit motd <outfit name/key> <motd>",
+  "  /outfit kick <outfit name/key> {target}",
+  "  /outfit quit",
+  "UI.ReportPlayer.Success",
+  "%s %d",
+  "UI.ReportPlayer.Failure.PlayerNotFound",
+  "UI.ReportPlayer.Failure.RequestPending",
+  "UI.ReportPlayer.Failure.AlreadyReported",
+  "UI.ReportPlayer.Failure.CampionWroteBadCode",
+  "AdminCommandFileDistribution - SUCCESS - saved file %s to client.",
+  "AdminCommandFileDistribution - FAILED - file was not saved to client: ",
+  "UI.DeliveryLocationBroadcast",
+  "UI.DeliveryBroadcast",
+  "remove",
+  "Usage: add <name> - adds the named player to your ignore list",
+  "Usage: remove <name> - removes the named player from your ignore list",
+  "$admintarget$",
+  "removemod",
+  "addBlock",
+  "results",
+  "removeBlock",
+  "addowner",
+  "removeowner",
+  "startMatch",
+  "now",
+  "meow",
+  "The match start command has been issued.",
+  "endMatch",
+  "The end match command has been issued.",
+  "enableAutostart",
+  "disableAutostart",
+  "vehicleOccupantCountMax",
+  "Usage: whitelist addOwner <worldId> <station_id or name> - grants the ",
+  "Usage: whitelist removeOwner <worldId> <station_id or name> - removes ",
+  "Usage: whitelist addMod <worldId> <station_id or name> - grants the pl",
+  "Usage: whitelist removeMod <worldId> <station_id or name> - removes th",
+  "Usage: whitelist addBlock <worldId> <station_id or name> - blocks the ",
+  "Usage: whitelist removeBlock <worldId> <station_id or name> - removes ",
+  "Usage: whitelist list <worldId> - lists the station id and associated ",
+  "Usage: whitelist kick <station_id or name> - kicks the player from the",
+  "Usage: whitelist broadcast <message> - sends a message to all players ",
+  "Usage: whitelist addMod <name> - grants the named player mod permissio",
+  "Usage: whitelist removeMod <name> - removes the named player's mod per",
+  "Usage: whitelist addBlock <name> - blocks the named player from playin",
+  "Usage: whitelist removeBlock <name> - removes the world block from a p",
+  "Usage: whitelist list - lists the names and associated permissions of ",
+  "Usage: whitelist kick <name> - kicks (but does not ban) the player fro",
+  "Usage: whitelist broadcast <message> - sends a message to all players ",
+  "Usage: whitelist enableAutostart - if this is a BR whitelist server, a",
+  "Usage: whitelist disableAutostart - if this is a BR whitelist server, ",
+  "Usage: whitelist startmatch [<matchTag>] <seconds>/[now] - starts the ",
+  "Usage: whitelist endmatch - ends the BR match in progress on the local",
+  "Usage: whitelist hour <hour> - Changes the time on the local zone to t",
+  "Usage: whitelist vehicleOccupantCountMax <countMax> - Changes the vehi",
+  "addconstruction",
+  "Could not find player %s",
+  "removeconstruction",
+  "adddemolition",
+  "removedemolition",
+  "addContainer",
+  "removeContainer",
+  "test",
+  "Usage: FoundationAccess addConstruction <foundationGuid> <name> - adds",
+  "Usage: FoundationAccess removeBuilder <foundationGuid> <name> - remove",
+  "Usage: FoundationAccess addDemolition  <foundationGuid> <name> - adds ",
+  "Usage: FoundationAccess removeDemolition  <foundationGuid> <name> - re",
+  "Usage: FoundationAccess addContainer  <foundationGuid> <name> - adds t",
+  "Usage: FoundationAccess removeContainer  <foundationGuid> <name> - rem",
+  "Usage: FoundationAccess list <foundationGuid> - lists the names and as",
+  "Usage: FoundationAccess test <foundationGuid> - lists your permissions",
+  "ABTEST is now: %s",
+  "Request server information...",
+  "logging",
+  "Usage:",
+  " /chatwindow logging <true/false/1/0> - toggles local file logging for",
+  "You need to have a message to broadcast.  Usage: /<bcast|broadcast|zon",
+  "You need to have a message to broadcast.  Usage: /<worldbroadcast|wbca",
+  "You need to have a message to broadcast.  Usage: /<universebroadcast|u",
+  "none",
+  "spectator",
+  "moderator",
+  "Unable to find player %s",
+  "You do not have permission for the goto command",
+  "teleport",
+  "You do not have permission for the teleport command",
+  "You do not have permission for the broadcast command",
+  "You do not have permission for the kick command",
+  "You do not have permission for the observer command\n"
+ ]
+}

@@ -24,7 +24,7 @@ window.TextureLayers=(()=>{
     <div class="tl-title"><b>${esc(l.name)}</b><small>${esc(src)} · ${esc(FILTERS.find(f=>f[0]===l.blend)?.[1]||l.blend)} · ${Math.round((l.opacity??1)*100)}%</small></div>
     <button class="icon sm" data-act="up" title="Move up" ${index===0?'disabled':''}>↑</button><button class="icon sm" data-act="down" title="Move down" ${index===count-1?'disabled':''}>↓</button>
     <button class="icon sm" data-act="vis" title="${l.visible===false?'Show':'Hide'}">${l.visible===false?'○':'◉'}</button><button class="icon sm danger" data-act="del" title="Remove">✕</button></div>
-   <label class="tl-row">Texture<span class="tl-tex"><select data-k="name">${t.upload?'<option selected>uploaded image</option>':''}${options(t.upload?null:t.name)}</select><button class="sm" data-act="upload">Upload…</button></span></label>
+   <label class="tl-row">Texture<span class="tl-tex"><select data-k="name">${t.upload?'<option selected>uploaded image</option>':t.name?'':'<option value="" selected>Choose a texture…</option>'}${options(t.upload?null:t.name)}</select><button class="sm" data-act="upload">Upload…</button></span></label>
    <label class="tl-row">Filter<select data-k="blend">${FILTERS.map(([v,n])=>`<option value="${v}" ${v===l.blend?'selected':''}>${n}</option>`).join('')}</select></label>
    ${slider('opacity','Opacity',0,100,1,Math.round((l.opacity??1)*100),'%')}
    ${slider('repeat','Scale',0.5,32,0.5,t.repeat??4,'×')}
@@ -64,7 +64,7 @@ window.TextureLayers=(()=>{
   if(b.dataset.part!==undefined&&id){const l=s.list().find(x=>x.id===id);let parts=new Set(l.texfill.parts||[]);if(b.dataset.part==='all')parts=new Set();else{const n=+b.dataset.part;parts.has(n)?parts.delete(n):parts.add(n);}
    return run(()=>s.update(id,{parts:[...parts].sort((a,b)=>a-b)}));}
   const act=b.dataset.act;
-  if(act==='add')return run(async()=>{await s.add({name:q('tl-pick').value});});
+  if(act==='add')return run(async()=>{if(!q('tl-pick').value)throw Error('Choose a texture to add first.');await s.add({name:q('tl-pick').value});});
   if(act==='add-upload')return run(async()=>{const f=await pickFile();if(f)await s.add({upload:f.upload,label:f.label,blend:'normal',opacity:1});});
   if(!id)return;
   if(act==='del')return run(()=>s.remove(id));
@@ -76,6 +76,7 @@ window.TextureLayers=(()=>{
  box.addEventListener('input',e=>{const k=e.target.dataset.k,o=k&&e.target.closest('.tl-row')?.querySelector(`[data-o="${k}"]`);if(o)o.textContent=e.target.value+({opacity:'%',repeat:'×',rotation:'°',hue:'°'}[k]||'%');});
  box.addEventListener('change',e=>{const el=e.target,k=el.dataset.k,id=el.closest('[data-id]')?.dataset.id;if(!k||!id)return;const s=api();
   const v=k==='opacity'?+el.value/100:['repeat','rotation','hue','saturation','brightness','contrast'].includes(k)?+el.value:el.value;
+  if(k==='name'&&!v)return;
   run(()=>s.update(id,k==='name'?{texture:v,upload:null,label:v}:{[k]:v}));});
  // keep in step with the skin, its material and edits made in the Layers tab
  let last='';setInterval(()=>{if(typeof cur==='undefined'||!cur||box.contains(document.activeElement))return;const s=api();if(!s)return;

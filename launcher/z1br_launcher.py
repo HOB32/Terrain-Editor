@@ -80,7 +80,9 @@ DEFAULTS = {
     ],
     # Empty MONGO_URL = h1z1-server solo mode. SERVER_GAME_MODE overrides the zone's
     # config.yaml (server.gameMode); battle royale makes it answer as KotK/Z1BR.
-    "env": {"MONGO_URL": "", "WORLD_ID": "1", "SERVER_GAME_MODE": "BATTLE_ROYALE"},
+    # Z1BR_TIME_OF_DAY: every zone (menu LoginZone and the training world) holds this clock,
+    # static ("HH:MM"; "season" lets the installed season set it, "off" runs config.yaml's cycle).
+    "env": {"MONGO_URL": "", "WORLD_ID": "1", "SERVER_GAME_MODE": "BATTLE_ROYALE", "Z1BR_TIME_OF_DAY": "13:00"},
     "ready_timeout": 60,
     # Start launcher/z1br_debug.py with the game: "" off, "watch" (read-only live values),
     # "attach" (crash reports + debug output; add probes with debugger_args).

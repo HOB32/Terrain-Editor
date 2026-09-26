@@ -1137,6 +1137,19 @@ class SkinMaker:
     FINISH_CODE = ('skin_finish.py', 'skin_layers.py', 'asset_studio/paintmask.py', 'asset_studio/native_textures.py',
                    'asset_studio/appearance.py', 'asset_studio/tint_projection.py', 'weapon_mesh.py', 'dds_encode.py')
 
+    _CODE_DIGESTS = {}
+
+    @classmethod
+    def _code_digest(cls, path):
+        """sha1 of a source file, remembered while its size and time stay the same."""
+        stat = path.stat()
+        known = cls._CODE_DIGESTS.get(str(path))
+        if known and known[0] == (stat.st_size, stat.st_mtime_ns):
+            return known[1]
+        digest = hashlib.sha1(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:16]
+        cls._CODE_DIGESTS[str(path)] = ((stat.st_size, stat.st_mtime_ns), digest)
+        return digest
+
     def cached_finish(self, skin):
         """compile_finish, kept on disk per draft.
 
@@ -1146,7 +1159,9 @@ class SkinMaker:
         comes from and the code that compiles it, so that is the key."""
         from skin_finish import compile_finish
         here = Path(__file__).resolve().parent
-        code = '|'.join(f'{name}:{(here / name).stat().st_mtime_ns}' for name in self.FINISH_CODE if (here / name).exists())
+        # By content, not modification time: a save, a OneDrive sync or a checkout that changes
+        # nothing used to throw every cached finish away, and the next build recompiled them all.
+        code = '|'.join(f'{name}:{self._code_digest(here / name)}' for name in self.FINISH_CODE if (here / name).exists())
         source = skin.get('actor_source') or 'client'
         try:
             root = str(self.studio_for_source(source).packs.root)

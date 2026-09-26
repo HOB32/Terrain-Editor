@@ -45,7 +45,8 @@ window.SkinStudio=(()=>{
  function status(text,error=false){q('ss-status').textContent=text;q('ss-status').classList.toggle('error',error);window.msg?.(text,error?'err':'');}
  function fail(e){status(e.message||String(e),true);}
  function remember(){history.push(JSON.stringify(cur.layer_documents||{}));if(history.length>16)history.shift();future=[];}
- function changed(){q('ss-status').classList.remove('error');q('ss-status').textContent='Unsaved changes · Save keeps this layer stack.';renderLayers();render().catch(fail);}
+ function changed(){q('ss-status').classList.remove('error');q('ss-status').textContent='Unsaved changes · Save keeps this layer stack.';renderLayers();render().catch(fail);for(const f of hooks)try{f();}catch(e){console.warn(e);}}
+ const hooks=[];   // LayerFX: re-derive the animation mask whenever the stack changes
  function pushLayer(l){const d=requireDoc();if(d.layers.length>=32)throw Error('A material supports up to 32 layers.');remember();const i=d.layers.findIndex(r=>r.id===active);const boundary=d.layers.findIndex(r=>r.after_paint);d.layers.splice(l.after_paint?d.layers.length:Math.min(i<0?d.layers.length:i+1,boundary<0?d.layers.length:boundary),0,l);active=l.id;changed();}
  async function readyDocument(){if(busy)throw Error('Wait for the material to finish loading.');if(!doc())await init();return requireDoc();}
  async function newPaintLayer(){const d=await readyDocument();pushLayer({id:crypto.randomUUID(),name:'Layer '+(d.layers.length+1),kind:'paint',color:'#ffffff',opacity:1,blend:'normal',visible:true,image:make(d.width,d.height).toDataURL()});q('ss-tool').value='paint';status('Transparent layer added. Paint on the UV map, or select a part to limit your strokes.');}
@@ -57,7 +58,7 @@ window.SkinStudio=(()=>{
  const workerURL=URL.createObjectURL(new Blob(['('+workerComposite.toString()+')()'],{type:'text/javascript'}));
  async function flatten(d){
   const original=await pixels(d.base),post=d.layers.filter(l=>l.after_paint),ordinary=d.layers.filter(l=>!l.after_paint);
-  async function composite(base,rows){const layers=[];for(const l of rows){if(l.visible===false)continue;layers.push({visible:true,blend:l.blend,opacity:l.opacity??1,image:l.image?new Uint8ClampedArray((await pixels(l.image)).data):null,mask:l.mask?new Uint8ClampedArray((await pixels(l.mask)).data):null,solid:[1,3,5].map(i=>parseInt((l.color||'#ffffff').slice(i,i+2),16)).concat(255)});}return new Promise((resolve,reject)=>{const worker=new Worker(workerURL);worker.onmessage=e=>{worker.terminate();e.data.error?reject(Error(e.data.error)):resolve(e.data);};worker.onerror=e=>{worker.terminate();reject(Error(e.message));};worker.postMessage({base:new Uint8ClampedArray(base),layers});});}
+  async function composite(base,rows){const layers=[];for(const l of rows){if(l.visible===false||l.kind==='animation')continue;/* the animation plays over the colour map; it is not a pixel layer */layers.push({visible:true,blend:l.blend,opacity:l.opacity??1,image:l.image?new Uint8ClampedArray((await pixels(l.image)).data):null,mask:l.mask?new Uint8ClampedArray((await pixels(l.mask)).data):null,solid:[1,3,5].map(i=>parseInt((l.color||'#ffffff').slice(i,i+2),16)).concat(255)});}return new Promise((resolve,reject)=>{const worker=new Worker(workerURL);worker.onmessage=e=>{worker.terminate();e.data.error?reject(Error(e.data.error)):resolve(e.data);};worker.onerror=e=>{worker.terminate();reject(Error(e.message));};worker.postMessage({base:new Uint8ClampedArray(base),layers});});}
   let out=await composite(original.data,ordinary);
   if(post.length){
    if(cur.region_colors?.some(r=>r?.on)){
@@ -71,22 +72,24 @@ window.SkinStudio=(()=>{
  }
 
  async function render(){const n=++renderToken,d=doc();if(!d){canvas=null;V.restoreLayerColors?.((model?.meshTextures||[]).flatMap((r,i)=>r.color?.toLowerCase()===material?[i]:[]));draw();return;}const c=await flatten(d);if(n!==renderToken||d!==doc()||busy)return;canvas=c;const ids=(model.meshTextures||[]).flatMap((m,i)=>m.color?.toLowerCase()===material?[i]:[]);V.setLayerColor(ids,c,d.layers.some(l=>l.after_paint));draw();}
+ const KIND_NAME={gradient:'Gradient',pattern:'Pattern',animation:'Animation',texture:'Texture',decal:'Decal',colormap:'Colour map',paint:'Paint'},BLEND_NAME={normal:'Normal',multiply:'Multiply',overlay:'Overlay',screen:'Screen',darken:'Darken',lighten:'Lighten',softlight:'Soft light',difference:'Difference'};
+ const KIND_ICON={gradient:'◐',pattern:'▦',animation:'✦',texture:'▤',decal:'◈',colormap:'◧'},KIND_TITLE={colormap:'Colour map (_C) over the base',gradient:'Gradient fill',pattern:'Pattern fill',animation:'Animated finish (plays where the layers above are transparent)',texture:'Tiled texture',decal:'Decal on model'};
  function renderLayers(){
   q('ss-flow').checked=!!cur?.flow_together;
   const d=doc(),l=layer(),usable=!!d&&!busy;
   q('sm').classList.toggle('ss-has-layers',!!d);
-  q('ss-uvhint').textContent=d?'Paint on the UV map · select a part or pen area to restrict strokes · Space-drag pans':'Click + New layer to prepare the original texture and begin';
+  q('ss-uvhint').textContent=d?'Paint on the UV map · select a part or pen area to restrict strokes · Space-drag pans':'Click + Add layer to prepare the original texture and begin';
   q('ss-count').textContent=d?d.layers.length+' / 32':'';
   const corrections=(cur?.region_colors||[]).filter(r=>r?.on).length;
   q('ss-corrections').hidden=!d||!corrections;
   q('ss-corrections').innerHTML=corrections?'<b>'+corrections+' part corrections preserved</b><small>Preserved under decals and above ordinary texture layers. Your original paint is still editable.</small><button id="ss-edit-corrections">Edit part colours</button>':'';
   if(q('ss-edit-corrections'))q('ss-edit-corrections').onclick=()=>{q('ss-legacy-paint').open=true;q('ss-tool').value='patch';q('ss-legacy-paint').scrollIntoView({block:'nearest'});};
   q('ss-layers').setAttribute('aria-busy',String(busy));
-  q('ss-layers').innerHTML=d?d.layers.slice().reverse().map(r=>`<div class="ss-layer ${r.id===active?'active':''}" draggable="${!busy}" data-row="${esc(r.id)}"><button data-visible="${esc(r.id)}" aria-label="${r.visible!==false?'Hide':'Show'} ${esc(r.name)}" aria-pressed="${r.visible!==false}">${r.visible!==false?'◉':'○'}</button><button data-layer="${esc(r.id)}" aria-pressed="${r.id===active}" class="ss-layer-select"><canvas width="36" height="36" data-thumb="${esc(r.id)}" aria-hidden="true"></canvas><span>${esc(r.name)}<small>${esc(r.blend||'normal')} · ${Math.round((r.opacity??1)*100)}%${r.mask?' · masked':''}${r.after_paint?' · over corrections':''}</small></span></button><span class="ss-kind" title="${r.image?'Pixel layer':'Colour fill'}">${r.image?'▧':'■'}</span></div>`).join('')+'<div class="ss-layer ss-background"><span aria-hidden="true">▣</span><span>Original texture<small>Locked base · '+d.width+' × '+d.height+'</small></span></div>':'<div class="ss-empty">Add a transparent layer to paint, a colour fill, or an image. Your original texture stays untouched underneath.</div>';
+  q('ss-layers').innerHTML=d?d.layers.slice().reverse().map(r=>`<div class="ss-layer ${r.id===active?'active':''}" draggable="${!busy}" data-row="${esc(r.id)}"><button data-visible="${esc(r.id)}" aria-label="${r.visible!==false?'Hide':'Show'} ${esc(r.name)}" aria-pressed="${r.visible!==false}">${r.visible!==false?'◉':'○'}</button><button data-layer="${esc(r.id)}" aria-pressed="${r.id===active}" class="ss-layer-select"><canvas width="36" height="36" data-thumb="${esc(r.id)}" aria-hidden="true"></canvas><span>${esc(r.name)}<small>${esc(KIND_NAME[r.kind]||(r.image?'Pixels':'Colour'))} · ${esc(BLEND_NAME[r.blend||'normal']||r.blend)} · ${Math.round((r.opacity??1)*100)}%${r.mask?' · masked':''}</small></span></button><span class="ss-kind" title="${KIND_TITLE[r.kind]||(r.image?'Pixel layer':'Colour fill')}">${KIND_ICON[r.kind]||(r.image?'▧':'■')}</span></div>`).join('')+'<div class="ss-layer ss-background"><span aria-hidden="true">▣</span><span>Original texture<small>Locked base · '+d.width+' × '+d.height+'</small></span></div>':'<div class="ss-empty">Add a transparent layer to paint, a colour fill, or an image. Your original texture stays untouched underneath.</div>';
   q('ss-layers').querySelectorAll('[data-layer]').forEach(b=>{b.onclick=()=>{if(busy)return;active=b.dataset.layer;renderLayers();};b.ondblclick=()=>{active=b.dataset.layer;renderLayers();q('ss-layername').focus();q('ss-layername').select();};});
   q('ss-layers').querySelectorAll('[data-visible]').forEach(b=>b.onclick=()=>{if(busy||d!==doc())return;remember();const r=d.layers.find(r=>r.id===b.dataset.visible);r.visible=r.visible===false;changed();});
   q('ss-layers').querySelectorAll('[data-row]').forEach(row=>{row.ondragstart=e=>{if(busy){e.preventDefault();return;}draggedLayer=row.dataset.row;e.dataTransfer.setData('text/plain',draggedLayer);e.dataTransfer.effectAllowed='move';};row.ondragover=e=>{if(draggedLayer&&!busy){e.preventDefault();row.classList.add('ss-drop');}};row.ondragleave=()=>row.classList.remove('ss-drop');row.ondrop=e=>{e.preventDefault();row.classList.remove('ss-drop');if(d===doc()&&draggedLayer){try{reorder(draggedLayer,row.dataset.row);}catch(ex){fail(ex);}}draggedLayer=null;};row.ondragend=()=>{draggedLayer=null;q('ss-layers').querySelectorAll('.ss-drop').forEach(r=>r.classList.remove('ss-drop'));};});
-  q('ss-layers').querySelectorAll('[data-thumb]').forEach(c=>{const r=d.layers.find(l=>l.id===c.dataset.thumb),ctx=c.getContext('2d');if(r.image)img(r.image).then(im=>{if(c.isConnected)ctx.drawImage(im,0,0,36,36);}).catch(()=>{});else{ctx.fillStyle=r.color||'#ffffff';ctx.fillRect(0,0,36,36);}});
+  q('ss-layers').querySelectorAll('[data-thumb]').forEach(c=>{const r=d.layers.find(l=>l.id===c.dataset.thumb),ctx=c.getContext('2d');if(r.kind==='animation'){const g=ctx.createLinearGradient(0,0,36,36);g.addColorStop(0,'#3a1d6e');g.addColorStop(.5,'#e0569a');g.addColorStop(1,'#f0b429');ctx.fillStyle=g;ctx.fillRect(0,0,36,36);ctx.fillStyle='#fff';ctx.font='20px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',18,19);}else if(r.image)img(r.image).then(im=>{if(c.isConnected)ctx.drawImage(im,0,0,36,36);}).catch(()=>{});else{ctx.fillStyle=r.color||'#ffffff';ctx.fillRect(0,0,36,36);}});
   q('ss-layerprops').hidden=!l;q('ss-quickprops').hidden=!l;
   for(const id of ['ss-new','ss-fill','ss-image','ss-decal-filebtn'])q(id).disabled=busy||!model||(d?.layers.length>=32);
   for(const id of ['ss-png','ss-json'])q(id).disabled=!usable;
@@ -129,7 +132,7 @@ window.SkinStudio=(()=>{
  partMap=null;const mask=m.customIndex||m.indexMap||m.textures.paintmask;if(mask){try{let loaded;if(mask.startsWith('data:'))loaded=await pixels(mask);else{const response=await fetch('/api/skin/raw?name='+encodeURIComponent(mask)+'&max=2048&source='+encodeURIComponent(assetSource||'client'));if(!response.ok)throw Error('Cannot load '+mask);const decoded=decodeDDS(await response.arrayBuffer());loaded={width:decoded.w,height:decoded.h,data:decoded.data};}if(epoch!==loadEpoch||draft!==cur)return;partMap=loaded;}catch(e){status('Part mask unavailable: '+e.message,true);}}
  if(epoch!==loadEpoch||draft!==cur)return;
  for(const name of Object.keys(cur.native_import?{}:cur.layer_documents||{})){if(!names.some(n=>n.toLowerCase()===name))continue;const c=await flatten(cur.layer_documents[name]);if(epoch!==loadEpoch||draft!==cur)return;V.setLayerColor(m.meshTextures.flatMap((r,i)=>r.color?.toLowerCase()===name?[i]:[]),c,cur.layer_documents[name].layers.some(l=>l.after_paint));}
- window.HelmetControls?.refresh();busy=false;if(!layer())active=doc()?.layers.at(-1)?.id||null;renderLayers();await render();if(epoch!==loadEpoch||draft!==cur)return;isolate();const warning=m.appearanceNotes?.find(n=>n.includes('covers no texels')||n.includes('not reproduced'));if(warning&&!doc())status(warning,true);else if(partMap||!mask)status(doc()?'Choose a layer to edit, or add a new layer.':'Click + New layer to start painting over the original texture.');}
+ window.HelmetControls?.refresh();busy=false;if(!layer())active=doc()?.layers.at(-1)?.id||null;renderLayers();await render();if(epoch!==loadEpoch||draft!==cur)return;isolate();const warning=m.appearanceNotes?.find(n=>n.includes('covers no texels')||n.includes('not reproduced'));if(warning&&!doc())status(warning,true);else if(partMap||!mask)status(doc()?'Choose a layer to edit, or add a new layer.':'Click + Add layer to start painting over the original texture.');}
  function isolate(){V.S.visibleMeshes=q('ss-isolate').checked?model?.meshTextures.flatMap((r,i)=>r.color?.toLowerCase()===material?[i]:[]):null;}
  function layout(){const w=cv.clientWidth,h=cv.clientHeight;const d=doc(),tw=d?.width||1024,th=d?.height||1024;const scale=Math.min((w-35)/tw,(h-40)/th)*zoom;return {w,h,tw,th,scale,x:(w-tw*scale)/2+pan[0],y:(h-th*scale)/2+pan[1]};}
  function coord(e){const box=cv.getBoundingClientRect(),f=layout();return {x:(e.clientX-box.left-f.x)/f.scale,y:(e.clientY-box.top-f.y)/f.scale};}
@@ -297,9 +300,11 @@ window.SkinStudio=(()=>{
   for(let y=0;y<h;y++){const row=Math.min(partMap.height-1,Math.floor((y+.5)*partMap.height/h))*partMap.width;for(let x=0;x<w;x++){const at=(row+Math.min(partMap.width-1,Math.floor((x+.5)*partMap.width/w)))*4;
    const id=model.indexMap?p[at]+256*p[at+1]:[0,1,2].find(k=>p[at+k]>127)+1;if(want.has(id-1))out.data[(y*w+x)*4+3]=255;}}
   ctx.putImageData(out,0,0);return c;}
- function texSourceURL(t){if(t.upload)return t.upload;const custom=(cur.custom_textures||[]).find(c=>c.name===t.name);return custom?customPreview(custom):texUrl(t.name,1024);}
+ function texSourceURL(t){if(t.upload)return t.upload;if(!t.name)return null;const custom=(cur.custom_textures||[]).find(c=>c.name===t.name);return custom?customPreview(custom):texUrl(t.name,1024);}
  async function renderTexLayer(l){
-  const d=requireDoc(),t=l.texfill,im=await img(texSourceURL(t));
+  const d=requireDoc(),t=l.texfill,url=texSourceURL(t);
+  if(!url){const c=make(d.width,d.height);l.image=c.toDataURL();return;}   // no texture chosen yet: an empty layer
+  const im=await img(url);
   // colour adjustments are applied to the tile, then it repeats across the UV map
   const tile=make(im.width,im.height),tc=tile.getContext('2d');tc.filter=`hue-rotate(${+t.hue||0}deg) saturate(${t.saturation??100}%) brightness(${t.brightness??100}%) contrast(${t.contrast??100}%)`;tc.drawImage(im,0,0);
   const c=make(d.width,d.height),ctx=c.getContext('2d'),pat=ctx.createPattern(tile,'repeat'),s=d.width/Math.max(.25,+t.repeat||4)/tile.width;
@@ -311,8 +316,8 @@ window.SkinStudio=(()=>{
   list:()=>texLayers(),
   async add(opts={}){const d=await readyDocument();if(texLayers().length>=TEX_LIMIT)throw Error(`Up to ${TEX_LIMIT} texture layers per material.`);
    const l={id:crypto.randomUUID(),name:'Texture '+(texLayers().length+1),kind:'texture',after_paint:true,visible:true,blend:opts.blend||'normal',opacity:opts.opacity??1,color:'#ffffff',
-    texfill:{name:opts.name||null,upload:opts.upload||null,label:opts.label||opts.name||'Texture',repeat:opts.repeat||4,rotation:0,hue:0,saturation:100,brightness:100,contrast:100,parts:opts.parts||[]}};
-   status('Tiling the texture across the model…');await renderTexLayer(l);if(d!==doc())throw Error('Skin changed; add the texture again.');pushLayer(l);status(`${l.name} added: ${l.blend} at ${Math.round(l.opacity*100)}%.`);return l.id;},
+    texfill:{name:opts.name||(opts.upload?null:(typeof B!=='undefined'&&B.textures?.[0])||null),upload:opts.upload||null,label:opts.label||opts.name||'Texture',repeat:opts.repeat||4,rotation:0,hue:0,saturation:100,brightness:100,contrast:100,parts:opts.parts||[]}};
+   status('Tiling the texture across the model…');await renderTexLayer(l);if(d!==doc())throw Error('Skin changed; add the texture again.');pushLayer(l);status(l.texfill.name||l.texfill.upload?`${l.name} added: ${l.blend} at ${Math.round(l.opacity*100)}%.`:`${l.name} added. Choose its texture in the Texture list.`);return l.id;},
   async update(id,patch){const d=requireDoc(),l=d.layers.find(x=>x.id===id);if(!l?.texfill)return;remember();
    // `texture` is the tiled texture's name; `title` renames the layer itself
    const {blend,opacity,visible,title,texture,...fill}=patch;if(blend)l.blend=blend;if(opacity!=null)l.opacity=+opacity;if(visible!=null)l.visible=!!visible;if(title)l.name=title;if(texture!==undefined)fill.name=texture;
@@ -320,7 +325,11 @@ window.SkinStudio=(()=>{
   remove(id){const d=requireDoc();remember();d.layers=d.layers.filter(l=>l.id!==id);if(active===id)active=d.layers.at(-1)?.id||null;changed();},
   move(id,delta){const d=requireDoc(),i=d.layers.findIndex(l=>l.id===id),j=i+delta;if(i<0||j<0||j>=d.layers.length||!d.layers[j].after_paint)return;remember();[d.layers[i],d.layers[j]]=[d.layers[j],d.layers[i]];changed();},
  };
- return {texLayers:texApi,prepareTool,refreshCorrections(){renderLayers();if(doc()?.layers.some(l=>l.after_paint))render().catch(fail);},dropDecal,modelLoaded,beginLoad,loadFailed,draftSaved,flatten,blend,draw,init,getModel:()=>model,selectPart:part};
+ // For LayerFX (gradient, pattern and animation layers): the document and the editing primitives.
+ const layerApi={doc,layer,material:()=>material,busy:()=>busy,model:()=>model,partMap:()=>partMap,
+  select(id){active=id;renderLayers();},pushLayer,changed,remember,readyDocument,partMask,img,pixels,make,
+  selection:()=>selection,onChange:f=>hooks.push(f),status,fail};
+ return {layers:layerApi,texLayers:texApi,prepareTool,refreshCorrections(){renderLayers();if(doc()?.layers.some(l=>l.after_paint))render().catch(fail);},dropDecal,modelLoaded,beginLoad,loadFailed,draftSaved,flatten,blend,draw,init,getModel:()=>model,selectPart:part};
 })();
 
 // WRAITH HELMET CONTROLS

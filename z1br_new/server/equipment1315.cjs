@@ -25,7 +25,7 @@ function starterAttachments(character) {
   const hair=hairAttachment(character);
   return hair?[...models,{slot:27,model:hair}]:models;
 }
-function writeAttachment(w,{slot,model,item=0,group=0}) {
+function writeAttachment(w,{slot,model,item=0,group=0,effect=0}) {
   // BR1315 0x140e140a0: four strings, SIX uint32s, a list of appearance record ids, flag.
   //
   // The sixth u32 (struct +0x194) is the SHADER_PARAMETER_GROUP_ID, and it is what colours the
@@ -39,8 +39,14 @@ function writeAttachment(w,{slot,model,item=0,group=0}) {
   // u32 count then bare u32s, no per-element struct). Left empty on purpose: with it empty the
   // client uses the model name and group we send, which keeps the server in control of which
   // actor is worn - a forked custom skin depends on that.
+  //
+  // The first three u32s follow ClientProtocol_1080's attachmentSchema - tintId, compositeEffectId,
+  // effectId - which 1315 keeps in front of slot/item and extends with the group. effectId is the
+  // model's material effect: h1emu sends the item's EFFECT_ID there, and the 2016 data uses it for
+  // the animated weapon skins (Infernal shotgun 16, Golden sniper 21, Bliss 1362, Blizzard 1364).
+  // It carries a skin's animation into the zone, where the menu's conversion table is not read.
   w.string(model).string('Default').string('Default').string('#');
-  for(const value of [0,0,0,slot,item,group])w.uint32(value);
+  for(const value of [0,0,effect,slot,item,group])w.uint32(value);
   w.uint32(0).byte(false);
 }
 function equipment(character,held,worn) {

@@ -155,7 +155,9 @@ def _store(key, entry, images, image_set, mappings, effects, icons, provenance, 
 
 
 def _effect_ids(entry):
-    return [entry['material_effect_id']] + [r['material_effect_id'] for r in entry.get('region_effects', [])]
+    # An animated effect is optional: a skin without one lists no effect ids.
+    ids = [entry.get('material_effect_id')] + [r.get('material_effect_id') for r in entry.get('region_effects') or []]
+    return [i for i in ids if i]
 
 
 def import_build(root, only=None):
@@ -185,9 +187,13 @@ def import_build(root, only=None):
     registry, keys = load_registry(), []
     sha = hashlib.sha256(archive.read_bytes()).hexdigest()
     for entry in manifest:
-        key = entry.get('material_effect_name', '')
+        # The key is the effect name when the skin has an animated effect; without one (an effect
+        # is optional) it is made from the skin's name, the same rule skin_manager.entry_key uses.
+        key = entry.get('material_effect_name') or ''
         if not re.fullmatch(r'Skin_Custom_[A-Za-z0-9_]{1,80}', key):
-            raise ValueError('Custom skin needs a Skin_Custom_* effect name as its key')
+            slug = re.sub(r'[^A-Za-z0-9]', '', (entry.get('name') or '').strip())[:60] or 'Skin'
+            key = f"Skin_Custom_{slug}_{hashlib.sha1((entry.get('name') or '').strip().encode()).hexdigest()[:12]}"
+            entry = dict(entry, material_effect_name=key, material_effect_id=0)
         mappings = [r for r in tables['ImageSetMappings.txt'] if int(r['IMAGE_SET_ID']) == entry['image_set_id']]
         image_ids = {int(r['IMAGE_ID']) for r in mappings}
         images = [r for r in tables['Images.txt'] if int(r['ID']) in image_ids]
@@ -281,8 +287,26 @@ def skins():
                                                  for r, c in sorted(override.items())]
         result.append({'key': key, 'ids': ids, 'record': record, 'folder': folder,
                        'effectMap': effect_map, 'imageMap': image_map,
-                       'effects': list(ET.fromstring((folder / 'effects.xml').read_bytes()))})
+                       'effects': game_masks(list(ET.fromstring((folder / 'effects.xml').read_bytes())))})
     return result
+
+
+# Masks the Skin Maker drew in UV space (Finish_*_Animation.dds, AnimMask_*). The game samples a
+# finish mask at the model's projected position, not its UVs (Character.fxo Multiscroll, decoded
+# 2026-09-25): with the zero scale these carry, every pixel reads the texel at (0,0) - black - and
+# the animation vanishes. Skins exported before skin_finish stopped making them (older .zips) still
+# have them, so they are swapped for the whole-model mask here, when the skin goes into the game.
+UV_MASK = re.compile(r'^(Finish_[0-9a-f]{12}_Animation|AnimMask_\w+)\.dds$', re.I)
+
+
+def game_masks(effects):
+    for effect in effects:
+        values = {p.get('name'): p for p in effect.iter('Parameter')}
+        mask, scale = values.get('maskTexture'), values.get('maskScaleOffset')
+        flat = scale is None or all(abs(float(v)) < 1e-6 for v in scale.get('value', '0').split()[:2])
+        if mask is not None and UV_MASK.match(mask.get('value', '')) and flat:
+            mask.set('value', 'White_Mask.dds')
+    return effects
 
 
 def _model_key(model):

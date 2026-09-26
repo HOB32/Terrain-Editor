@@ -36,7 +36,10 @@ function attach(soe,protocol,log,authenticated,{resumeReady=false}={}) {
     }
     // The client re-requests the game clock until it is answered (14-byte 1b packet).
     if(payload.length===14&&payload[0]===0x1b) {
-      send(require('./world1315.cjs').gameTimeSync());
+      // The same zone clock as at login (the season's night in its zone, else the time of day).
+      const mode=authenticated.get?.(client)?.worldMode||(process.env.Z1BR_WORLD==='combat'?'combat':'lobby');
+      // a moderator's time (Moderator Menu dragger) holds until they change it again
+      send(require('./modmenu1315.cjs').clockOverride(client)||require('./world1315.cjs').clockFor({mode}));
       if(!session.synced){session.synced=true;log(JSON.stringify({event:'world-time-synced'}));}
     }
     // Observed BR1315 completion is 02 <bool> on reliable channel 0.

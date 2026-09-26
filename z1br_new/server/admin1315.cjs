@@ -27,7 +27,8 @@ const number=(text,min,max)=>{const value=Number(text);return Number.isFinite(va
 
 const COMMANDS={
   help:{usage:'/help',about:'list admin commands',run:({reply})=>{
-    for(const [name,{usage,about}] of Object.entries(COMMANDS))reply(`${usage} - ${about}`);}},
+    for(const [name,{usage,about}] of Object.entries(COMMANDS))reply(`${usage} - ${about}`);
+    for(const {usage,about} of Object.values(require('./modmenu1315.cjs').CHAT))reply(`${usage}${about?' - '+about:''}`,[245,165,36,255]);}},
   admin:{usage:'/admin',about:'show admin status',run:({reply,character,mode})=>
     reply(`${character.name}: local ADMIN (account owner), zone mode ${mode}.`)},
   speed:{usage:'/speed <1-40>',about:'run speed in m/s (default 5.5)',run:({args,send,reply})=>{
@@ -55,7 +56,9 @@ const COMMANDS={
     reply(`Added ${count} rounds of .223, 7.62x39, 12 gauge and .44.`);}},
   loadout:{usage:'/loadout',about:'re-issue the spawn loadout',run:({send,reply,character})=>{
     for(const [,packet] of weapons.packets(character).slice(1))send(packet);reply('Spawn loadout re-issued.');}},
-  say:{usage:'/say <text>',about:'server broadcast test',run:({args,reply})=>reply(`[SERVER] ${args.join(' ')}`,[120,200,255,255])}
+  say:{usage:'/say <text>',about:'server broadcast test',run:({args,reply})=>reply(`[SERVER] ${args.join(' ')}`,[120,200,255,255])},
+  modmenu:{usage:'/modmenu',about:'open the Moderator Menu (admins and moderators; F10 in game)',
+    run:({client,reply})=>require('./modmenu1315.cjs').openFor(client,reply)}
 };
 const BY_HASH=new Map();
 for(const name of Object.keys(COMMANDS))for(const form of [name,name.toUpperCase(),`/${name}`])BY_HASH.set(flhash(form),name);
@@ -97,13 +100,19 @@ function attach(soe,protocol,log,authenticated,{defaultMode}={}) {
     const send=value=>soe.sendAppData(client,protocol.pack_tunnel_data_packet_for_client(value,0));
     const reply=(message,colour)=>send(chatText(message,colour));
     let session=sessions.get(client);if(!session){session={serial:0};sessions.set(client,session);}
+    // Moderator Menu commands (/menu, /tp, /time, /spawn, ...) live in modmenu1315.cjs
+    const menu=require('./modmenu1315.cjs');
+    if(!input.name&&input.hash!==undefined)input.name=menu.nameForHash(input.hash);
     const command=COMMANDS[input.name];
+    if(!command&&input.name&&menu.chat(client,input.name,input.args,reply)){
+      log(JSON.stringify({event:'admin-command',name:input.name,args:input.args,via:'modmenu'}));return;
+    }
     if(!command){
       if(input.hash!==undefined)log(JSON.stringify({event:'admin-unknown-hash',hash:input.hash,args:input.args}));
       else reply(`Unknown command "${input.name}". Try /help.`);
       return;
     }
-    try{command.run({args:input.args,send,reply,character,session,mode:character.worldMode||defaultMode||'lobby'});
+    try{command.run({args:input.args,send,reply,character,session,client,mode:character.worldMode||defaultMode||'lobby'});
       log(JSON.stringify({event:'admin-command',name:input.name,args:input.args}));
     }catch(error){reply(`Command failed: ${error.message}`);log(JSON.stringify({event:'admin-error',name:input.name,message:error.message}));}
   };

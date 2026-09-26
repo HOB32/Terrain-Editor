@@ -1,0 +1,5161 @@
+{
+ "client": "steam1315",
+ "generated": "2026-09-26",
+ "source": "static RE of H1Z1.unpacked.exe",
+ "notes": [
+  "Lua 5.1; luaL_openlibs then load/loadfile/dofile are cleared (0x140fa72f5-0x140fa734d); loadstring, io, os, require, debug stay.",
+  "Scripts run from client\\UI\\ScriptsBase.bin (precompiled, the scripts.txt order); the exe reads no Lua from the packs.",
+  "Ui.IsAdminClient() always returns false in this build; Ui.LaunchBrowser ignores its arguments.",
+  "Under the new UI (usenewui=1) the old Lua windows (Main.gfx, InGameBrowser.gfx, Console.gfx) are absent, so ASInvoke/Browser.Create have nothing to draw into.",
+  "BindCommandToLua (0x140fa0e30) registers a client command; with arguments the exe runs `if _G[[[args]]]~=nil then func(args) else func([[args]]) end` (0x37a1700 / 0x37a1730).",
+  "ExecuteScript 18 07 (handler 0x141775629) calls Lua function A:B with numbers only (0x1400bc12f)."
+ ],
+ "tables": [
+  {
+   "table": "globals",
+   "registration_rva": "0x37a0750",
+   "functions": [
+    {
+     "name": "print",
+     "va": "0x1400af146"
+    },
+    {
+     "name": "clear",
+     "va": "0x1400e9689"
+    },
+    {
+     "name": "createNewModule",
+     "va": "0x14007f9af"
+    },
+    {
+     "name": "createNewWindow",
+     "va": "0x14007fbf8"
+    },
+    {
+     "name": "BindCommandToLua",
+     "va": "0x140095ed0"
+    },
+    {
+     "name": "setIsModalUp",
+     "va": "0x14006fc3f"
+    },
+    {
+     "name": "getIsModalUp",
+     "va": "0x140045a70"
+    },
+    {
+     "name": "SetModalResult",
+     "va": "0x140012a53"
+    },
+    {
+     "name": "getModalResult",
+     "va": "0x140011243"
+    },
+    {
+     "name": "guiListen",
+     "va": "0x1400b3386"
+    },
+    {
+     "name": "guiInitModule",
+     "va": "0x1400ced8e"
+    },
+    {
+     "name": "guiReset",
+     "va": "0x14005fe7f"
+    },
+    {
+     "name": "guiParseSetupFile",
+     "va": "0x14000c89c"
+    },
+    {
+     "name": "guiConsumeItem",
+     "va": "0x140016acc"
+    },
+    {
+     "name": "guiUnloadWeapon",
+     "va": "0x1400db1d3"
+    },
+    {
+     "name": "guiDropItem",
+     "va": "0x140056398"
+    },
+    {
+     "name": "guiSalvageItem",
+     "va": "0x1400cc9b2"
+    },
+    {
+     "name": "luaYield",
+     "va": "0x14002334e"
+    },
+    {
+     "name": "luaCreateCoroutine",
+     "va": "0x1400c36f0"
+    }
+   ]
+  },
+  {
+   "table": "GfxMovie",
+   "registration_rva": "0x3884b70",
+   "functions": [
+    {
+     "name": "FlagForGC",
+     "va": "0x1400b6a7c"
+    },
+    {
+     "name": "UpdateUIShader",
+     "va": "0x140100456"
+    },
+    {
+     "name": "GetUIShader",
+     "va": "0x1400e1a60"
+    },
+    {
+     "name": "SetMovieVisible",
+     "va": "0x14009e03f"
+    },
+    {
+     "name": "RequestIME",
+     "va": "0x14001aa0a"
+    },
+    {
+     "name": "RequestPendingEvents",
+     "va": "0x140088c26"
+    }
+   ]
+  },
+  {
+   "table": "Cinematic",
+   "registration_rva": "0x38f3620",
+   "functions": [
+    {
+     "name": "Start",
+     "va": "0x140080cfb"
+    },
+    {
+     "name": "End",
+     "va": "0x1400bf8de"
+    },
+    {
+     "name": "LookAt",
+     "va": "0x140011a40"
+    },
+    {
+     "name": "PlayerLookAtLoc",
+     "va": "0x14003c0e7"
+    },
+    {
+     "name": "PlayerLookAtGuid",
+     "va": "0x14003e63f"
+    },
+    {
+     "name": "GuidLookAtGuid",
+     "va": "0x1400d69f3"
+    },
+    {
+     "name": "GuidLookAtLoc",
+     "va": "0x1400c1292"
+    },
+    {
+     "name": "LocLookAtGuid",
+     "va": "0x14006ffc3"
+    },
+    {
+     "name": "LocLookAtLoc",
+     "va": "0x1400be010"
+    }
+   ]
+  },
+  {
+   "table": "ClaimScreen",
+   "registration_rva": "0x38f38a0",
+   "functions": [
+    {
+     "name": "StartClaim",
+     "va": "0x1400a8882"
+    },
+    {
+     "name": "AddClaimItem",
+     "va": "0x1400c102b"
+    },
+    {
+     "name": "FinishClaim",
+     "va": "0x1400a1384"
+    },
+    {
+     "name": "GetLastClaimItemNow",
+     "va": "0x1400aaa47"
+    },
+    {
+     "name": "SelectClaimItem",
+     "va": "0x14006843f"
+    }
+   ]
+  },
+  {
+   "table": "DsTable",
+   "registration_rva": "0x38f39a0",
+   "functions": [
+    {
+     "name": "Find",
+     "va": "0x14009941d"
+    },
+    {
+     "name": "GetColumnCount",
+     "va": "0x1400faea2"
+    },
+    {
+     "name": "GetColumnName",
+     "va": "0x1400578a1"
+    },
+    {
+     "name": "GetRowCount",
+     "va": "0x1400fccc5"
+    },
+    {
+     "name": "GetData",
+     "va": "0x14006acc6"
+    },
+    {
+     "name": "FindRow",
+     "va": "0x1400ea197"
+    },
+    {
+     "name": "SearchFilter",
+     "va": "0x1400f0772"
+    },
+    {
+     "name": "EnableScriptEvents",
+     "va": "0x140071dbe"
+    },
+    {
+     "name": "DisableScriptEvents",
+     "va": "0x1400693ad"
+    },
+    {
+     "name": "Serialize",
+     "va": "0x1400b1734"
+    }
+   ]
+  },
+  {
+   "table": "DsTable",
+   "registration_rva": "0x38f3a50",
+   "functions": [
+    {
+     "name": "__gc",
+     "va": "0x14000e2d2"
+    },
+    {
+     "name": "__tostring",
+     "va": "0x1400753d8"
+    }
+   ]
+  },
+  {
+   "table": "Browser",
+   "registration_rva": "0x38f3ef0",
+   "functions": [
+    {
+     "name": "Create",
+     "va": "0x140037317"
+    },
+    {
+     "name": "Destroy",
+     "va": "0x14003c7bd"
+    },
+    {
+     "name": "IsUrlLoading",
+     "va": "0x1400f6d34"
+    },
+    {
+     "name": "LoadUrl",
+     "va": "0x1400075b8"
+    },
+    {
+     "name": "ReLoadAuthedUrl",
+     "va": "0x14003a427"
+    },
+    {
+     "name": "GetCurrentUrl",
+     "va": "0x14004654c"
+    },
+    {
+     "name": "CanGoBack",
+     "va": "0x14001f0d2"
+    },
+    {
+     "name": "CanGoForward",
+     "va": "0x1400c9ca8"
+    },
+    {
+     "name": "Back",
+     "va": "0x1400bb22f"
+    },
+    {
+     "name": "Forward",
+     "va": "0x14005c685"
+    },
+    {
+     "name": "Refresh",
+     "va": "0x140096d8a"
+    },
+    {
+     "name": "Stop",
+     "va": "0x14007e92e"
+    },
+    {
+     "name": "EnableRendering",
+     "va": "0x140025f31"
+    },
+    {
+     "name": "EnableRenderOnPageLoad",
+     "va": "0x140100451"
+    },
+    {
+     "name": "SetRenderSize",
+     "va": "0x14009aea3"
+    },
+    {
+     "name": "DidSelectPopupMenuItem",
+     "va": "0x140046137"
+    },
+    {
+     "name": "DidCancelPopupMenu",
+     "va": "0x14003cc1d"
+    },
+    {
+     "name": "OpenGalleryWithTags",
+     "va": "0x140035cd3"
+    },
+    {
+     "name": "OpenRegistrationExternally",
+     "va": "0x14009ebbb"
+    },
+    {
+     "name": "OnMouseEvent",
+     "va": "0x14008c6be"
+    },
+    {
+     "name": "OnKeyEvent",
+     "va": "0x14007a798"
+    },
+    {
+     "name": "OnFocusEvent",
+     "va": "0x14005c662"
+    },
+    {
+     "name": "OnHide",
+     "va": "0x1400cc99e"
+    },
+    {
+     "name": "OnShow",
+     "va": "0x140005bd2"
+    }
+   ]
+  },
+  {
+   "table": "GfxCtrl",
+   "registration_rva": "0x38f4340",
+   "functions": [
+    {
+     "name": "Find",
+     "va": "0x14005655f"
+    },
+    {
+     "name": "Invoke",
+     "va": "0x1400f488b"
+    },
+    {
+     "name": "Reset",
+     "va": "0x1400b960a"
+    },
+    {
+     "name": "ShowLog",
+     "va": "0x1400978c0"
+    },
+    {
+     "name": "Show",
+     "va": "0x1400683e0"
+    },
+    {
+     "name": "Hide",
+     "va": "0x1400a1271"
+    },
+    {
+     "name": "HideNow",
+     "va": "0x1400ea3b8"
+    },
+    {
+     "name": "SetProperty",
+     "va": "0x140067620"
+    },
+    {
+     "name": "GetProperty",
+     "va": "0x140076413"
+    },
+    {
+     "name": "Create",
+     "va": "0x140046303"
+    },
+    {
+     "name": "Load",
+     "va": "0x1400d70d3"
+    },
+    {
+     "name": "Unload",
+     "va": "0x14008d4f6"
+    },
+    {
+     "name": "SetFocus",
+     "va": "0x14005fadd"
+    },
+    {
+     "name": "SetLimitAdvance",
+     "va": "0x1400a5c22"
+    }
+   ]
+  },
+  {
+   "table": "GfxCtrl",
+   "registration_rva": "0x38f4430",
+   "functions": [
+    {
+     "name": "__gc",
+     "va": "0x140043266"
+    },
+    {
+     "name": "__tostring",
+     "va": "0x1400ce9bf"
+    }
+   ]
+  },
+  {
+   "table": "EquipScreen",
+   "registration_rva": "0x38f4740",
+   "functions": [
+    {
+     "name": "Populate",
+     "va": "0x1400161b2"
+    },
+    {
+     "name": "SelectJob",
+     "va": "0x1400cab3f"
+    },
+    {
+     "name": "EquipItem",
+     "va": "0x140024546"
+    },
+    {
+     "name": "EquipItemGroup",
+     "va": "0x1400e7569"
+    },
+    {
+     "name": "GetItemPreviewType",
+     "va": "0x14001bced"
+    },
+    {
+     "name": "PreviewEquipItemByGuid",
+     "va": "0x140033037"
+    },
+    {
+     "name": "PreviewEquipItemById",
+     "va": "0x1400a0993"
+    },
+    {
+     "name": "ClearPreviewEquipItem",
+     "va": "0x140015e24"
+    },
+    {
+     "name": "GetItemEquippableState",
+     "va": "0x14008812c"
+    },
+    {
+     "name": "CanPreviewItem",
+     "va": "0x1400843c4"
+    },
+    {
+     "name": "GetBundlePreviewType",
+     "va": "0x140073a56"
+    },
+    {
+     "name": "PreviewEquipBundleById",
+     "va": "0x1400ab06e"
+    },
+    {
+     "name": "ClearPreviewEquipBundle",
+     "va": "0x140030dd7"
+    },
+    {
+     "name": "GetBundleEquippableState",
+     "va": "0x1400353af"
+    },
+    {
+     "name": "CanPreviewBundle",
+     "va": "0x1400a0ab0"
+    },
+    {
+     "name": "InitCustomizationData",
+     "va": "0x14005b091"
+    },
+    {
+     "name": "UseStyleCard",
+     "va": "0x14002c6a1"
+    },
+    {
+     "name": "UseStyleCardByItemId",
+     "va": "0x1400b81a1"
+    },
+    {
+     "name": "PreviewStyleCard",
+     "va": "0x1400a6d7a"
+    },
+    {
+     "name": "ClearPreviewStyleCard",
+     "va": "0x140005d58"
+    },
+    {
+     "name": "ApplyStyleCardChanges",
+     "va": "0x1400c4de8"
+    },
+    {
+     "name": "GetMaxItemsPurchasable",
+     "va": "0x1400a860c"
+    },
+    {
+     "name": "GetMaxBundlesPurchasable",
+     "va": "0x140029ba4"
+    },
+    {
+     "name": "SelectVehicle",
+     "va": "0x1400cfd2e"
+    },
+    {
+     "name": "EquipVehicleItem",
+     "va": "0x1400e5e8f"
+    },
+    {
+     "name": "RemoveVehicleItem",
+     "va": "0x1400ccac5"
+    },
+    {
+     "name": "SetVehicleTypeFilter",
+     "va": "0x1400bc279"
+    }
+   ]
+  },
+  {
+   "table": "Guild",
+   "registration_rva": "0x38f4d10",
+   "functions": [
+    {
+     "name": "Create",
+     "va": "0x1400e854f"
+    },
+    {
+     "name": "Disband",
+     "va": "0x1400ccd9a"
+    },
+    {
+     "name": "Rename",
+     "va": "0x14003305f"
+    },
+    {
+     "name": "SetTag",
+     "va": "0x14002f5a9"
+    },
+    {
+     "name": "Invite",
+     "va": "0x14006a230"
+    },
+    {
+     "name": "InviteReply",
+     "va": "0x14004cf05"
+    },
+    {
+     "name": "InviteRevoke",
+     "va": "0x1400d10ed"
+    },
+    {
+     "name": "Petition",
+     "va": "0x140071a0d"
+    },
+    {
+     "name": "PetitionReply",
+     "va": "0x140096c18"
+    },
+    {
+     "name": "PetitionRevoke",
+     "va": "0x140074dbb"
+    },
+    {
+     "name": "ChangeMemberRank",
+     "va": "0x14004ad95"
+    },
+    {
+     "name": "SetMotd",
+     "va": "0x1400a0f33"
+    },
+    {
+     "name": "Kick",
+     "va": "0x1400b80e3"
+    },
+    {
+     "name": "Quit",
+     "va": "0x1400daecc"
+    },
+    {
+     "name": "CanCreateGuild",
+     "va": "0x140046e2a"
+    },
+    {
+     "name": "Select",
+     "va": "0x1400670bc"
+    },
+    {
+     "name": "RankSetName",
+     "va": "0x1400d026a"
+    },
+    {
+     "name": "RankAddPermission",
+     "va": "0x1400547e1"
+    },
+    {
+     "name": "RankRemovePermission",
+     "va": "0x140011365"
+    },
+    {
+     "name": "SetGuildAppData",
+     "va": "0x1400e1d85"
+    },
+    {
+     "name": "SetGuildPublic",
+     "va": "0x14001ddb8"
+    },
+    {
+     "name": "SearchGuilds",
+     "va": "0x14003ab61"
+    }
+   ]
+  },
+  {
+   "table": "GroupScreen",
+   "registration_rva": "0x38f5700",
+   "functions": [
+    {
+     "name": "DepartGroup",
+     "va": "0x1400b1cd9"
+    },
+    {
+     "name": "RemovePlayerFromGroup",
+     "va": "0x14006f5ff"
+    },
+    {
+     "name": "RemovePlayerFromGroupByGuid",
+     "va": "0x1400a5ef2"
+    },
+    {
+     "name": "SetChangingJob",
+     "va": "0x1400e57a5"
+    }
+   ]
+  },
+  {
+   "table": "JobScreen",
+   "registration_rva": "0x38f5800",
+   "functions": [
+    {
+     "name": "PopulateJobList",
+     "va": "0x1400897ac"
+    },
+    {
+     "name": "SelectJob",
+     "va": "0x1400ea895"
+    },
+    {
+     "name": "PopulateJobInfo",
+     "va": "0x1400692ea"
+    },
+    {
+     "name": "PurchaseAbility",
+     "va": "0x1400ac24d"
+    },
+    {
+     "name": "GetJobCount",
+     "va": "0x140063a93"
+    }
+   ]
+  },
+  {
+   "table": "MerchantSell",
+   "registration_rva": "0x38f5900",
+   "functions": [
+    {
+     "name": "Populate",
+     "va": "0x1400124ef"
+    },
+    {
+     "name": "BuyFromMerchant",
+     "va": "0x14002184b"
+    },
+    {
+     "name": "Close",
+     "va": "0x14006affa"
+    }
+   ]
+  },
+  {
+   "table": "MerchantBuy",
+   "registration_rva": "0x38f5940",
+   "functions": [
+    {
+     "name": "Populate",
+     "va": "0x14000516e"
+    },
+    {
+     "name": "SellToMerchant",
+     "va": "0x1400c06ee"
+    },
+    {
+     "name": "SelectInventoryCategory",
+     "va": "0x1400f3170"
+    }
+   ]
+  },
+  {
+   "table": "QuestScreen",
+   "registration_rva": "0x38f5a60",
+   "functions": [
+    {
+     "name": "AcceptQuest",
+     "va": "0x140023709"
+    },
+    {
+     "name": "DeclineQuest",
+     "va": "0x14003175f"
+    },
+    {
+     "name": "SelectQuest",
+     "va": "0x140099418"
+    },
+    {
+     "name": "AbandonQuest",
+     "va": "0x1400f3c8d"
+    },
+    {
+     "name": "SelectQuestInHelper",
+     "va": "0x14005b055"
+    },
+    {
+     "name": "EndQuest",
+     "va": "0x1400172b0"
+    },
+    {
+     "name": "GetSelectedQuest",
+     "va": "0x14003a0f3"
+    },
+    {
+     "name": "SetAutoSwitchSelectedQuest",
+     "va": "0x140015dd4"
+    },
+    {
+     "name": "GetAutoSwitchSelectedQuest",
+     "va": "0x140046079"
+    },
+    {
+     "name": "GetQuestLimit",
+     "va": "0x140072a8e"
+    }
+   ]
+  },
+  {
+   "table": "Trade",
+   "registration_rva": "0x38f5cb0",
+   "functions": [
+    {
+     "name": "RejectInvite",
+     "va": "0x14005943f"
+    },
+    {
+     "name": "Accept",
+     "va": "0x14001b95a"
+    },
+    {
+     "name": "Cancel",
+     "va": "0x140022782"
+    },
+    {
+     "name": "OfferItems",
+     "va": "0x140099328"
+    },
+    {
+     "name": "OfferCoins",
+     "va": "0x1400b217a"
+    },
+    {
+     "name": "GetPartnerGuid",
+     "va": "0x14006e0d3"
+    },
+    {
+     "name": "GetPartnerName",
+     "va": "0x140043905"
+    },
+    {
+     "name": "GetPartnerCoinOffer",
+     "va": "0x1400fb9fb"
+    },
+    {
+     "name": "SelectInventoryCategory",
+     "va": "0x14003173c"
+    }
+   ]
+  },
+  {
+   "table": "DsTreeNode",
+   "registration_rva": "0x38f5e70",
+   "functions": [
+    {
+     "name": "GetText",
+     "va": "0x1400937a2"
+    },
+    {
+     "name": "GetBitmapIndex",
+     "va": "0x14006a84d"
+    },
+    {
+     "name": "GetDataCount",
+     "va": "0x14001ec1d"
+    },
+    {
+     "name": "GetDataName",
+     "va": "0x1400a0dbc"
+    },
+    {
+     "name": "GetData",
+     "va": "0x1400da0e4"
+    },
+    {
+     "name": "GetChildCount",
+     "va": "0x1400f4b60"
+    },
+    {
+     "name": "GetChildNode",
+     "va": "0x140071e6d"
+    },
+    {
+     "name": "GetParentNode",
+     "va": "0x140062508"
+    }
+   ]
+  },
+  {
+   "table": "DsTreeNode",
+   "registration_rva": "0x38f5f00",
+   "functions": [
+    {
+     "name": "__gc",
+     "va": "0x1400bbcca"
+    },
+    {
+     "name": "__tostring",
+     "va": "0x14006bd2e"
+    }
+   ]
+  },
+  {
+   "table": "DsTree",
+   "registration_rva": "0x38f5f30",
+   "functions": [
+    {
+     "name": "Find",
+     "va": "0x140046001"
+    },
+    {
+     "name": "GetRootNode",
+     "va": "0x1400049f3"
+    },
+    {
+     "name": "EnableScriptEvents",
+     "va": "0x14002a329"
+    },
+    {
+     "name": "DisableScriptEvents",
+     "va": "0x1400f2d6f"
+    }
+   ]
+  },
+  {
+   "table": "DsTree",
+   "registration_rva": "0x38f5f80",
+   "functions": [
+    {
+     "name": "__gc",
+     "va": "0x1400f335a"
+    },
+    {
+     "name": "__tostring",
+     "va": "0x140038e60"
+    }
+   ]
+  },
+  {
+   "table": "Ui",
+   "registration_rva": "0x38f61f0",
+   "functions": [
+    {
+     "name": "GetName",
+     "va": "0x14004b4b6"
+    },
+    {
+     "name": "SetTheme",
+     "va": "0x1400d3154"
+    },
+    {
+     "name": "SetClickToMove",
+     "va": "0x14002f54a"
+    },
+    {
+     "name": "GetClickToMove",
+     "va": "0x1400e4d14"
+    },
+    {
+     "name": "TakeMeToPointOfInterest",
+     "va": "0x140056582"
+    },
+    {
+     "name": "TakeMeToObjective",
+     "va": "0x1400f3747"
+    },
+    {
+     "name": "SetAutoCamera",
+     "va": "0x140039798"
+    },
+    {
+     "name": "GetAutoCamera",
+     "va": "0x140076224"
+    },
+    {
+     "name": "UpdateContinentBattleInfo",
+     "va": "0x140005358"
+    },
+    {
+     "name": "UpdateServerPopulationInfo",
+     "va": "0x14003bd36"
+    },
+    {
+     "name": "UpdateRewardBuffInfo",
+     "va": "0x14001f1d1"
+    },
+    {
+     "name": "SetTooltipColumnCount",
+     "va": "0x1400dfac1"
+    },
+    {
+     "name": "SetTooltipColumn",
+     "va": "0x14007f2b1"
+    },
+    {
+     "name": "GetString",
+     "va": "0x140096f0b"
+    },
+    {
+     "name": "GetStringById",
+     "va": "0x1400b721a"
+    },
+    {
+     "name": "FormatNumber",
+     "va": "0x1400f2e9b"
+    },
+    {
+     "name": "Translate",
+     "va": "0x140088f78"
+    },
+    {
+     "name": "StringToUpper",
+     "va": "0x14005dbb1"
+    },
+    {
+     "name": "StringToLower",
+     "va": "0x1400d5391"
+    },
+    {
+     "name": "MakeHtmlSafe",
+     "va": "0x1400ff01a"
+    },
+    {
+     "name": "GetMouseInvert",
+     "va": "0x14003e1da"
+    },
+    {
+     "name": "SetMouseInvert",
+     "va": "0x140041b5f"
+    },
+    {
+     "name": "SetScale",
+     "va": "0x140044c92"
+    },
+    {
+     "name": "RadialMenuClicked",
+     "va": "0x14005e421"
+    },
+    {
+     "name": "RadialMenuClosed",
+     "va": "0x140016ce8"
+    },
+    {
+     "name": "RadialMenuOpened",
+     "va": "0x14007dbd7"
+    },
+    {
+     "name": "RadialMenuMouseOver",
+     "va": "0x14003c583"
+    },
+    {
+     "name": "RadialMenuMouseOut",
+     "va": "0x140041e8e"
+    },
+    {
+     "name": "GetPlayerGuid",
+     "va": "0x140002fc2"
+    },
+    {
+     "name": "GetPlayerLoc",
+     "va": "0x14003e252"
+    },
+    {
+     "name": "GetPlayerHeading",
+     "va": "0x140045a16"
+    },
+    {
+     "name": "GetCameraHeading",
+     "va": "0x14005363e"
+    },
+    {
+     "name": "GetPlayerScreenPos",
+     "va": "0x1400fde40"
+    },
+    {
+     "name": "LosPlayer",
+     "va": "0x140086782"
+    },
+    {
+     "name": "GetPlayerName",
+     "va": "0x14000d6b6"
+    },
+    {
+     "name": "GetPlayerProfileType",
+     "va": "0x1400a1ebf"
+    },
+    {
+     "name": "GetPlayerCoinCount",
+     "va": "0x140021a71"
+    },
+    {
+     "name": "GetFrameTime",
+     "va": "0x14000abe6"
+    },
+    {
+     "name": "SetHeadSize",
+     "va": "0x1400c2cb9"
+    },
+    {
+     "name": "GetMousePos",
+     "va": "0x14003642b"
+    },
+    {
+     "name": "Quit",
+     "va": "0x1400e6600"
+    },
+    {
+     "name": "Logout",
+     "va": "0x140036e62"
+    },
+    {
+     "name": "IsLoggedIn",
+     "va": "0x14007b643"
+    },
+    {
+     "name": "DoCommand",
+     "va": "0x140067d46"
+    },
+    {
+     "name": "SetMaximized",
+     "va": "0x1400dca65"
+    },
+    {
+     "name": "GetMaximized",
+     "va": "0x1400f7725"
+    },
+    {
+     "name": "UpdateMiniMap",
+     "va": "0x1400d3ae6"
+    },
+    {
+     "name": "GetFriendPositions",
+     "va": "0x1400d39f6"
+    },
+    {
+     "name": "GetItemCount",
+     "va": "0x1400735a1"
+    },
+    {
+     "name": "GetActiveProfileId",
+     "va": "0x140035341"
+    },
+    {
+     "name": "IsUnderage",
+     "va": "0x14007ec80"
+    },
+    {
+     "name": "IsMember",
+     "va": "0x1400422b2"
+    },
+    {
+     "name": "IsTrialMember",
+     "va": "0x1400c2c7d"
+    },
+    {
+     "name": "ShouldShowMemberNagScreen",
+     "va": "0x1400497ec"
+    },
+    {
+     "name": "IsAdminClient",
+     "va": "0x14004abc9"
+    },
+    {
+     "name": "GetPlayerKnockoutInfo",
+     "va": "0x1400280ba"
+    },
+    {
+     "name": "RequestPlayerPositions",
+     "va": "0x1400788cb"
+    },
+    {
+     "name": "GetGender",
+     "va": "0x14007c368"
+    },
+    {
+     "name": "GetRace",
+     "va": "0x1400e7ea1"
+    },
+    {
+     "name": "GetLoginCount",
+     "va": "0x140038efb"
+    },
+    {
+     "name": "PlayUiSound",
+     "va": "0x1400f6b9f"
+    },
+    {
+     "name": "SetMuteAll",
+     "va": "0x1400f051f"
+    },
+    {
+     "name": "GetMuteAll",
+     "va": "0x1400cfdb5"
+    },
+    {
+     "name": "SetUseLegacyAudio",
+     "va": "0x1400acbb2"
+    },
+    {
+     "name": "GetUseLegacyAudio",
+     "va": "0x14002ef50"
+    },
+    {
+     "name": "SetMasterVolume",
+     "va": "0x140028b7d"
+    },
+    {
+     "name": "GetMasterVolume",
+     "va": "0x1400075bd"
+    },
+    {
+     "name": "SetDialogVolume",
+     "va": "0x1400c97ad"
+    },
+    {
+     "name": "GetDialogVolume",
+     "va": "0x1400a4020"
+    },
+    {
+     "name": "SetUiVolume",
+     "va": "0x14001028f"
+    },
+    {
+     "name": "GetUiVolume",
+     "va": "0x140011603"
+    },
+    {
+     "name": "SetMusicVolume",
+     "va": "0x1400edd24"
+    },
+    {
+     "name": "GetMusicVolume",
+     "va": "0x14006fdbb"
+    },
+    {
+     "name": "SetGameVolume",
+     "va": "0x1400f186b"
+    },
+    {
+     "name": "GetGameVolume",
+     "va": "0x1400c2660"
+    },
+    {
+     "name": "SetMusicAmbientVolume",
+     "va": "0x140004cc8"
+    },
+    {
+     "name": "GetMusicAmbientVolume",
+     "va": "0x1400b3c05"
+    },
+    {
+     "name": "GetLastClickedScreenLocation",
+     "va": "0x1400863ae"
+    },
+    {
+     "name": "SetPanningRule",
+     "va": "0x140029a3c"
+    },
+    {
+     "name": "SetMovementEnabled",
+     "va": "0x140035ebd"
+    },
+    {
+     "name": "GetMovementEnabled",
+     "va": "0x14000fa8d"
+    },
+    {
+     "name": "SetKeyboardEnabled",
+     "va": "0x140081971"
+    },
+    {
+     "name": "GetKeyboardEnabled",
+     "va": "0x1400fc99b"
+    },
+    {
+     "name": "GetGameHour",
+     "va": "0x14007e5dc"
+    },
+    {
+     "name": "SetActiveProfile",
+     "va": "0x140026387"
+    },
+    {
+     "name": "CreateProfile",
+     "va": "0x14000771b"
+    },
+    {
+     "name": "SelectProfile",
+     "va": "0x1400c9b90"
+    },
+    {
+     "name": "DeleteProfile",
+     "va": "0x1400d2169"
+    },
+    {
+     "name": "CopyProfile",
+     "va": "0x14004c96f"
+    },
+    {
+     "name": "CopyActionSet",
+     "va": "0x1400ec898"
+    },
+    {
+     "name": "SaveAllProfiles",
+     "va": "0x1400b4709"
+    },
+    {
+     "name": "ClearActionTrigger",
+     "va": "0x1400c417c"
+    },
+    {
+     "name": "ReplaceActionTrigger",
+     "va": "0x1400256a3"
+    },
+    {
+     "name": "AddActionTrigger",
+     "va": "0x1400e2fa0"
+    },
+    {
+     "name": "TrapNextKey",
+     "va": "0x1400f9f1b"
+    },
+    {
+     "name": "GetTriggerForAction",
+     "va": "0x14004c974"
+    },
+    {
+     "name": "GetTriggerTextForAction",
+     "va": "0x140009ef3"
+    },
+    {
+     "name": "GetTriggerTypeForAction",
+     "va": "0x1400a8a8f"
+    },
+    {
+     "name": "ProcessChatCommand",
+     "va": "0x1400a6a0f"
+    },
+    {
+     "name": "ChatSetPreviousCommand",
+     "va": "0x1400fcf59"
+    },
+    {
+     "name": "ChatSetNextCommand",
+     "va": "0x140021751"
+    },
+    {
+     "name": "ChatTabCompletion",
+     "va": "0x140036692"
+    },
+    {
+     "name": "SetChatColorFgBgSz",
+     "va": "0x1400cbfad"
+    },
+    {
+     "name": "ChannelOn",
+     "va": "0x140015479"
+    },
+    {
+     "name": "ChannelOff",
+     "va": "0x1400663a1"
+    },
+    {
+     "name": "ClickedAbility",
+     "va": "0x14005f736"
+    },
+    {
+     "name": "TeleportToFriend",
+     "va": "0x1400a1ce4"
+    },
+    {
+     "name": "TeleportToPointOfInterest",
+     "va": "0x1400be06a"
+    },
+    {
+     "name": "TeleportToSafePoint",
+     "va": "0x14004fb1f"
+    },
+    {
+     "name": "RecipeStart",
+     "va": "0x14008513e"
+    },
+    {
+     "name": "OnBugReportUiSelectCategory",
+     "va": "0x140029aeb"
+    },
+    {
+     "name": "OnBugReportUiSubmit",
+     "va": "0x14008e3a6"
+    },
+    {
+     "name": "InGameStoreClosed",
+     "va": "0x1400896c1"
+    },
+    {
+     "name": "EnableAbilityTriggers",
+     "va": "0x140010721"
+    },
+    {
+     "name": "IsClientPaused",
+     "va": "0x1400abe10"
+    },
+    {
+     "name": "GetItemStatRow",
+     "va": "0x14005f9c5"
+    },
+    {
+     "name": "GetItemDefinitionStatRow",
+     "va": "0x1400b3f11"
+    },
+    {
+     "name": "GetAbilityDescription",
+     "va": "0x14009dabd"
+    },
+    {
+     "name": "RequestStripEffect",
+     "va": "0x1400325ab"
+    },
+    {
+     "name": "ClearItemNewFlag",
+     "va": "0x140075225"
+    },
+    {
+     "name": "SelectItemDefinition",
+     "va": "0x14003eb2b"
+    },
+    {
+     "name": "SelectItemDefinitionWeapon",
+     "va": "0x140083f91"
+    },
+    {
+     "name": "SelectItemForMarketplacePreview",
+     "va": "0x140043a81"
+    },
+    {
+     "name": "CameraLookAtSelf",
+     "va": "0x1400cb634"
+    },
+    {
+     "name": "CameraRestore",
+     "va": "0x140087682"
+    },
+    {
+     "name": "CameraRotateOnce",
+     "va": "0x14002f4cd"
+    },
+    {
+     "name": "SetDialogCameraOffset2D",
+     "va": "0x1400eb056"
+    },
+    {
+     "name": "SetCameraOffset2D",
+     "va": "0x14007ff90"
+    },
+    {
+     "name": "SetCameraDistance",
+     "va": "0x140049fc1"
+    },
+    {
+     "name": "SetMarketplaceCameraCenter2D",
+     "va": "0x14000ef66"
+    },
+    {
+     "name": "SetMarketplaceCameraZoom",
+     "va": "0x14008cda8"
+    },
+    {
+     "name": "ObscureScene",
+     "va": "0x140081a20"
+    },
+    {
+     "name": "EnableSceneInput",
+     "va": "0x14003a46d"
+    },
+    {
+     "name": "RequestPortrait",
+     "va": "0x1400d4027"
+    },
+    {
+     "name": "RequestHeadshot",
+     "va": "0x1400d4ce3"
+    },
+    {
+     "name": "RequestSelectTask",
+     "va": "0x14001a861"
+    },
+    {
+     "name": "SetWaypoint",
+     "va": "0x1400afa9c"
+    },
+    {
+     "name": "RemoveWaypoint",
+     "va": "0x140013129"
+    },
+    {
+     "name": "ClearWaypoints",
+     "va": "0x140080d50"
+    },
+    {
+     "name": "EnableHUDIndicators",
+     "va": "0x1400c9307"
+    },
+    {
+     "name": "DisableHUDIndicators",
+     "va": "0x140096c77"
+    },
+    {
+     "name": "ToggleHUDIndicators",
+     "va": "0x1400aaf29"
+    },
+    {
+     "name": "IsHUDIndicatorsEnabled",
+     "va": "0x140045624"
+    },
+    {
+     "name": "DialogSelect",
+     "va": "0x14001ea4c"
+    },
+    {
+     "name": "DialogEnd",
+     "va": "0x1400f27de"
+    },
+    {
+     "name": "SetQuestDialogActive",
+     "va": "0x14000bbcc"
+    },
+    {
+     "name": "PrintSwfFrameInfo",
+     "va": "0x14004d847"
+    },
+    {
+     "name": "NotificationStart",
+     "va": "0x1400cc5d4"
+    },
+    {
+     "name": "NotificationEnd",
+     "va": "0x1400c8d3f"
+    },
+    {
+     "name": "SetInteractionEnabled",
+     "va": "0x1400d26b4"
+    },
+    {
+     "name": "GetInteractionEnabled",
+     "va": "0x1400dca8d"
+    },
+    {
+     "name": "ProcessQuickChatCommand",
+     "va": "0x1400b41c3"
+    },
+    {
+     "name": "ProcessQuickGroupChatCommand",
+     "va": "0x1400a8edb"
+    },
+    {
+     "name": "ProcessQuickChatChannelCommand",
+     "va": "0x1400bba3b"
+    },
+    {
+     "name": "GetUserOptionsValue",
+     "va": "0x140069bc8"
+    },
+    {
+     "name": "SetUserOptionsValue",
+     "va": "0x14007b986"
+    },
+    {
+     "name": "ResetGraphicsOptionsToDefault",
+     "va": "0x1400f842c"
+    },
+    {
+     "name": "IsGraphicsAuto",
+     "va": "0x1400fb276"
+    },
+    {
+     "name": "SetRenderDistanceInPercent",
+     "va": "0x14006a80c"
+    },
+    {
+     "name": "GetRenderDistanceInPercent",
+     "va": "0x1400b2f26"
+    },
+    {
+     "name": "SetTextureQuality",
+     "va": "0x1400622a1"
+    },
+    {
+     "name": "GetTextureQuality",
+     "va": "0x1400ac248"
+    },
+    {
+     "name": "SetShadowQuality",
+     "va": "0x14007c7be"
+    },
+    {
+     "name": "GetShadowQuality",
+     "va": "0x140075243"
+    },
+    {
+     "name": "SetDynamicScale",
+     "va": "0x14004f363"
+    },
+    {
+     "name": "GetDynamicScale",
+     "va": "0x1400e6c04"
+    },
+    {
+     "name": "SetGamma",
+     "va": "0x14004bdfd"
+    },
+    {
+     "name": "GetGamma",
+     "va": "0x14002ef78"
+    },
+    {
+     "name": "SetFloraEnabled",
+     "va": "0x140013e71"
+    },
+    {
+     "name": "GetFloraEnabled",
+     "va": "0x140014a3d"
+    },
+    {
+     "name": "SaveUserOptions",
+     "va": "0x14005501a"
+    },
+    {
+     "name": "AddFriend",
+     "va": "0x14008fbbb"
+    },
+    {
+     "name": "AddFriendByGuid",
+     "va": "0x140011225"
+    },
+    {
+     "name": "RemoveFriend",
+     "va": "0x1400d2d5d"
+    },
+    {
+     "name": "TargetGroupMember",
+     "va": "0x140095930"
+    },
+    {
+     "name": "InviteToGroup",
+     "va": "0x140038aaa"
+    },
+    {
+     "name": "IgnorePlayer",
+     "va": "0x14001a61d"
+    },
+    {
+     "name": "IgnorePlayerByGuid",
+     "va": "0x1400a5b50"
+    },
+    {
+     "name": "StopIgnoringPlayer",
+     "va": "0x1400b48a3"
+    },
+    {
+     "name": "StopIgnoringPlayerByGuid",
+     "va": "0x1400608f7"
+    },
+    {
+     "name": "BlockPlayerByGuid",
+     "va": "0x1400e6a97"
+    },
+    {
+     "name": "UnblockPlayerByGuid",
+     "va": "0x1400c32b3"
+    },
+    {
+     "name": "AssignToItemActionBar",
+     "va": "0x1400af434"
+    },
+    {
+     "name": "ForceRevivePlayer",
+     "va": "0x14004c2b2"
+    },
+    {
+     "name": "QuickDeploy",
+     "va": "0x14008a800"
+    },
+    {
+     "name": "SpotPlayer",
+     "va": "0x1400640e2"
+    },
+    {
+     "name": "SpotPrimaryTarget",
+     "va": "0x1400efbe2"
+    },
+    {
+     "name": "StartTellByGuid",
+     "va": "0x1400d0729"
+    },
+    {
+     "name": "RequestRepairByGuid",
+     "va": "0x14005b343"
+    },
+    {
+     "name": "RequestTransportByGuid",
+     "va": "0x140038140"
+    },
+    {
+     "name": "RequestHealingByGuid",
+     "va": "0x1400ce8cf"
+    },
+    {
+     "name": "RequestAmmoByGuid",
+     "va": "0x140070ce3"
+    },
+    {
+     "name": "OfferRepairByGuid",
+     "va": "0x1400c84de"
+    },
+    {
+     "name": "OfferTransportByGuid",
+     "va": "0x1400a7612"
+    },
+    {
+     "name": "OfferHealingByGuid",
+     "va": "0x14008fc60"
+    },
+    {
+     "name": "OfferAmmoByGuid",
+     "va": "0x1400f7eb9"
+    },
+    {
+     "name": "ShowCursor",
+     "va": "0x14003181d"
+    },
+    {
+     "name": "HideCursor",
+     "va": "0x1400369fd"
+    },
+    {
+     "name": "SetCursor",
+     "va": "0x140003df5"
+    },
+    {
+     "name": "SetTooltipInventoryItem",
+     "va": "0x1400860fc"
+    },
+    {
+     "name": "SetTooltipAbilityItem",
+     "va": "0x1400d8a37"
+    },
+    {
+     "name": "SetTooltipJob",
+     "va": "0x140058995"
+    },
+    {
+     "name": "SetTooltipRecipe",
+     "va": "0x140037042"
+    },
+    {
+     "name": "SetTooltipAbility",
+     "va": "0x1400242cb"
+    },
+    {
+     "name": "SetTooltipItemDefinition",
+     "va": "0x14002cd59"
+    },
+    {
+     "name": "SetTooltipItemGroup",
+     "va": "0x140040070"
+    },
+    {
+     "name": "SetTooltipStoreBundle",
+     "va": "0x140097082"
+    },
+    {
+     "name": "SetTooltipClaimItem",
+     "va": "0x1400e68df"
+    },
+    {
+     "name": "SetItemAbility",
+     "va": "0x14007ba35"
+    },
+    {
+     "name": "LogDebug",
+     "va": "0x1400d5a1c"
+    },
+    {
+     "name": "LogInfo",
+     "va": "0x1400cc22d"
+    },
+    {
+     "name": "LogWarning",
+     "va": "0x1400f240f"
+    },
+    {
+     "name": "LogError",
+     "va": "0x1400582b0"
+    },
+    {
+     "name": "ShowChatBubble",
+     "va": "0x140092c85"
+    },
+    {
+     "name": "ShowLootText",
+     "va": "0x1400773d1"
+    },
+    {
+     "name": "GetClientLuaMetric",
+     "va": "0x1400ef683"
+    },
+    {
+     "name": "SetClientLuaMetric",
+     "va": "0x14009377a"
+    },
+    {
+     "name": "IncrementClientLuaMetric",
+     "va": "0x1400599ee"
+    },
+    {
+     "name": "GetLastGuiProcessTime",
+     "va": "0x1400aee67"
+    },
+    {
+     "name": "TriggerFirstTimeEvent",
+     "va": "0x14009225d"
+    },
+    {
+     "name": "StartClientTimer",
+     "va": "0x1400e724e"
+    },
+    {
+     "name": "KillClientTimer",
+     "va": "0x14007b602"
+    },
+    {
+     "name": "SetActiveVehicleProfile",
+     "va": "0x1400d90ea"
+    },
+    {
+     "name": "GetActiveVehicleProfile",
+     "va": "0x14000c40a"
+    },
+    {
+     "name": "GetActiveVehicleLoadout",
+     "va": "0x1400c1cf6"
+    },
+    {
+     "name": "GetActiveVehicleLoadoutType",
+     "va": "0x14000a51a"
+    },
+    {
+     "name": "EnableBreadcrumbs",
+     "va": "0x140032547"
+    },
+    {
+     "name": "StartBreadcrumbQuest",
+     "va": "0x14000e9da"
+    },
+    {
+     "name": "ShouldDrawDirectionIndicators",
+     "va": "0x140009cd2"
+    },
+    {
+     "name": "ReportAsOffensive",
+     "va": "0x14008b09d"
+    },
+    {
+     "name": "SetPreferredLanguage",
+     "va": "0x140025b12"
+    },
+    {
+     "name": "GetPreferredLanguage",
+     "va": "0x14006e826"
+    },
+    {
+     "name": "SetChatLanguage",
+     "va": "0x1400f8ff8"
+    },
+    {
+     "name": "GetChatLanguage",
+     "va": "0x1400bd6c9"
+    },
+    {
+     "name": "GetDayMonthYear",
+     "va": "0x14004c60e"
+    },
+    {
+     "name": "GetHourMinuteSecond",
+     "va": "0x14000ee0d"
+    },
+    {
+     "name": "GetDateString",
+     "va": "0x14003197b"
+    },
+    {
+     "name": "GetDayOfWeek",
+     "va": "0x1400d3316"
+    },
+    {
+     "name": "GetDateMonthYear",
+     "va": "0x14008f79c"
+    },
+    {
+     "name": "GetElapsedTimeString",
+     "va": "0x1400aaf65"
+    },
+    {
+     "name": "GetLocaleString",
+     "va": "0x1400faeb1"
+    },
+    {
+     "name": "StopInspecting",
+     "va": "0x14009412f"
+    },
+    {
+     "name": "SelectPlayerTitle",
+     "va": "0x1400e3c61"
+    },
+    {
+     "name": "DoClosestInteraction",
+     "va": "0x14001fe60"
+    },
+    {
+     "name": "RequestToJoinActivity",
+     "va": "0x1400e9dd7"
+    },
+    {
+     "name": "AddIdToActivityDatasource",
+     "va": "0x140049747"
+    },
+    {
+     "name": "RemoveIdFromActivityDatasource",
+     "va": "0x140025946"
+    },
+    {
+     "name": "ClearActivityDatasource",
+     "va": "0x140014592"
+    },
+    {
+     "name": "RemoveActivityDatasource",
+     "va": "0x1400395d1"
+    },
+    {
+     "name": "AddIdToScheduledActivityDatasource",
+     "va": "0x14008361d"
+    },
+    {
+     "name": "RemoveIdFromScheduledActivityDatasource",
+     "va": "0x1400a4bfb"
+    },
+    {
+     "name": "ClearScheduledActivityDatasource",
+     "va": "0x1400d4518"
+    },
+    {
+     "name": "RemoveScheduledActivityDatasource",
+     "va": "0x1400491c0"
+    },
+    {
+     "name": "ShowActivityPortalWindow",
+     "va": "0x14006734b"
+    },
+    {
+     "name": "GetTintGroupRow",
+     "va": "0x14000c626"
+    },
+    {
+     "name": "GetAutoRefuse",
+     "va": "0x14006ab81"
+    },
+    {
+     "name": "SetAutoRefuse",
+     "va": "0x140092d39"
+    },
+    {
+     "name": "LaunchBrowser",
+     "va": "0x14009efd5"
+    },
+    {
+     "name": "ConvertPathToNative",
+     "va": "0x1400c8f83"
+    },
+    {
+     "name": "IsFTEAllowed",
+     "va": "0x1400c9c76"
+    },
+    {
+     "name": "ToggleNpcHitpointBar",
+     "va": "0x1400d07f1"
+    },
+    {
+     "name": "IsNpcHitpointBar",
+     "va": "0x1400eb204"
+    },
+    {
+     "name": "FlagFavoriteEmote",
+     "va": "0x140062e68"
+    },
+    {
+     "name": "UnflagFavoriteEmote",
+     "va": "0x1400f55ce"
+    },
+    {
+     "name": "FlagRecentlyUsedEmote",
+     "va": "0x14007ad2e"
+    },
+    {
+     "name": "SetSelectedFacility",
+     "va": "0x1400a1e6a"
+    },
+    {
+     "name": "OnPoIHide",
+     "va": "0x1400f742d"
+    },
+    {
+     "name": "OnFirstTimeIntroFinished",
+     "va": "0x1400f2fcc"
+    },
+    {
+     "name": "SetWallOfData",
+     "va": "0x140025cf2"
+    },
+    {
+     "name": "DisableRendering",
+     "va": "0x14006cb1b"
+    },
+    {
+     "name": "EnableRendering",
+     "va": "0x1400b64fa"
+    },
+    {
+     "name": "IsRenderingDisabled",
+     "va": "0x1400ee1b1"
+    },
+    {
+     "name": "GetFramesPerSecond",
+     "va": "0x14008a085"
+    },
+    {
+     "name": "GetLatency",
+     "va": "0x1400bd04d"
+    },
+    {
+     "name": "DoesFileExist",
+     "va": "0x140066a72"
+    },
+    {
+     "name": "GetTipString",
+     "va": "0x1400fe2d7"
+    },
+    {
+     "name": "OpenSupportUrl",
+     "va": "0x1400f1fbe"
+    },
+    {
+     "name": "StartEmpEffect",
+     "va": "0x1400f21c1"
+    },
+    {
+     "name": "EndEmpEffect",
+     "va": "0x1400a6ae1"
+    },
+    {
+     "name": "OnPlayerFinalizeNameChange",
+     "va": "0x14003981a"
+    },
+    {
+     "name": "ValidatePlayerName",
+     "va": "0x1400ae39f"
+    },
+    {
+     "name": "GetBusinessEnvironment",
+     "va": "0x14000efa7"
+    },
+    {
+     "name": "GetGameSku",
+     "va": "0x140095804"
+    },
+    {
+     "name": "GetStringHashValue",
+     "va": "0x1400d04ea"
+    },
+    {
+     "name": "GetTintModePlayer",
+     "va": "0x140005ac9"
+    },
+    {
+     "name": "SetTintModePlayer",
+     "va": "0x14007d1c8"
+    },
+    {
+     "name": "GetTintModeFacility",
+     "va": "0x140096231"
+    },
+    {
+     "name": "SetTintModeFacility",
+     "va": "0x1400fbaa5"
+    },
+    {
+     "name": "GetRaidGroupColors",
+     "va": "0x140048059"
+    },
+    {
+     "name": "SetRaidGroupColor",
+     "va": "0x1400d8023"
+    },
+    {
+     "name": "GetFlagShowIndicatorNames",
+     "va": "0x1400e9a8a"
+    },
+    {
+     "name": "SetFlagShowIndicatorNames",
+     "va": "0x140050d76"
+    },
+    {
+     "name": "DeleteItem",
+     "va": "0x14007dfd8"
+    },
+    {
+     "name": "GetUiSettings",
+     "va": "0x140022070"
+    },
+    {
+     "name": "SetUiSettings",
+     "va": "0x1400eb7ef"
+    },
+    {
+     "name": "LockMouseCapture",
+     "va": "0x140061f6d"
+    },
+    {
+     "name": "UnlockMouseCapture",
+     "va": "0x14009f8d1"
+    },
+    {
+     "name": "SetGuiForeground",
+     "va": "0x1400c7688"
+    },
+    {
+     "name": "ShowScope",
+     "va": "0x1400ca94b"
+    },
+    {
+     "name": "HideScope",
+     "va": "0x1400cd7d6"
+    },
+    {
+     "name": "IsBattleRoyale",
+     "va": "0x1400c5e05"
+    },
+    {
+     "name": "IsTeamBattleRoyale",
+     "va": "0x140026f03"
+    },
+    {
+     "name": "IsDeathRace",
+     "va": "0x14005ff42"
+    },
+    {
+     "name": "IsAntidote",
+     "va": "0x1400d4748"
+    },
+    {
+     "name": "GetBattleRoyaleData",
+     "va": "0x1400c643b"
+    },
+    {
+     "name": "GetSafeZoneData",
+     "va": "0x1400e554d"
+    },
+    {
+     "name": "ReportLastDeath",
+     "va": "0x1400e3ab3"
+    },
+    {
+     "name": "SteamMessage",
+     "va": "0x14007e43d"
+    },
+    {
+     "name": "SteamProfile",
+     "va": "0x1400147db"
+    },
+    {
+     "name": "SteamMarketPlace",
+     "va": "0x1400a682f"
+    },
+    {
+     "name": "SteamStoreForSku",
+     "va": "0x1400da4fe"
+    },
+    {
+     "name": "SteamCreateLobby",
+     "va": "0x140097eb0"
+    },
+    {
+     "name": "SteamLeaveLobby",
+     "va": "0x14002fb53"
+    },
+    {
+     "name": "SteamInviteToLobby",
+     "va": "0x1400c409b"
+    },
+    {
+     "name": "SteamSendChatToLobby",
+     "va": "0x140017d05"
+    },
+    {
+     "name": "SteamSendStartGameMessage",
+     "va": "0x1400597b4"
+    },
+    {
+     "name": "SteamGetId",
+     "va": "0x140100041"
+    },
+    {
+     "name": "SteamIsEnabled",
+     "va": "0x14006eee8"
+    },
+    {
+     "name": "SaveUrlHint",
+     "va": "0x1400de5b8"
+    },
+    {
+     "name": "SpectatorGotoPlayer",
+     "va": "0x1400eb2a9"
+    },
+    {
+     "name": "SpectatorGotoLocation",
+     "va": "0x140051cda"
+    },
+    {
+     "name": "ConvertToSpectator",
+     "va": "0x1400ac103"
+    },
+    {
+     "name": "AutoFillTeam",
+     "va": "0x1400a9a3e"
+    }
+   ]
+  },
+  {
+   "table": "GameActionQueue",
+   "registration_rva": "0x38f9db0",
+   "functions": [
+    {
+     "name": "Respond",
+     "va": "0x140052e23"
+    },
+    {
+     "name": "Select",
+     "va": "0x1400879f7"
+    },
+    {
+     "name": "Remove",
+     "va": "0x14000c4c8"
+    }
+   ]
+  },
+  {
+   "table": "View",
+   "registration_rva": "0x38f9e50",
+   "functions": [
+    {
+     "name": "SetCameraDistance",
+     "va": "0x1400f2d3d"
+    },
+    {
+     "name": "SetCameraPitch",
+     "va": "0x14008ff94"
+    },
+    {
+     "name": "SetCameraHeading",
+     "va": "0x1400530da"
+    },
+    {
+     "name": "SetCameraFov",
+     "va": "0x1400b2729"
+    },
+    {
+     "name": "GetCameraDistance",
+     "va": "0x140037006"
+    },
+    {
+     "name": "GetCameraPitch",
+     "va": "0x1400664a5"
+    },
+    {
+     "name": "GetCameraHeading",
+     "va": "0x14003f6a7"
+    },
+    {
+     "name": "GetCameraFov",
+     "va": "0x1400853cd"
+    },
+    {
+     "name": "ZoomCamera",
+     "va": "0x14008228b"
+    }
+   ]
+  },
+  {
+   "table": "Achievement",
+   "registration_rva": "0x38f9fd0",
+   "functions": [
+    {
+     "name": "SelectAchievement",
+     "va": "0x1400f599d"
+    },
+    {
+     "name": "SelectCategory",
+     "va": "0x14007ecd5"
+    },
+    {
+     "name": "GetSelectedAchievement",
+     "va": "0x14004ad45"
+    },
+    {
+     "name": "SelectInspectAchievement",
+     "va": "0x1400c832b"
+    },
+    {
+     "name": "SelectInspectCategory",
+     "va": "0x1400e288e"
+    }
+   ]
+  },
+  {
+   "table": "Window",
+   "registration_rva": "0x38fa100",
+   "functions": [
+    {
+     "name": "GetPosition",
+     "va": "0x14000ce19"
+    },
+    {
+     "name": "SetPosition",
+     "va": "0x1400c0c2a"
+    },
+    {
+     "name": "GetSize",
+     "va": "0x1400e30ef"
+    },
+    {
+     "name": "SetSize",
+     "va": "0x1400938ab"
+    },
+    {
+     "name": "SetSizeScaled",
+     "va": "0x14001c869"
+    },
+    {
+     "name": "Find",
+     "va": "0x1400d45ef"
+    },
+    {
+     "name": "Close",
+     "va": "0x1400a87ba"
+    },
+    {
+     "name": "Hide",
+     "va": "0x140012f67"
+    },
+    {
+     "name": "Show",
+     "va": "0x1400f2cbb"
+    },
+    {
+     "name": "ShowModal",
+     "va": "0x1400673f5"
+    },
+    {
+     "name": "Center",
+     "va": "0x14001519f"
+    },
+    {
+     "name": "SetFocus",
+     "va": "0x140089ad1"
+    },
+    {
+     "name": "SetFocusToTopWindow",
+     "va": "0x1400310ed"
+    },
+    {
+     "name": "GetTopWindowCtrlName",
+     "va": "0x1400e3af9"
+    },
+    {
+     "name": "PostFocus",
+     "va": "0x1400931ee"
+    },
+    {
+     "name": "SetCaption",
+     "va": "0x1400a7b7b"
+    },
+    {
+     "name": "GetCanvasSize",
+     "va": "0x140015749"
+    },
+    {
+     "name": "MoveToFront",
+     "va": "0x14009f0b6"
+    },
+    {
+     "name": "SetProperty",
+     "va": "0x14001c60c"
+    },
+    {
+     "name": "GetProperty",
+     "va": "0x1400b1a54"
+    },
+    {
+     "name": "IsVisible",
+     "va": "0x1400b0c0d"
+    },
+    {
+     "name": "Create",
+     "va": "0x1400edc84"
+    },
+    {
+     "name": "SetHitTestType",
+     "va": "0x140041bb9"
+    },
+    {
+     "name": "GetHitTestType",
+     "va": "0x1400c79ad"
+    },
+    {
+     "name": "LoadMovie",
+     "va": "0x14002e438"
+    },
+    {
+     "name": "UnloadMovie",
+     "va": "0x1400b9c31"
+    },
+    {
+     "name": "SetKeyboardEnabled",
+     "va": "0x14000278e"
+    },
+    {
+     "name": "SetKeyboardCaptured",
+     "va": "0x1400e3a86"
+    },
+    {
+     "name": "SetMouseEnabled",
+     "va": "0x1400b10d6"
+    },
+    {
+     "name": "SetDesiredKeys",
+     "va": "0x1400050c4"
+    }
+   ]
+  },
+  {
+   "table": "Window",
+   "registration_rva": "0x38fa2f0",
+   "functions": [
+    {
+     "name": "__gc",
+     "va": "0x1400c6760"
+    },
+    {
+     "name": "__tostring",
+     "va": "0x1400073dd"
+    }
+   ]
+  },
+  {
+   "table": "WebBrowser",
+   "registration_rva": "0x38fa650",
+   "functions": [
+    {
+     "name": "BeginIMEDialog",
+     "va": "0x1400408d1"
+    },
+    {
+     "name": "ConfirmCompositionString",
+     "va": "0x1400712fb"
+    },
+    {
+     "name": "CancelCompositionString",
+     "va": "0x14007af9f"
+    }
+   ]
+  },
+  {
+   "table": "Respawn",
+   "registration_rva": "0x38fa720",
+   "functions": [
+    {
+     "name": "UpdateRespawnLocations",
+     "va": "0x1400fddfa"
+    },
+    {
+     "name": "Redeploy",
+     "va": "0x14003a18e"
+    },
+    {
+     "name": "Respawn",
+     "va": "0x1400cc1a6"
+    },
+    {
+     "name": "AcceptRevivalRequest",
+     "va": "0x14009b79f"
+    },
+    {
+     "name": "DeclineRevivalRequest",
+     "va": "0x1400d0e7c"
+    },
+    {
+     "name": "GetSquadRedeployTimer",
+     "va": "0x14003be8a"
+    },
+    {
+     "name": "SquadHotspotDeploy",
+     "va": "0x1400fdf35"
+    }
+   ]
+  },
+  {
+   "table": "Leaderboard",
+   "registration_rva": "0x38fa890",
+   "functions": [
+    {
+     "name": "GetFacilityLeaderboard",
+     "va": "0x1400c1a76"
+    },
+    {
+     "name": "GetLeaderboard",
+     "va": "0x1400f6690"
+    },
+    {
+     "name": "GetPlayerProfileStats",
+     "va": "0x1400f4142"
+    },
+    {
+     "name": "RequestTimeSeries",
+     "va": "0x14005f5ba"
+    }
+   ]
+  },
+  {
+   "table": "CharacterSelect",
+   "registration_rva": "0x38faaa0",
+   "functions": [
+    {
+     "name": "SetEmpire",
+     "va": "0x1400034a4"
+    },
+    {
+     "name": "SetGender",
+     "va": "0x14004c81b"
+    },
+    {
+     "name": "SetHeadType",
+     "va": "0x14005f358"
+    },
+    {
+     "name": "SetName",
+     "va": "0x14009a377"
+    },
+    {
+     "name": "SetServer",
+     "va": "0x1400015a0"
+    },
+    {
+     "name": "SetProfessionId",
+     "va": "0x140047fb9"
+    },
+    {
+     "name": "SetCharacter",
+     "va": "0x140097654"
+    },
+    {
+     "name": "GetEmpire",
+     "va": "0x140040ba1"
+    },
+    {
+     "name": "GetGender",
+     "va": "0x140051aeb"
+    },
+    {
+     "name": "GetHeadType",
+     "va": "0x14008d3ca"
+    },
+    {
+     "name": "GetName",
+     "va": "0x1400927da"
+    },
+    {
+     "name": "GetServer",
+     "va": "0x14002e23a"
+    },
+    {
+     "name": "GetProfessionId",
+     "va": "0x14009fdef"
+    },
+    {
+     "name": "GetCharacter",
+     "va": "0x14003e153"
+    },
+    {
+     "name": "GetServerRegionName",
+     "va": "0x14002c610"
+    },
+    {
+     "name": "CreateCharacter",
+     "va": "0x14005a213"
+    },
+    {
+     "name": "DeleteCharacter",
+     "va": "0x1400bf7da"
+    },
+    {
+     "name": "GetBusinessEnvironment",
+     "va": "0x14000e548"
+    },
+    {
+     "name": "PlayerEntitlementCount",
+     "va": "0x14003249d"
+    },
+    {
+     "name": "WantsToSpectate",
+     "va": "0x1400f2f36"
+    }
+   ]
+  },
+  {
+   "table": "VehicleManagement",
+   "registration_rva": "0x38fad70",
+   "functions": [
+    {
+     "name": "KickPlayer",
+     "va": "0x14008786c"
+    },
+    {
+     "name": "Deconstruct",
+     "va": "0x1400e3f0e"
+    },
+    {
+     "name": "SetAccessType",
+     "va": "0x140079b9a"
+    }
+   ]
+  },
+  {
+   "table": "BugSubmission",
+   "registration_rva": "0x38faef0",
+   "functions": [
+    {
+     "name": "OnSelectedCategory",
+     "va": "0x1400b0596"
+    },
+    {
+     "name": "OnSubmitBug",
+     "va": "0x140083bb3"
+    },
+    {
+     "name": "TryExternalBugUrl",
+     "va": "0x1400d6539"
+    }
+   ]
+  },
+  {
+   "table": "InGamePurchaseStoreScreen",
+   "registration_rva": "0x38fb000",
+   "functions": [
+    {
+     "name": "IsMarketplaceEnabled",
+     "va": "0x1400d6610"
+    },
+    {
+     "name": "IsStoreAvailable",
+     "va": "0x14008c88a"
+    },
+    {
+     "name": "RequestServerStatus",
+     "va": "0x1400aca3b"
+    },
+    {
+     "name": "CanPurchaseStoreBundle",
+     "va": "0x14009f8fe"
+    },
+    {
+     "name": "CreateNewOrder",
+     "va": "0x14008938d"
+    },
+    {
+     "name": "AddStoreBundleToOrder",
+     "va": "0x140017a85"
+    },
+    {
+     "name": "AdjustStoreBundleQuantityInOrder",
+     "va": "0x1400c6c1a"
+    },
+    {
+     "name": "AddGiftMessageToOrder",
+     "va": "0x14004535e"
+    },
+    {
+     "name": "AddCouponCodeToOrder",
+     "va": "0x140005eac"
+    },
+    {
+     "name": "CancelOrder",
+     "va": "0x1400b40ba"
+    },
+    {
+     "name": "PreviewOrder",
+     "va": "0x14003c9e3"
+    },
+    {
+     "name": "PlaceOrder",
+     "va": "0x14007ce6c"
+    },
+    {
+     "name": "RequestStationCashProducts",
+     "va": "0x1400124e5"
+    },
+    {
+     "name": "RequestSubscriptionProducts",
+     "va": "0x140018476"
+    },
+    {
+     "name": "RequestAcceptedCreditCards",
+     "va": "0x1400f9b47"
+    },
+    {
+     "name": "RequestWalletInfo",
+     "va": "0x14004ad27"
+    },
+    {
+     "name": "RequestLoyaltyInfo",
+     "va": "0x14001dcfa"
+    },
+    {
+     "name": "RequestCreditCardPaymentSources",
+     "va": "0x14005b9fb"
+    },
+    {
+     "name": "IsPaypalPaymentSourceEnabled",
+     "va": "0x1400a6bef"
+    },
+    {
+     "name": "IsSmsPaymentSourceEnabled",
+     "va": "0x1400d3f96"
+    },
+    {
+     "name": "GetMembershipFreeItemPriceCap",
+     "va": "0x1400aa01f"
+    },
+    {
+     "name": "GetMembershipFreeItemPerMonthCount",
+     "va": "0x14003c31c"
+    },
+    {
+     "name": "GetConsumedFreeMemberItemsThisMonth",
+     "va": "0x140073119"
+    },
+    {
+     "name": "AddCreditCard",
+     "va": "0x1400e94db"
+    },
+    {
+     "name": "UpdateCreditCard",
+     "va": "0x1400366ec"
+    },
+    {
+     "name": "DeleteCreditCard",
+     "va": "0x140051703"
+    },
+    {
+     "name": "PreviewFundWalletWithCreditCard",
+     "va": "0x14004a23c"
+    },
+    {
+     "name": "FundWalletWithCreditCard",
+     "va": "0x14006dd9a"
+    },
+    {
+     "name": "FundWalletWithPaypal",
+     "va": "0x14003e96e"
+    },
+    {
+     "name": "FundWalletWithSms",
+     "va": "0x14003198f"
+    },
+    {
+     "name": "FundWalletWithSteam",
+     "va": "0x1400031e8"
+    },
+    {
+     "name": "UseExternalFundingSource",
+     "va": "0x1400dbf9d"
+    },
+    {
+     "name": "FundWalletExternal",
+     "va": "0x14008ab61"
+    },
+    {
+     "name": "PreviewSubscriptionPurchaseWithCreditCard",
+     "va": "0x140069e20"
+    },
+    {
+     "name": "PreviewSubscriptionPurchaseWithStationCash",
+     "va": "0x14002f0d6"
+    },
+    {
+     "name": "PurchaseSubscriptionWithCreditCard",
+     "va": "0x1400740fa"
+    },
+    {
+     "name": "PurchaseSubscriptionWithStationCash",
+     "va": "0x14009304a"
+    },
+    {
+     "name": "SetGiftOrderEntriesReferenceId",
+     "va": "0x14004a7ff"
+    },
+    {
+     "name": "SelectStoreBundle",
+     "va": "0x14002ef00"
+    },
+    {
+     "name": "SelectStoreBundleCategory",
+     "va": "0x140058927"
+    },
+    {
+     "name": "SelectStoreBundleGroup",
+     "va": "0x1400c02fc"
+    },
+    {
+     "name": "SelectStoreBundleFlagHasPlayerStudioId",
+     "va": "0x14000ff10"
+    },
+    {
+     "name": "EnableNewStoreBundleFilter",
+     "va": "0x14007a770"
+    },
+    {
+     "name": "SelectBillboard",
+     "va": "0x140096e48"
+    },
+    {
+     "name": "IsParentalPasswordEnabled",
+     "va": "0x140084ec8"
+    },
+    {
+     "name": "IsWalletZipcodeOnFile",
+     "va": "0x14006be4b"
+    },
+    {
+     "name": "GetCurrencyCode",
+     "va": "0x1400b43f3"
+    },
+    {
+     "name": "OnCategorySelect",
+     "va": "0x1400c2363"
+    },
+    {
+     "name": "OnStoreBundlePreview",
+     "va": "0x140054bd3"
+    },
+    {
+     "name": "DisplayStoreBundlesContainingPlayerInspectGameItem",
+     "va": "0x140069db2"
+    },
+    {
+     "name": "DisplayStoreBundlesContainingExpiredRentalGameItem",
+     "va": "0x140007e14"
+    },
+    {
+     "name": "OnAddCreditCardScreenOpen",
+     "va": "0x1400a3e22"
+    },
+    {
+     "name": "OnUpdateCreditCardScreenOpen",
+     "va": "0x1400d1615"
+    },
+    {
+     "name": "OnDeleteCreditCardScreenOpen",
+     "va": "0x14002e11d"
+    },
+    {
+     "name": "OnFundWalletScreenOpen",
+     "va": "0x14004a1ce"
+    },
+    {
+     "name": "EquipStoreBundle",
+     "va": "0x140011c61"
+    },
+    {
+     "name": "AddSearchFilter",
+     "va": "0x1400b2670"
+    },
+    {
+     "name": "RemoveSearchFilter",
+     "va": "0x14009e030"
+    },
+    {
+     "name": "ClearAllSearchFilters",
+     "va": "0x140043847"
+    },
+    {
+     "name": "ClearSearchFilter",
+     "va": "0x14003d5b4"
+    },
+    {
+     "name": "ApplySearchFilters",
+     "va": "0x140030afd"
+    },
+    {
+     "name": "InitializeSearchEngine",
+     "va": "0x1400ccf43"
+    },
+    {
+     "name": "IsSearchEngineInitialized",
+     "va": "0x14002f7e3"
+    },
+    {
+     "name": "SearchStoreBundles",
+     "va": "0x1400b5b09"
+    },
+    {
+     "name": "SearchStoreBundlesByBillboard",
+     "va": "0x1400e1f2e"
+    },
+    {
+     "name": "SortStoreBundles",
+     "va": "0x1400dc83f"
+    },
+    {
+     "name": "SelectStoreBundleDsForActiveFilters",
+     "va": "0x1400adc6a"
+    },
+    {
+     "name": "SelectStoreBundleDsForActiveSort",
+     "va": "0x1400dfa58"
+    },
+    {
+     "name": "PurchaseBundleWithInGameCurrency",
+     "va": "0x1400f2680"
+    },
+    {
+     "name": "SetActiveBundleId",
+     "va": "0x140036b1f"
+    },
+    {
+     "name": "HasValidPendingWalletOrder",
+     "va": "0x140093c52"
+    },
+    {
+     "name": "UseExternalMembershipFlow",
+     "va": "0x14001e24f"
+    },
+    {
+     "name": "PurchaseMembershipExternal",
+     "va": "0x1400502a4"
+    },
+    {
+     "name": "PurchaseMembershipFromUrl",
+     "va": "0x1400c32ef"
+    },
+    {
+     "name": "GetCountryCode",
+     "va": "0x1400a79cd"
+    },
+    {
+     "name": "OnScreenOpen",
+     "va": "0x140039f63"
+    },
+    {
+     "name": "OnScreenClose",
+     "va": "0x140098bc1"
+    },
+    {
+     "name": "FormatCurrency",
+     "va": "0x1400460ce"
+    }
+   ]
+  },
+  {
+   "table": "PromotionalScreen",
+   "registration_rva": "0x38fb798",
+   "functions": [
+    {
+     "name": "IsCodeRedemptionEnabled",
+     "va": "0x140015d9d"
+    },
+    {
+     "name": "RedeemCode",
+     "va": "0x1400efffc"
+    }
+   ]
+  },
+  {
+   "table": "MarketplacePortalScreen",
+   "registration_rva": "0x38fb810",
+   "functions": [
+    {
+     "name": "OnMarketplacePortalScreenOpened",
+     "va": "0x1400b8561"
+    },
+    {
+     "name": "OnMarketplacePortalScreenClosed",
+     "va": "0x14008ba75"
+    },
+    {
+     "name": "OnMarketplaceGamedockOpen",
+     "va": "0x14002027a"
+    },
+    {
+     "name": "OnMarketplaceExit",
+     "va": "0x14007e285"
+    },
+    {
+     "name": "OnClaimScreenOpened",
+     "va": "0x1400e1eb1"
+    },
+    {
+     "name": "OnClaimScreenClosed",
+     "va": "0x1400f39d1"
+    },
+    {
+     "name": "OnMembershipScreenOpened",
+     "va": "0x14000dee0"
+    },
+    {
+     "name": "OnMembershipScreenClosed",
+     "va": "0x14002a2cf"
+    }
+   ]
+  },
+  {
+   "table": "Recipe",
+   "registration_rva": "0x38fbb80",
+   "functions": [
+    {
+     "name": "SelectRecipe",
+     "va": "0x14006268e"
+    },
+    {
+     "name": "StartDiscovery",
+     "va": "0x140061cca"
+    },
+    {
+     "name": "AddDiscoveryComponent",
+     "va": "0x14009c69f"
+    },
+    {
+     "name": "RemoveDiscoveryComponent",
+     "va": "0x1400907d7"
+    },
+    {
+     "name": "AttemptDiscovery",
+     "va": "0x1400b4fc4"
+    },
+    {
+     "name": "CancelDiscovery",
+     "va": "0x1400ddad2"
+    },
+    {
+     "name": "SendDiscoveryList",
+     "va": "0x14006e53d"
+    },
+    {
+     "name": "RecipeStart",
+     "va": "0x1400a7009"
+    },
+    {
+     "name": "FilterRecipes",
+     "va": "0x14006ff69"
+    }
+   ]
+  },
+  {
+   "table": "CoinStoreScreen",
+   "registration_rva": "0x38fbcd0",
+   "functions": [
+    {
+     "name": "CanBuyItem",
+     "va": "0x14010096a"
+    },
+    {
+     "name": "BuyItem",
+     "va": "0x140082033"
+    },
+    {
+     "name": "RentItem",
+     "va": "0x1400eb259"
+    },
+    {
+     "name": "SellItem",
+     "va": "0x14006b531"
+    },
+    {
+     "name": "BuyBackItem",
+     "va": "0x14006de67"
+    },
+    {
+     "name": "SelectItem",
+     "va": "0x1400c5040"
+    },
+    {
+     "name": "SelectItemCategory",
+     "va": "0x140044fee"
+    },
+    {
+     "name": "GetItemCountInCategory",
+     "va": "0x14005e7fa"
+    },
+    {
+     "name": "SelectInventoryCategory",
+     "va": "0x1400782db"
+    },
+    {
+     "name": "AddSearchFilter",
+     "va": "0x1400b2bde"
+    },
+    {
+     "name": "RemoveSearchFilter",
+     "va": "0x14007c741"
+    },
+    {
+     "name": "ClearAllSearchFilters",
+     "va": "0x14000e9d5"
+    },
+    {
+     "name": "ApplySearchFilters",
+     "va": "0x1400733d5"
+    },
+    {
+     "name": "InitializeSearchEngine",
+     "va": "0x14006ed62"
+    },
+    {
+     "name": "IsSearchEngineInitialized",
+     "va": "0x140089f5e"
+    },
+    {
+     "name": "SearchItems",
+     "va": "0x1400e5bd3"
+    },
+    {
+     "name": "SortItems",
+     "va": "0x1400bbaae"
+    },
+    {
+     "name": "SelectItemDsForActiveFilters",
+     "va": "0x140086d95"
+    },
+    {
+     "name": "OnCoinStoreOpened",
+     "va": "0x140009bb0"
+    },
+    {
+     "name": "GiftItem",
+     "va": "0x1400f1ccb"
+    },
+    {
+     "name": "CreateGiftOrder",
+     "va": "0x14005a19b"
+    },
+    {
+     "name": "AddGiftItemToOrder",
+     "va": "0x1400ceb1d"
+    },
+    {
+     "name": "PlaceGiftOrder",
+     "va": "0x1400d1246"
+    }
+   ]
+  },
+  {
+   "table": "Ds",
+   "registration_rva": "0x38fc0e0",
+   "functions": [
+    {
+     "name": "Find",
+     "va": "0x140031200"
+    },
+    {
+     "name": "EnableScriptEvents",
+     "va": "0x140050ba5"
+    },
+    {
+     "name": "DisableScriptEvents",
+     "va": "0x1400b2008"
+    },
+    {
+     "name": "GetValue",
+     "va": "0x1400de4fa"
+    }
+   ]
+  },
+  {
+   "table": "Ds",
+   "registration_rva": "0x38fc130",
+   "functions": [
+    {
+     "name": "__gc",
+     "va": "0x140086827"
+    },
+    {
+     "name": "__tostring",
+     "va": "0x140043130"
+    }
+   ]
+  },
+  {
+   "table": "Mount",
+   "registration_rva": "0x38fc200",
+   "functions": [
+    {
+     "name": "Spawn",
+     "va": "0x140008305"
+    },
+    {
+     "name": "Despawn",
+     "va": "0x14009c39d"
+    },
+    {
+     "name": "Dismount",
+     "va": "0x14004da2c"
+    }
+   ]
+  },
+  {
+   "table": "ClientEffect",
+   "registration_rva": "0x38fc3b0",
+   "functions": [
+    {
+     "name": "ScaleUp",
+     "va": "0x140059624"
+    },
+    {
+     "name": "ScaleDown",
+     "va": "0x140095cbe"
+    }
+   ]
+  },
+  {
+   "table": "Datasheets",
+   "registration_rva": "0x38fc420",
+   "functions": [
+    {
+     "name": "AddFirstDatasheetRequest",
+     "va": "0x14192f620"
+    },
+    {
+     "name": "AddNextDatasheetRequest",
+     "va": "0x14192f680"
+    },
+    {
+     "name": "SubmitDatasheetRequests",
+     "va": "0x14192f6e0"
+    }
+   ]
+  },
+  {
+   "table": "Implants",
+   "registration_rva": "0x38fc480",
+   "functions": [
+    {
+     "name": "CanSelectImplant",
+     "va": "0x140082a51"
+    },
+    {
+     "name": "SelectImplant",
+     "va": "0x1400dfd23"
+    },
+    {
+     "name": "UnselectImplant",
+     "va": "0x14004cb3b"
+    }
+   ]
+  },
+  {
+   "table": "Items",
+   "registration_rva": "0x38fc530",
+   "functions": [
+    {
+     "name": "RequestTrialItem",
+     "va": "0x14192f990"
+    },
+    {
+     "name": "ItemRentalTermDataSourceSetItemRentalTermGroupId",
+     "va": "0x14192f9f0"
+    },
+    {
+     "name": "ItemUseOptionDataSourceUpdate",
+     "va": "0x14192fa50"
+    },
+    {
+     "name": "ItemUseOptionDataSourceUpdateByItemGuid",
+     "va": "0x14192fad0"
+    },
+    {
+     "name": "RequestUseItem",
+     "va": "0x14192fb50"
+    },
+    {
+     "name": "RequestUseAccountItem",
+     "va": "0x14192ff80"
+    },
+    {
+     "name": "RequestPreviewCrateRewards",
+     "va": "0x1419303a0"
+    },
+    {
+     "name": "IsItemInCategory",
+     "va": "0x141930400"
+    }
+   ]
+  },
+  {
+   "table": "LockScreen",
+   "registration_rva": "0x38fc690",
+   "functions": [
+    {
+     "name": "SetLockPermission",
+     "va": "0x14003c17d"
+    },
+    {
+     "name": "UnsetLockPermission",
+     "va": "0x140070ca7"
+    },
+    {
+     "name": "SetLockPassword",
+     "va": "0x140077aa7"
+    },
+    {
+     "name": "HandleLockScreenClosed",
+     "va": "0x1400d5297"
+    }
+   ]
+  },
+  {
+   "table": "Map",
+   "registration_rva": "0x38fc760",
+   "functions": [
+    {
+     "name": "GetHexSize",
+     "va": "0x1400d0224"
+    },
+    {
+     "name": "GetCurrentZone",
+     "va": "0x1400e4c6a"
+    },
+    {
+     "name": "GetCurrentZoneName",
+     "va": "0x14006489e"
+    },
+    {
+     "name": "GetCurrentZoneId",
+     "va": "0x140046a38"
+    },
+    {
+     "name": "GetCurrentRegion",
+     "va": "0x1400c9366"
+    },
+    {
+     "name": "GetCurrentFacilityId",
+     "va": "0x1400dabed"
+    },
+    {
+     "name": "GetCurrentFacilityX",
+     "va": "0x1400f7f22"
+    },
+    {
+     "name": "GetCurrentFacilityY",
+     "va": "0x140066720"
+    },
+    {
+     "name": "OnMapOpen",
+     "va": "0x1400bc9c7"
+    },
+    {
+     "name": "OnMapClose",
+     "va": "0x1400803ff"
+    },
+    {
+     "name": "OnMiniMapOpen",
+     "va": "0x14001e29f"
+    },
+    {
+     "name": "OnMiniMapClose",
+     "va": "0x14002af6d"
+    },
+    {
+     "name": "OnRespawnOpen",
+     "va": "0x1400f278e"
+    },
+    {
+     "name": "GetCurrentTime",
+     "va": "0x1400cb373"
+    },
+    {
+     "name": "GetPlayerX",
+     "va": "0x140053c88"
+    },
+    {
+     "name": "GetPlayerY",
+     "va": "0x1400eccda"
+    },
+    {
+     "name": "GetPlayerZ",
+     "va": "0x1400b305c"
+    },
+    {
+     "name": "SetBounds",
+     "va": "0x140001b59"
+    },
+    {
+     "name": "SetMapRotate",
+     "va": "0x14007ff63"
+    },
+    {
+     "name": "FilterShowSquad",
+     "va": "0x1400d4144"
+    },
+    {
+     "name": "GetMapFilenameByLocation",
+     "va": "0x140003710"
+    },
+    {
+     "name": "RequestFacilityTracking",
+     "va": "0x1400aa484"
+    },
+    {
+     "name": "StopFacilityTracking",
+     "va": "0x140095dcc"
+    },
+    {
+     "name": "SetCurrentExternalZoneMap",
+     "va": "0x1400fac54"
+    },
+    {
+     "name": "GetMinimapScaleFactor",
+     "va": "0x1400cc8f9"
+    },
+    {
+     "name": "AreFacilityLinksEnabled",
+     "va": "0x1400e0db8"
+    }
+   ]
+  },
+  {
+   "table": "Skills",
+   "registration_rva": "0x38fcbb0",
+   "functions": [
+    {
+     "name": "ProfileSkillSetDataSourceSelectProfile",
+     "va": "0x141931840"
+    },
+    {
+     "name": "FactionSkillSetDataSourceSelectFaction",
+     "va": "0x1419318a0"
+    },
+    {
+     "name": "FactionSkillSetDataSourceSelectFactionNone",
+     "va": "0x1419318d0"
+    },
+    {
+     "name": "VehicleSkillSetDataSourceSelectVehicle",
+     "va": "0x141931900"
+    },
+    {
+     "name": "LeadershipSkillSetDataSourceSelectLeadership",
+     "va": "0x141931960"
+    },
+    {
+     "name": "SkillSetDataSourceSelectSkillSet",
+     "va": "0x1419319c0"
+    },
+    {
+     "name": "SkillLineDataSourceSelectSkillLine",
+     "va": "0x141931a20"
+    },
+    {
+     "name": "ProfileSkillProgressDataSourceSelectProfile",
+     "va": "0x141931a80"
+    },
+    {
+     "name": "FactionSkillProgressDataSourceSelectFaction",
+     "va": "0x141931ae0"
+    },
+    {
+     "name": "FactionSkillProgressDataSourceSelectFactionNone",
+     "va": "0x141931b10"
+    },
+    {
+     "name": "VehicleSkillProgressDataSourceSelectVehicle",
+     "va": "0x141931b40"
+    },
+    {
+     "name": "LeadershipSkillProgressDataSourceSelectLeadership",
+     "va": "0x141931ba0"
+    },
+    {
+     "name": "SelectSkill",
+     "va": "0x141931c00"
+    },
+    {
+     "name": "SelectNextSkillInSkillLine",
+     "va": "0x141931c60"
+    },
+    {
+     "name": "SelectSkillSet",
+     "va": "0x141931cc0"
+    },
+    {
+     "name": "RequestSkillPointUpdate",
+     "va": "0x141931d20"
+    }
+   ]
+  },
+  {
+   "table": "Groups",
+   "registration_rva": "0x38fd000",
+   "functions": [
+    {
+     "name": "GroupInvite",
+     "va": "0x1419324c0"
+    },
+    {
+     "name": "GroupJoin",
+     "va": "0x1419325a0"
+    },
+    {
+     "name": "GroupAutoGroup",
+     "va": "0x141932650"
+    },
+    {
+     "name": "GroupLeave",
+     "va": "0x141932680"
+    },
+    {
+     "name": "GroupKickByName",
+     "va": "0x1419326b0"
+    },
+    {
+     "name": "GroupKickByGuid",
+     "va": "0x141932710"
+    },
+    {
+     "name": "GroupDisband",
+     "va": "0x141932770"
+    },
+    {
+     "name": "GroupEnableAutoGroup",
+     "va": "0x1419327a0"
+    },
+    {
+     "name": "GroupInviteByGuid",
+     "va": "0x141932530"
+    },
+    {
+     "name": "GroupJoinLookingForMore",
+     "va": "0x141932600"
+    },
+    {
+     "name": "GroupSetLookingForMore",
+     "va": "0x141932800"
+    },
+    {
+     "name": "GroupSetLookingForMoreOptions",
+     "va": "0x141932860"
+    },
+    {
+     "name": "GroupFindLookingForMoreGroup",
+     "va": "0x141932ab0"
+    },
+    {
+     "name": "GroupGetGroupInfo",
+     "va": "0x141932bc0"
+    },
+    {
+     "name": "GroupSetGroupOwnerByName",
+     "va": "0x141932c20"
+    },
+    {
+     "name": "GroupSetGroupOwnerByGuid",
+     "va": "0x141932c80"
+    },
+    {
+     "name": "IsGroupLeaderChannelActive",
+     "va": "0x141932ce0"
+    },
+    {
+     "name": "RaidInviteMember",
+     "va": "0x141932d30"
+    },
+    {
+     "name": "RaidInviteGroup",
+     "va": "0x141932db0"
+    },
+    {
+     "name": "RaidJoin",
+     "va": "0x141931dc0"
+    },
+    {
+     "name": "RaidLeave",
+     "va": "0x141931e20"
+    },
+    {
+     "name": "RaidKickMemberByName",
+     "va": "0x141931e50"
+    },
+    {
+     "name": "RaidKickMemberByGuid",
+     "va": "0x141931eb0"
+    },
+    {
+     "name": "RaidKickGroupByOwnerName",
+     "va": "0x141931f10"
+    },
+    {
+     "name": "RaidKickGroupByOwnerGuid",
+     "va": "0x141931f70"
+    },
+    {
+     "name": "RaidKickGroupByGroupIndex",
+     "va": "0x141931fd0"
+    },
+    {
+     "name": "RaidDisband",
+     "va": "0x141932020"
+    },
+    {
+     "name": "RaidSetRaidOwnerByName",
+     "va": "0x141932050"
+    },
+    {
+     "name": "RaidSetRaidOwnerByGuid",
+     "va": "0x1419320b0"
+    },
+    {
+     "name": "RaidSetGroupOwnerByName",
+     "va": "0x141932110"
+    },
+    {
+     "name": "RaidSetGroupOwnerByGuid",
+     "va": "0x141932190"
+    },
+    {
+     "name": "RaidSetMemberGroupByName",
+     "va": "0x141932210"
+    },
+    {
+     "name": "RaidSetMemberGroupByGuid",
+     "va": "0x141932290"
+    },
+    {
+     "name": "RaidSwapMembers",
+     "va": "0x141932310"
+    },
+    {
+     "name": "RaidCreateFromMember",
+     "va": "0x141932e10"
+    }
+   ]
+  },
+  {
+   "table": "GameSettings",
+   "registration_rva": "0x38fd360",
+   "functions": [
+    {
+     "name": "GetToggleCrouch",
+     "va": "0x14003843d"
+    },
+    {
+     "name": "SetToggleCrouch",
+     "va": "0x1400f5bf5"
+    },
+    {
+     "name": "GetZoomToggle",
+     "va": "0x1400b5ce4"
+    },
+    {
+     "name": "SetZoomToggle",
+     "va": "0x1400d2ffb"
+    },
+    {
+     "name": "GetSprintToggle",
+     "va": "0x14007338f"
+    },
+    {
+     "name": "SetSprintToggle",
+     "va": "0x14006a956"
+    },
+    {
+     "name": "GetMouseSensitivity",
+     "va": "0x1400b6e19"
+    },
+    {
+     "name": "SetMouseSensitivity",
+     "va": "0x14005bf0a"
+    },
+    {
+     "name": "GetVehicleMouseSensitivity",
+     "va": "0x14005986d"
+    },
+    {
+     "name": "SetVehicleMouseSensitivity",
+     "va": "0x1400a8bfc"
+    },
+    {
+     "name": "GetFlightMouseSensitivity",
+     "va": "0x1400314df"
+    },
+    {
+     "name": "SetFlightMouseSensitivity",
+     "va": "0x14001f41f"
+    },
+    {
+     "name": "GetScopedMouseSensitivity",
+     "va": "0x14000957a"
+    },
+    {
+     "name": "SetScopedMouseSensitivity",
+     "va": "0x140058a3a"
+    },
+    {
+     "name": "GetADSMouseSensitivity",
+     "va": "0x140012e54"
+    },
+    {
+     "name": "SetADSMouseSensitivity",
+     "va": "0x140079b13"
+    },
+    {
+     "name": "GetMouseRawInput",
+     "va": "0x1400173f0"
+    },
+    {
+     "name": "SetMouseRawInput",
+     "va": "0x1400c77b4"
+    },
+    {
+     "name": "GetJoystickSensitivity",
+     "va": "0x1400d53cd"
+    },
+    {
+     "name": "SetJoystickSensitivity",
+     "va": "0x1400ac699"
+    },
+    {
+     "name": "GetJoystickDeadzone",
+     "va": "0x14002fc3e"
+    },
+    {
+     "name": "SetJoystickDeadzone",
+     "va": "0x1400171a2"
+    },
+    {
+     "name": "GetInvertVerticalLook",
+     "va": "0x14004755f"
+    },
+    {
+     "name": "SetInvertVerticalLook",
+     "va": "0x1400b08ed"
+    },
+    {
+     "name": "GetInvertVerticalFly",
+     "va": "0x1400a200e"
+    },
+    {
+     "name": "SetInvertVerticalFly",
+     "va": "0x1400ad1f7"
+    },
+    {
+     "name": "GetInvertReverseTankSteering",
+     "va": "0x14001a23a"
+    },
+    {
+     "name": "SetInvertReverseTankSteering",
+     "va": "0x1400ed3c9"
+    },
+    {
+     "name": "GetDrawHUD",
+     "va": "0x1400a0155"
+    },
+    {
+     "name": "SetDrawHUD",
+     "va": "0x14006af23"
+    },
+    {
+     "name": "SetReduceInputLag",
+     "va": "0x14000b055"
+    },
+    {
+     "name": "GetReduceInputLag",
+     "va": "0x1400babc7"
+    },
+    {
+     "name": "SetFixedMinimap",
+     "va": "0x140071cfb"
+    },
+    {
+     "name": "GetFixedMinimap",
+     "va": "0x1400b4592"
+    },
+    {
+     "name": "GetProfanityFilter",
+     "va": "0x1400145b5"
+    },
+    {
+     "name": "SetProfanityFilter",
+     "va": "0x1400d9a31"
+    },
+    {
+     "name": "GetVerticalFov",
+     "va": "0x140051627"
+    },
+    {
+     "name": "SetVerticalFov",
+     "va": "0x1400e5a57"
+    },
+    {
+     "name": "SetHideNames",
+     "va": "0x14006177a"
+    },
+    {
+     "name": "GetHideNames",
+     "va": "0x1400f493a"
+    },
+    {
+     "name": "SetHideLocations",
+     "va": "0x14006dd7c"
+    },
+    {
+     "name": "GetHideLocations",
+     "va": "0x1400c9992"
+    },
+    {
+     "name": "SetHideGridLocation",
+     "va": "0x1400c1c6f"
+    },
+    {
+     "name": "GetHideGridLocation",
+     "va": "0x14009ff0c"
+    },
+    {
+     "name": "SetHideBannerBroadcasts",
+     "va": "0x140014dcb"
+    },
+    {
+     "name": "GetHideBannerBroadcasts",
+     "va": "0x140048fae"
+    },
+    {
+     "name": "GetDisableTextChat",
+     "va": "0x1400b9b0f"
+    },
+    {
+     "name": "SetDisableTextChat",
+     "va": "0x14004c816"
+    },
+    {
+     "name": "SetHideZoneWarpConfirmation",
+     "va": "0x1401005dc"
+    },
+    {
+     "name": "DisabledInFullscreenWindowedMode",
+     "va": "0x1400d078d"
+    },
+    {
+     "name": "DisabledInWindowedOrFullscreenWindowed",
+     "va": "0x1400b52a3"
+    },
+    {
+     "name": "GetScreenResolutions",
+     "va": "0x1400bd1b5"
+    },
+    {
+     "name": "GetScreenResolution",
+     "va": "0x1400b9db2"
+    },
+    {
+     "name": "SetScreenResolution",
+     "va": "0x1400d61e2"
+    },
+    {
+     "name": "GetDynamicScale",
+     "va": "0x14002996f"
+    },
+    {
+     "name": "SetDynamicScale",
+     "va": "0x1400fb12c"
+    },
+    {
+     "name": "SetDisplayMode",
+     "va": "0x1400e3810"
+    },
+    {
+     "name": "GetDisplayMode",
+     "va": "0x1400de4af"
+    },
+    {
+     "name": "GetOverallQuality",
+     "va": "0x1400e2ece"
+    },
+    {
+     "name": "SetOverallQuality",
+     "va": "0x1400532b0"
+    },
+    {
+     "name": "DisabledInLowQuality",
+     "va": "0x140026783"
+    },
+    {
+     "name": "GetGraphicsQuality",
+     "va": "0x140007865"
+    },
+    {
+     "name": "SetGraphicsQuality",
+     "va": "0x1400910bf"
+    },
+    {
+     "name": "GetHighQualityLighting",
+     "va": "0x14004f453"
+    },
+    {
+     "name": "SetHighQualityLighting",
+     "va": "0x14005ebc9"
+    },
+    {
+     "name": "GetTextureQuality",
+     "va": "0x1400fe39f"
+    },
+    {
+     "name": "SetTextureQuality",
+     "va": "0x1400137dc"
+    },
+    {
+     "name": "GetGamma",
+     "va": "0x14008b976"
+    },
+    {
+     "name": "SetGamma",
+     "va": "0x14003c029"
+    },
+    {
+     "name": "GetFogShadows",
+     "va": "0x1400aecfa"
+    },
+    {
+     "name": "SetFogShadows",
+     "va": "0x14005aa10"
+    },
+    {
+     "name": "GetMotionBlur",
+     "va": "0x14000cf9a"
+    },
+    {
+     "name": "SetMotionBlur",
+     "va": "0x14008df69"
+    },
+    {
+     "name": "GetAmbientOcclusion",
+     "va": "0x1400ca7a2"
+    },
+    {
+     "name": "SetAmbientOcclusion",
+     "va": "0x140086403"
+    },
+    {
+     "name": "GetInteriorLightingEnabled",
+     "va": "0x140064b82"
+    },
+    {
+     "name": "SetInteriorLightingEnabled",
+     "va": "0x140014d99"
+    },
+    {
+     "name": "GetEffectsQuality",
+     "va": "0x1400699de"
+    },
+    {
+     "name": "SetEffectsQuality",
+     "va": "0x1400d7ec0"
+    },
+    {
+     "name": "GetTerrainQuality",
+     "va": "0x1400d5b43"
+    },
+    {
+     "name": "SetTerrainQuality",
+     "va": "0x14008ef9a"
+    },
+    {
+     "name": "GetFloraQuality",
+     "va": "0x1400c120b"
+    },
+    {
+     "name": "SetFloraQuality",
+     "va": "0x1400dd6f9"
+    },
+    {
+     "name": "GetModelQuality",
+     "va": "0x14006395d"
+    },
+    {
+     "name": "SetModelQuality",
+     "va": "0x1400a3251"
+    },
+    {
+     "name": "GetShadowQuality",
+     "va": "0x140054ad4"
+    },
+    {
+     "name": "SetShadowQuality",
+     "va": "0x14003016b"
+    },
+    {
+     "name": "GetVSync",
+     "va": "0x14002b65c"
+    },
+    {
+     "name": "SetVSync",
+     "va": "0x1400ff7a9"
+    },
+    {
+     "name": "GetParticleLOD",
+     "va": "0x14005975a"
+    },
+    {
+     "name": "SetParticleLOD",
+     "va": "0x1400fe3ef"
+    },
+    {
+     "name": "GetGpuPhysics",
+     "va": "0x14009908f"
+    },
+    {
+     "name": "SetGpuPhysics",
+     "va": "0x140064128"
+    },
+    {
+     "name": "DisabledIfMissingGpuPhysics",
+     "va": "0x140099184"
+    },
+    {
+     "name": "GetRenderDistance",
+     "va": "0x14000fbe6"
+    },
+    {
+     "name": "SetRenderDistance",
+     "va": "0x140008fa8"
+    },
+    {
+     "name": "GetSmoothing",
+     "va": "0x1400d5d69"
+    },
+    {
+     "name": "SetSmoothing",
+     "va": "0x140052608"
+    },
+    {
+     "name": "GetForceSingleGPU",
+     "va": "0x1400ff763"
+    },
+    {
+     "name": "SetForceSingleGPU",
+     "va": "0x1400e3d24"
+    },
+    {
+     "name": "GetVoiceEnable",
+     "va": "0x14002f1c6"
+    },
+    {
+     "name": "SetVoiceEnable",
+     "va": "0x140016aa9"
+    },
+    {
+     "name": "GetPushToTalk",
+     "va": "0x1400f0dc1"
+    },
+    {
+     "name": "SetPushToTalk",
+     "va": "0x1400ca608"
+    },
+    {
+     "name": "GetDisableProximityVoiceChat",
+     "va": "0x140091277"
+    },
+    {
+     "name": "SetDisableProximityVoiceChat",
+     "va": "0x14007857e"
+    },
+    {
+     "name": "GetDisableBODProximityVoiceChat",
+     "va": "0x14008201f"
+    },
+    {
+     "name": "SetDisableBODProximityVoiceChat",
+     "va": "0x140082dee"
+    },
+    {
+     "name": "GetReceiveVolume",
+     "va": "0x1400068fc"
+    },
+    {
+     "name": "SetReceiveVolume",
+     "va": "0x14005a2d1"
+    },
+    {
+     "name": "GetMicrophoneVolume",
+     "va": "0x14007cac5"
+    },
+    {
+     "name": "SetMicrophoneVolume",
+     "va": "0x1400080e9"
+    },
+    {
+     "name": "SetEchoTestMode",
+     "va": "0x1400e2546"
+    },
+    {
+     "name": "GetEchoTestMode",
+     "va": "0x14007cdf9"
+    },
+    {
+     "name": "SetSelectedVivoxRoom",
+     "va": "0x1400fe633"
+    },
+    {
+     "name": "GetSelectedVivoxRoom",
+     "va": "0x1400fe4d5"
+    },
+    {
+     "name": "SetParticipantVolume",
+     "va": "0x14000f213"
+    },
+    {
+     "name": "SetParticipantMute",
+     "va": "0x1400d33ca"
+    },
+    {
+     "name": "SetParticipantUnmute",
+     "va": "0x14002f9aa"
+    },
+    {
+     "name": "GetVoiceInputDevices",
+     "va": "0x140033901"
+    },
+    {
+     "name": "GetVoiceCurrentInputDeviceHash",
+     "va": "0x140022066"
+    },
+    {
+     "name": "GetVoiceOutputDevices",
+     "va": "0x1400ee0df"
+    },
+    {
+     "name": "GetVoiceCurrentOutputDeviceHash",
+     "va": "0x140096e3e"
+    },
+    {
+     "name": "GetDuckingPercent",
+     "va": "0x14004af7f"
+    },
+    {
+     "name": "SetDuckingPercent",
+     "va": "0x14004f67e"
+    },
+    {
+     "name": "GetAutoGroupOnLogin",
+     "va": "0x1400e2046"
+    },
+    {
+     "name": "SetAutoGroupOnLogin",
+     "va": "0x140066e14"
+    },
+    {
+     "name": "GetAutoGroupAsLeader",
+     "va": "0x1400f5015"
+    },
+    {
+     "name": "SetAutoGroupAsLeader",
+     "va": "0x14002de5c"
+    },
+    {
+     "name": "GetAutoGroupWithFriends",
+     "va": "0x1400fb87a"
+    },
+    {
+     "name": "SetAutoGroupWithFriends",
+     "va": "0x140086421"
+    },
+    {
+     "name": "GetAutoGroupWithGuild",
+     "va": "0x1400d7632"
+    },
+    {
+     "name": "SetAutoGroupWithGuild",
+     "va": "0x1400d1ade"
+    },
+    {
+     "name": "SetFriendNotifications",
+     "va": "0x140094d82"
+    },
+    {
+     "name": "GetFriendNotifications",
+     "va": "0x140085d78"
+    },
+    {
+     "name": "SetChatFontSize",
+     "va": "0x1400dd7f8"
+    },
+    {
+     "name": "GetChatFontSize",
+     "va": "0x140007adb"
+    },
+    {
+     "name": "AutoDetectSettings",
+     "va": "0x140101351"
+    },
+    {
+     "name": "SteamIsFriendServerSharingEnabled",
+     "va": "0x14003f95e"
+    },
+    {
+     "name": "SteamSetFriendServerSharing",
+     "va": "0x14007b337"
+    }
+   ]
+  },
+  {
+   "table": "Voice",
+   "registration_rva": "0x38fee80",
+   "functions": [
+    {
+     "name": "SetSpeakerVolume",
+     "va": "0x140095453"
+    },
+    {
+     "name": "GetMicrophoneVolume",
+     "va": "0x140049a94"
+    },
+    {
+     "name": "SetMicrophoneVolume",
+     "va": "0x1400b3d18"
+    },
+    {
+     "name": "GetOSMicrophoneVolume",
+     "va": "0x1400ac62b"
+    },
+    {
+     "name": "SetOSMicrophoneVolume",
+     "va": "0x14003d2c1"
+    },
+    {
+     "name": "IsOSMicVolumeDisabled",
+     "va": "0x140053aa8"
+    },
+    {
+     "name": "GetInputDevices",
+     "va": "0x14003222c"
+    },
+    {
+     "name": "SetInputDevice",
+     "va": "0x1400720e8"
+    },
+    {
+     "name": "GetCurrentInputDevice",
+     "va": "0x1400ea4c6"
+    },
+    {
+     "name": "GetOutputDevices",
+     "va": "0x1400c585b"
+    },
+    {
+     "name": "SetOutputDevice",
+     "va": "0x1400dfe27"
+    },
+    {
+     "name": "GetCurrentOutputDevice",
+     "va": "0x1400a661d"
+    },
+    {
+     "name": "SetRoomEnabled",
+     "va": "0x140093374"
+    },
+    {
+     "name": "GetRoomEnabled",
+     "va": "0x1400373a3"
+    },
+    {
+     "name": "SetRoomVolume",
+     "va": "0x14005ce5f"
+    },
+    {
+     "name": "GetRoomVolume",
+     "va": "0x1400d82d0"
+    },
+    {
+     "name": "RequestCustomRoom",
+     "va": "0x1400c2421"
+    },
+    {
+     "name": "LeaveCustomRoom",
+     "va": "0x140039d1f"
+    },
+    {
+     "name": "SetCurrentCustomRoom",
+     "va": "0x1400f8c01"
+    },
+    {
+     "name": "RunDiagnostics",
+     "va": "0x1400bdf02"
+    },
+    {
+     "name": "StartEchoTest",
+     "va": "0x1400921f9"
+    },
+    {
+     "name": "StopEchoTest",
+     "va": "0x14000a565"
+    },
+    {
+     "name": "PlayEchoTest",
+     "va": "0x140071332"
+    },
+    {
+     "name": "StartVUMonitor",
+     "va": "0x1400b504b"
+    },
+    {
+     "name": "EndVUMonitor",
+     "va": "0x140018499"
+    },
+    {
+     "name": "ModCommand",
+     "va": "0x140043261"
+    },
+    {
+     "name": "SetCBChannel",
+     "va": "0x1400e67ae"
+    },
+    {
+     "name": "SetFMChannel",
+     "va": "0x14009dd6a"
+    },
+    {
+     "name": "StartTransmitRadio",
+     "va": "0x1400533f0"
+    },
+    {
+     "name": "EndTransmitRadio",
+     "va": "0x14007b0da"
+    }
+   ]
+  },
+  {
+   "table": "Grinder",
+   "registration_rva": "0x38ff4c0",
+   "functions": [
+    {
+     "name": "ResetGrind",
+     "va": "0x1400a5696"
+    },
+    {
+     "name": "AddItemToGrind",
+     "va": "0x1400c7372"
+    },
+    {
+     "name": "RemoveItemFromGrind",
+     "va": "0x140062229"
+    },
+    {
+     "name": "Grind",
+     "va": "0x1400b50a5"
+    },
+    {
+     "name": "GrindEventTickets",
+     "va": "0x1400a8b39"
+    }
+   ]
+  },
+  {
+   "table": "FoundationPermissions",
+   "registration_rva": "0x38ff570",
+   "functions": [
+    {
+     "name": "AddConstructionPermission",
+     "va": "0x1400219ea"
+    },
+    {
+     "name": "RemoveConstructionPermission",
+     "va": "0x1400d6a52"
+    },
+    {
+     "name": "AddDemolitionPermission",
+     "va": "0x1400dc9a2"
+    },
+    {
+     "name": "RemoveDemolitionPermission",
+     "va": "0x1400bb991"
+    },
+    {
+     "name": "AddContainerPermission",
+     "va": "0x14003d68b"
+    },
+    {
+     "name": "RemoveContainerPermission",
+     "va": "0x1400d5544"
+    }
+   ]
+  },
+  {
+   "table": "Operation",
+   "registration_rva": "0x3900630",
+   "functions": [
+    {
+     "name": "Create",
+     "va": "0x140094e4f"
+    },
+    {
+     "name": "Destroy",
+     "va": "0x1400743bb"
+    },
+    {
+     "name": "Join",
+     "va": "0x140073ee8"
+    },
+    {
+     "name": "JoinByName",
+     "va": "0x1400d02a6"
+    },
+    {
+     "name": "Leave",
+     "va": "0x140071f67"
+    },
+    {
+     "name": "RequestGroupOptions",
+     "va": "0x1400abc8a"
+    },
+    {
+     "name": "GroupSelect",
+     "va": "0x140079979"
+    }
+   ]
+  },
+  {
+   "table": "(lua libraries)",
+   "registration_rva": "0x3974c40",
+   "functions": [
+    {
+     "name": "package",
+     "va": "0x14001b0e5"
+    },
+    {
+     "name": "table",
+     "va": "0x140008058"
+    },
+    {
+     "name": "io",
+     "va": "0x1400f587b"
+    },
+    {
+     "name": "os",
+     "va": "0x1400f5899"
+    },
+    {
+     "name": "string",
+     "va": "0x140081c05"
+    },
+    {
+     "name": "math",
+     "va": "0x1400f3490"
+    },
+    {
+     "name": "debug",
+     "va": "0x140007efa"
+    }
+   ]
+  },
+  {
+   "table": "(lua base)",
+   "registration_rva": "0x3975c50",
+   "functions": [
+    {
+     "name": "assert",
+     "va": "0x141d10a70"
+    },
+    {
+     "name": "collectgarbage",
+     "va": "0x141d10650"
+    },
+    {
+     "name": "dofile",
+     "va": "0x141d109e0"
+    },
+    {
+     "name": "error",
+     "va": "0x141d101c0"
+    },
+    {
+     "name": "gcinfo",
+     "va": "0x141d10610"
+    },
+    {
+     "name": "getfenv",
+     "va": "0x141d10390"
+    },
+    {
+     "name": "getmetatable",
+     "va": "0x141d10260"
+    },
+    {
+     "name": "loadfile",
+     "va": "0x141d108b0"
+    },
+    {
+     "name": "load",
+     "va": "0x141d10920"
+    },
+    {
+     "name": "loadstring",
+     "va": "0x141d10810"
+    },
+    {
+     "name": "next",
+     "va": "0x141d107a0"
+    },
+    {
+     "name": "pcall",
+     "va": "0x141d10ce0"
+    },
+    {
+     "name": "print",
+     "va": "0x141d0fef0"
+    },
+    {
+     "name": "rawequal",
+     "va": "0x141d104e0"
+    },
+    {
+     "name": "rawget",
+     "va": "0x141d10540"
+    },
+    {
+     "name": "rawset",
+     "va": "0x141d105a0"
+    },
+    {
+     "name": "select",
+     "va": "0x141d10c10"
+    },
+    {
+     "name": "setfenv",
+     "va": "0x141d103f0"
+    },
+    {
+     "name": "setmetatable",
+     "va": "0x141d102d0"
+    },
+    {
+     "name": "tonumber",
+     "va": "0x141d10040"
+    },
+    {
+     "name": "tostring",
+     "va": "0x141d10de0"
+    },
+    {
+     "name": "type",
+     "va": "0x141d10750"
+    },
+    {
+     "name": "unpack",
+     "va": "0x141d10ae0"
+    },
+    {
+     "name": "xpcall",
+     "va": "0x141d10d50"
+    }
+   ]
+  },
+  {
+   "table": "coroutine",
+   "registration_rva": "0x3975de0",
+   "functions": [
+    {
+     "name": "create",
+     "va": "0x141d11090"
+    },
+    {
+     "name": "resume",
+     "va": "0x141d10fd0"
+    },
+    {
+     "name": "running",
+     "va": "0x141d111a0"
+    },
+    {
+     "name": "status",
+     "va": "0x141d10f50"
+    },
+    {
+     "name": "wrap",
+     "va": "0x141d11130"
+    },
+    {
+     "name": "yield",
+     "va": "0x141d11170"
+    }
+   ]
+  },
+  {
+   "table": "table",
+   "registration_rva": "0x39763a0",
+   "functions": [
+    {
+     "name": "concat",
+     "va": "0x141d11c10"
+    },
+    {
+     "name": "foreach",
+     "va": "0x141d11ff0"
+    },
+    {
+     "name": "foreachi",
+     "va": "0x141d11ee0"
+    },
+    {
+     "name": "getn",
+     "va": "0x141d121b0"
+    },
+    {
+     "name": "maxn",
+     "va": "0x141d120e0"
+    },
+    {
+     "name": "insert",
+     "va": "0x141d12250"
+    },
+    {
+     "name": "remove",
+     "va": "0x141d11af0"
+    },
+    {
+     "name": "setn",
+     "va": "0x141d12200"
+    },
+    {
+     "name": "sort",
+     "va": "0x141d11e30"
+    }
+   ]
+  },
+  {
+   "table": "io",
+   "registration_rva": "0x39765c0",
+   "functions": [
+    {
+     "name": "close",
+     "va": "0x141d12ad0"
+    },
+    {
+     "name": "flush",
+     "va": "0x141d13600"
+    },
+    {
+     "name": "input",
+     "va": "0x141d12fb0"
+    },
+    {
+     "name": "lines",
+     "va": "0x141d13070"
+    },
+    {
+     "name": "open",
+     "va": "0x141d12c60"
+    },
+    {
+     "name": "output",
+     "va": "0x141d12fd0"
+    },
+    {
+     "name": "popen",
+     "va": "0x141d12da0"
+    },
+    {
+     "name": "read",
+     "va": "0x141d131b0"
+    },
+    {
+     "name": "tmpfile",
+     "va": "0x141d12ee0"
+    },
+    {
+     "name": "type",
+     "va": "0x141d129d0"
+    },
+    {
+     "name": "write",
+     "va": "0x141d132a0"
+    }
+   ]
+  },
+  {
+   "table": "(lua file methods)",
+   "registration_rva": "0x3976680",
+   "functions": [
+    {
+     "name": "close",
+     "va": "0x141d12ad0"
+    },
+    {
+     "name": "flush",
+     "va": "0x141d13700"
+    },
+    {
+     "name": "lines",
+     "va": "0x141d12ff0"
+    },
+    {
+     "name": "read",
+     "va": "0x141d13230"
+    },
+    {
+     "name": "seek",
+     "va": "0x141d13390"
+    },
+    {
+     "name": "setvbuf",
+     "va": "0x141d134d0"
+    },
+    {
+     "name": "write",
+     "va": "0x141d13320"
+    },
+    {
+     "name": "__gc",
+     "va": "0x141d12b80"
+    },
+    {
+     "name": "__tostring",
+     "va": "0x141d12bf0"
+    }
+   ]
+  },
+  {
+   "table": "os",
+   "registration_rva": "0x3976980",
+   "functions": [
+    {
+     "name": "clock",
+     "va": "0x141d14990"
+    },
+    {
+     "name": "date",
+     "va": "0x141d149d0"
+    },
+    {
+     "name": "difftime",
+     "va": "0x141d150d0"
+    },
+    {
+     "name": "execute",
+     "va": "0x141d147c0"
+    },
+    {
+     "name": "exit",
+     "va": "0x141d151d0"
+    },
+    {
+     "name": "getenv",
+     "va": "0x141d14950"
+    },
+    {
+     "name": "remove",
+     "va": "0x141d14810"
+    },
+    {
+     "name": "rename",
+     "va": "0x141d14860"
+    },
+    {
+     "name": "setlocale",
+     "va": "0x141d15140"
+    },
+    {
+     "name": "time",
+     "va": "0x141d14d70"
+    },
+    {
+     "name": "tmpname",
+     "va": "0x141d148d0"
+    }
+   ]
+  },
+  {
+   "table": "string",
+   "registration_rva": "0x3976bb0",
+   "functions": [
+    {
+     "name": "byte",
+     "va": "0x141d15fc0"
+    },
+    {
+     "name": "char",
+     "va": "0x141d16120"
+    },
+    {
+     "name": "dump",
+     "va": "0x141d16240"
+    },
+    {
+     "name": "find",
+     "va": "0x141d152d0"
+    },
+    {
+     "name": "format",
+     "va": "0x141d155e0"
+    },
+    {
+     "name": "gfind",
+     "va": "0x141d15370"
+    },
+    {
+     "name": "gmatch",
+     "va": "0x141d152f0"
+    },
+    {
+     "name": "gsub",
+     "va": "0x141d15380"
+    },
+    {
+     "name": "len",
+     "va": "0x141d15aa0"
+    },
+    {
+     "name": "lower",
+     "va": "0x141d15d00"
+    },
+    {
+     "name": "match",
+     "va": "0x141d152e0"
+    },
+    {
+     "name": "rep",
+     "va": "0x141d15ee0"
+    },
+    {
+     "name": "reverse",
+     "va": "0x141d15bf0"
+    },
+    {
+     "name": "sub",
+     "va": "0x141d15ae0"
+    },
+    {
+     "name": "upper",
+     "va": "0x141d15df0"
+    }
+   ]
+  },
+  {
+   "table": "math",
+   "registration_rva": "0x3976fc0",
+   "functions": [
+    {
+     "name": "abs",
+     "va": "0x141d17de0"
+    },
+    {
+     "name": "acos",
+     "va": "0x141d17fe0"
+    },
+    {
+     "name": "asin",
+     "va": "0x141d17fa0"
+    },
+    {
+     "name": "atan2",
+     "va": "0x141d18060"
+    },
+    {
+     "name": "atan",
+     "va": "0x141d18020"
+    },
+    {
+     "name": "ceil",
+     "va": "0x141d180d0"
+    },
+    {
+     "name": "cosh",
+     "va": "0x141d17ee0"
+    },
+    {
+     "name": "cos",
+     "va": "0x141d17ea0"
+    },
+    {
+     "name": "deg",
+     "va": "0x141d183a0"
+    },
+    {
+     "name": "exp",
+     "va": "0x141d18360"
+    },
+    {
+     "name": "floor",
+     "va": "0x141d18110"
+    },
+    {
+     "name": "fmod",
+     "va": "0x141d18150"
+    },
+    {
+     "name": "frexp",
+     "va": "0x141d18420"
+    },
+    {
+     "name": "ldexp",
+     "va": "0x141d18470"
+    },
+    {
+     "name": "log10",
+     "va": "0x141d18320"
+    },
+    {
+     "name": "log",
+     "va": "0x141d182e0"
+    },
+    {
+     "name": "max",
+     "va": "0x141d18570"
+    },
+    {
+     "name": "min",
+     "va": "0x141d184d0"
+    },
+    {
+     "name": "modf",
+     "va": "0x141d181c0"
+    },
+    {
+     "name": "pow",
+     "va": "0x141d18270"
+    },
+    {
+     "name": "rad",
+     "va": "0x141d183e0"
+    },
+    {
+     "name": "random",
+     "va": "0x141d18610"
+    },
+    {
+     "name": "randomseed",
+     "va": "0x141d187c0"
+    },
+    {
+     "name": "sinh",
+     "va": "0x141d17e60"
+    },
+    {
+     "name": "sin",
+     "va": "0x141d17e20"
+    },
+    {
+     "name": "sqrt",
+     "va": "0x141d18230"
+    },
+    {
+     "name": "tanh",
+     "va": "0x141d17f60"
+    },
+    {
+     "name": "tan",
+     "va": "0x141d17f20"
+    }
+   ]
+  },
+  {
+   "table": "debug",
+   "registration_rva": "0x3977280",
+   "functions": [
+    {
+     "name": "debug",
+     "va": "0x141d195c0"
+    },
+    {
+     "name": "getfenv",
+     "va": "0x141d189a0"
+    },
+    {
+     "name": "gethook",
+     "va": "0x141d19450"
+    },
+    {
+     "name": "getinfo",
+     "va": "0x141d18a30"
+    },
+    {
+     "name": "getlocal",
+     "va": "0x141d18ea0"
+    },
+    {
+     "name": "getregistry",
+     "va": "0x141d188b0"
+    },
+    {
+     "name": "getmetatable",
+     "va": "0x141d188d0"
+    },
+    {
+     "name": "getupvalue",
+     "va": "0x141d19130"
+    },
+    {
+     "name": "setfenv",
+     "va": "0x141d189c0"
+    },
+    {
+     "name": "sethook",
+     "va": "0x141d192a0"
+    },
+    {
+     "name": "setlocal",
+     "va": "0x141d18ff0"
+    },
+    {
+     "name": "setmetatable",
+     "va": "0x141d18920"
+    },
+    {
+     "name": "setupvalue",
+     "va": "0x141d191e0"
+    },
+    {
+     "name": "traceback",
+     "va": "0x141d197b0"
+    }
+   ]
+  },
+  {
+   "table": "package",
+   "registration_rva": "0x39775f8",
+   "functions": [
+    {
+     "name": "loadlib",
+     "va": "0x141d19cc0"
+    },
+    {
+     "name": "seeall",
+     "va": "0x141d1a210"
+    }
+   ]
+  },
+  {
+   "table": "(lua globals: module/require)",
+   "registration_rva": "0x3977628",
+   "functions": [
+    {
+     "name": "module",
+     "va": "0x141d1a050"
+    },
+    {
+     "name": "require",
+     "va": "0x141d19d80"
+    }
+   ]
+  },
+  {
+   "table": "ExternalInterface (ActionScript -> native)",
+   "registration_rva": "0x44d03b0",
+   "functions": [
+    {
+     "name": "FR_event",
+     "va": "0x1400bb824"
+    },
+    {
+     "name": "CallLua",
+     "va": "0x14000d43b"
+    },
+    {
+     "name": "QueryLuaValue",
+     "va": "0x14004bdf8"
+    },
+    {
+     "name": "NextCall",
+     "va": "0x140007b71"
+    },
+    {
+     "name": "DSGetRowCount",
+     "va": "0x140073b73"
+    },
+    {
+     "name": "DSGetColumnCount",
+     "va": "0x140013188"
+    },
+    {
+     "name": "DSGetColumnName",
+     "va": "0x140087ce0"
+    },
+    {
+     "name": "DSGetValue",
+     "va": "0x14004e490"
+    },
+    {
+     "name": "DSGetData",
+     "va": "0x14000434a"
+    },
+    {
+     "name": "DSGetRowByColumn",
+     "va": "0x140068502"
+    },
+    {
+     "name": "DSAddUpdateListener",
+     "va": "0x1400f2fea"
+    },
+    {
+     "name": "DSRemoveUpdateListener",
+     "va": "0x1400b877d"
+    },
+    {
+     "name": "DSAddDataChangedListener",
+     "va": "0x140014e7a"
+    },
+    {
+     "name": "DSRemoveDataChangedListener",
+     "va": "0x14005cd9c"
+    },
+    {
+     "name": "DSRemoveAllListeners",
+     "va": "0x140002469"
+    },
+    {
+     "name": "DSAddInsertListener",
+     "va": "0x1400712f6"
+    },
+    {
+     "name": "DSRemoveInsertListener",
+     "va": "0x14006f564"
+    },
+    {
+     "name": "DSAddRemoveListener",
+     "va": "0x1400331b3"
+    },
+    {
+     "name": "DSRemoveRemoveListener",
+     "va": "0x140023b78"
+    },
+    {
+     "name": "DSAddMoveListener",
+     "va": "0x1400942d8"
+    },
+    {
+     "name": "DSRemoveMoveListener",
+     "va": "0x1400c0167"
+    },
+    {
+     "name": "IsAdminClient",
+     "va": "0x1400999f4"
+    },
+    {
+     "name": "FormatNumber",
+     "va": "0x1400a3a3f"
+    },
+    {
+     "name": "GetUserOptionsValue",
+     "va": "0x14008bc0f"
+    },
+    {
+     "name": "SetUserOptionsValue",
+     "va": "0x140091bfa"
+    },
+    {
+     "name": "SaveUserOptions",
+     "va": "0x1400294ba"
+    },
+    {
+     "name": "GetStringHashValue",
+     "va": "0x140003ad5"
+    },
+    {
+     "name": "GetStringById",
+     "va": "0x140031818"
+    },
+    {
+     "name": "GetStringByName",
+     "va": "0x1400b2ffd"
+    },
+    {
+     "name": "BindValue",
+     "va": "0x1400fc8e7"
+    },
+    {
+     "name": "UnbindValue",
+     "va": "0x1400051e1"
+    },
+    {
+     "name": "GetBindValue",
+     "va": "0x14003dfd7"
+    }
+   ]
+  }
+ ]
+}

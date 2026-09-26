@@ -1,0 +1,172 @@
+[
+ {
+  "name": "h1z1-server (H1emu)",
+  "url": "https://github.com/QuentinGruber/h1z1-server",
+  "owner": "QuentinGruber / H1emu",
+  "license": "GPL-3.0",
+  "offers": "packet tables ClientProtocol_1080/860, LoginUdp_9/11, gateway; SOE transport; data/2016 (items, weapons, projectiles, loot, zoneData, weather); enums.ts",
+  "targets": "Just Survive 2016 (1080); closest public base for 1087",
+  "status": "integrated",
+  "notes": "Installed as npm 0.49.1 in launcher/server; the codex imports its tables and data."
+ },
+ {
+  "name": "h1z1-dataschema",
+  "url": "https://github.com/H1emu/h1z1-dataschema",
+  "owner": "H1emu",
+  "license": "not shown",
+  "offers": "the binary pack/parse engine h1emu's packet tables are written for",
+  "targets": "all",
+  "status": "integrated",
+  "notes": "Used by codex/decode_packet.cjs."
+ },
+ {
+  "name": "H1emu KotK forks (h1z1-server-kotk, h1z1-kotk-server)",
+  "url": "https://github.com/H1emu/h1z1-server-kotk",
+  "owner": "H1emu",
+  "license": "present, type not shown",
+  "offers": "KotK-branded server forks; protocol folders still list only 1080/860",
+  "targets": "KotK (unverified protocol changes)",
+  "status": "researched",
+  "notes": "Diff against master before relying on them."
+ },
+ {
+  "name": "ROTK (Return of the King)",
+  "url": "https://github.com/h1z1rotk/rotk-launcher",
+  "owner": "h1z1rotk",
+  "license": "launcher GPL-3.0-or-later",
+  "offers": "launcher + assets overlay for the same Steam 1.0.326.439939 client; LoginUdp_16 on UDP 20042-20045, gateway HTTP :8080; steam_api64 shim",
+  "targets": "steam1315",
+  "status": "researched",
+  "notes": "Server code closed: no packet tables. Field guide: https://peepjs.github.io/rotk-field-guide/"
+ },
+ {
+  "name": "ZEmu",
+  "url": "https://zemu.uk/",
+  "owner": "ZEmu",
+  "license": "closed",
+  "offers": "Pre-Season 3 KotK emulator (our 1087 era); community contact",
+  "targets": "kotk1087",
+  "status": "researched",
+  "notes": "No public code or protocol docs. Discord discord.gg/h1z1kotk."
+ },
+ {
+  "name": "Sanctuary.SoeProtocol",
+  "url": "https://github.com/PS2Sanctuary/Sanctuary.SoeProtocol",
+  "owner": "PS2Sanctuary",
+  "license": "ISC",
+  "offers": "clean written spec of SOE Protocol v3 (session, CRC, RC4, fragments, acks, compression) in docs/",
+  "targets": "transport (all ForgeLight)",
+  "status": "researched",
+  "notes": "Reading the docs needs no download."
+ },
+ {
+  "name": "Mandible",
+  "url": "https://github.com/PS2Sanctuary/Mandible",
+  "owner": "PS2Sanctuary",
+  "license": "ISC",
+  "offers": ".NET CLI: pack2 extract/create, old .pack read, ZONE <-> JSON round trip (incl. lights/decals), DMAT, locale, namelists",
+  "targets": "steam1315 pack2; zone format",
+  "status": "integrated",
+  "notes": "Cloned to third_party/Mandible (26ee47b). Its ZONE support is PlanetSide 2 v1/v2 only; H1Z1 zones are v5 (KotK) / v7 (Steam), handled by zone_format.py. pack/pack2/mrn format docs are in the codex notes."
+ },
+ {
+  "name": "psemu forgelight-zone / forgelight-chunk",
+  "url": "https://github.com/psemu",
+  "owner": "psemu",
+  "license": "MIT",
+  "offers": "JavaScript readers/writers for .zone and terrain chunks (2015)",
+  "targets": "zone/cnk formats",
+  "status": "integrated",
+  "notes": "Cloned to third_party/. PS2-era zone/cnk readers in JS: cross-reference only (H1Z1 zones differ)."
+ },
+ {
+  "name": "cnkdec",
+  "url": "https://github.com/psemu/cnkdec",
+  "owner": "psemu",
+  "license": "not shown",
+  "offers": "C++ compress/decompress of .cnk0/.cnk1 via LZHAM",
+  "targets": "terrain / LZHAM",
+  "status": "integrated",
+  "notes": "Cloned to third_party/cnkdec: LZHAM alpha C++ source (reference for lzham/). Its bundled cnkdec.exe is an unverified 2015 binary and is never run."
+ },
+ {
+  "name": "h1emu-map-data-extraction",
+  "url": "https://github.com/H1emu/h1emu-map-data-extraction",
+  "owner": "H1emu",
+  "license": "not shown",
+  "offers": "Rust parsers for cnk0, .zone (objects, lights, decals), dme, adr; world .obj for navmesh",
+  "targets": "Z1 maps",
+  "status": "integrated",
+  "notes": "Cloned to third_party/. zone_schema.rs gave the eco/flora/decal/light layouts; zone_format.py applies them, verified byte-exact on KotK Z2 (v5), Steam Z2 and PracticeZone (v7). Its cnkdec.exe is never run."
+ },
+ {
+  "name": "pydmod / warpgate",
+  "url": "https://github.com/ryanjsims/pydmod",
+  "owner": "ryanjsims",
+  "license": "not shown",
+  "offers": "ADR/DME v4/zone/cnk/dma/mrn -> glTF/OBJ, Blender rigs",
+  "targets": "PS2 formats (H1Z1 versions may differ)",
+  "status": "researched",
+  "notes": ""
+ },
+ {
+  "name": "psemu ps2ls (+wiki)",
+  "url": "https://github.com/psemu/ps2ls/wiki",
+  "owner": "psemu",
+  "license": "MIT",
+  "offers": "format pages for PACK, DME, DMA, CNK, ZONE, ADR, GFX, ECO, CDT, MRN, LST",
+  "targets": "formats",
+  "status": "researched",
+  "notes": "Wiki pages partly failed to load."
+ },
+ {
+  "name": "forgelight-toolbox / dbg-pack",
+  "url": "https://github.com/RhettVX/forgelight-toolbox",
+  "owner": "RhettVX",
+  "license": "GPL-3.0",
+  "offers": "Python .pack/.pack2 readers",
+  "targets": "packs",
+  "status": "researched",
+  "notes": "Partly working per author; we have our own readers."
+ },
+ {
+  "name": "JPEXS FFDec",
+  "url": "https://github.com/jindrapetrik/jpexs-decompiler",
+  "owner": "jindrapetrik",
+  "license": "GPL-3.0",
+  "offers": "open/edit Scaleform .gfx (ActionScript, images) - the H1Z1 UI files",
+  "targets": "UI (both clients)",
+  "status": "candidate",
+  "notes": "Needs Java. Standard tool for HUD/menu edits."
+ },
+ {
+  "name": "h1emu-patch / h1emu-patch-2016",
+  "url": "https://github.com/H1emu",
+  "owner": "H1emu",
+  "license": "not shown",
+  "offers": "C++ client patch DLLs (in-memory client patching reference)",
+  "targets": "client patching",
+  "status": "researched",
+  "notes": ""
+ },
+ {
+  "name": "GamerMaps Z1BR / Steam guide map",
+  "url": "https://www.gamermaps.net/games/z1br",
+  "owner": "community",
+  "license": "",
+  "offers": "loot, vehicle and building map layers (unverified detail)",
+  "targets": "gameplay reference",
+  "status": "researched",
+  "notes": ""
+ },
+ {
+  "name": "h1z1-string-finder",
+  "url": "https://github.com/QuentinGruber/h1z1-string-finder",
+  "owner": "QuentinGruber",
+  "license": "",
+  "offers": "locale lookup convention: Jenkins lookup2('Global.Text.' + id)",
+  "targets": "locale",
+  "status": "integrated",
+  "notes": "Used by asset_studio/localization.py and the codex's item names."
+ }
+]

@@ -29,7 +29,10 @@ const built=client&&fs.existsSync(path.join(client,'PreviewAssets','preview-mode
   // layout, so on the M16A4 it wears a variant of its group (80000 + 1735: its decal, and one solid
   // pattern region instead of the misplaced mask that showed black blobs). AK skin 4033 is on the old AK mesh, and a
   // Magnum skin no longer borrows the Lightning Magnum's group 40001 from the shared model.
-  assert.equal(groupFor({item:4886,model:'Weapons_M16A4_3P.adr',gender:2}),81735);
+  // ...unless a library skin now fixes it, in which case it wears that skin's own group.
+  const registry=JSON.parse(fs.readFileSync(path.join(__dirname,'custom-skins','registry.json'),'utf8')).skins;
+  const unicornFix=Object.values(registry).find(s=>Number(s.fixes)===4886);
+  if(!unicornFix) assert.equal(groupFor({item:4886,model:'Weapons_M16A4_3P.adr',gender:2}),81735);
   assert.equal(groupFor({item:4033,model:'Weapons_AK47Legacy_3P.adr',gender:2}),1025);
   assert.equal(groupFor({item:7148,model:'Weapons_Pistol_44Magnum01_3P.adr',gender:2}),83246); // flat variant of 3246
   const assets=require('./installed-assets1315.cjs').clientAssets(client);

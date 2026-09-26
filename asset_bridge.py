@@ -91,7 +91,9 @@ class _CodeStamp:
                'pack2formats.py', 'server_allowlist.py',
                'asset_studio/paintmask.py', 'asset_studio/motion.py', 'asset_studio/studio.py',
                'asset_studio/transfer.py', 'asset_studio/source_export.py', 'asset_studio/packs.py',
-               'steam_paths.py', 'public_api.py', 'zone_build.py', 'skin_layers.py','weapon_mesh.py', 'asset_studio/tint_projection.py', 'asset_studio/native_textures.py', 'asset_studio/appearance.py', 'asset_studio/localization.py', 'skin_finish.py', 'season_build.py', 'pack_slots.py')
+               'steam_paths.py', 'public_api.py', 'zone_build.py', 'skin_layers.py','weapon_mesh.py', 'asset_studio/tint_projection.py', 'asset_studio/native_textures.py', 'asset_studio/appearance.py', 'asset_studio/localization.py', 'skin_finish.py', 'season_build.py', 'pack_slots.py',
+               'codex/api.py', 'codex/db.py', 'codex/build.py', 'codex/importers.py', 'codex/knowledge.py',
+               'codex/packets.py', 'codex/gameplay.py')
 
     def __init__(self, root):
         self.root = Path(root)
@@ -211,7 +213,7 @@ class AssetBridge:
         if path.startswith('/api/public/'):
             # the public map viewer reads the visitor's own client from here (public_api.py)
             return self.public_api().get(h, path, q)
-        if path in ('/skin-studio.js','/skin-studio.css','/skin-decal.js','/skin-workspace.js','/ui.css','/ui-shell.js','/ui-frame.css','/skin-anim-layers.js','/skin-texture-layers.js'):
+        if path in ('/skin-studio.js','/skin-studio.css','/skin-decal.js','/skin-workspace.js','/ui.css','/ui-shell.js','/ui-frame.css','/skin-anim-layers.js','/skin-texture-layers.js','/skin-layer-fx.js'):
             self.local(h)
             h._send(200,(self.root/path[1:]).read_bytes(),'text/javascript; charset=utf-8' if path.endswith('.js') else 'text/css; charset=utf-8')
             return True
@@ -230,6 +232,22 @@ class AssetBridge:
                                   '/terrain/season.js': ('terrain-season.js', 'text/javascript; charset=utf-8')}[path]
             h._send(200, (self.root/name).read_bytes(), content_type)
             return True
+        if path == '/codex/':
+            self.local(h)
+            h._send(200, (self.root/'codex'/'codex.html').read_bytes(), 'text/html; charset=utf-8')
+            return True
+        if path.startswith('/api/codex/'):
+            # the game codex (codex/): packets, tables, ids, addresses, notes - read-only queries
+            self.local(h)
+            from codex import api as codex_api
+            endpoint = path.removeprefix('/api/codex/')
+            try:
+                h._send(200, codex_api.GET[endpoint](q))
+            except KeyError as error:
+                h._send(404 if endpoint not in codex_api.GET else 400, {'error': f'missing {error}'})
+            except ValueError as error:
+                h._send(400, {'error': str(error)})
+            return True
         if path.startswith('/api/terrain/'):
             self.local(h)
             endpoint = path.removeprefix('/api/terrain/')
@@ -245,7 +263,7 @@ class AssetBridge:
                     h._send(200, {'builds': self.zone_builds()})
                     return True
                 if endpoint == 'season':
-                    h._send(200, self.season_info())
+                    h._send(200, self.season_info(q))
                     return True
                 t = self.terrain()
                 if endpoint == 'zones':
@@ -553,49 +571,125 @@ class AssetBridge:
         return SeasonBuild(self.depot_studio('/studio2').packs, self.depot_roots['/studio2'], self.data,
                            self.root/'launcher'/'server')
 
-    def _season_path(self):
-        return self.data/'projects'/'seasons'/'christmas.json'
+    def season_store(self):
+        from season_build import SeasonStore
+        return SeasonStore(self.data)
 
-    def season_project(self):
-        from season_build import SeasonBuild
-        try:
-            raw = json.loads(self._season_path().read_text(encoding='utf-8-sig'))
-        except (OSError, ValueError):
-            raw = {}
-        return SeasonBuild.normalise(raw)
+    @staticmethod
+    def _season_target(value):
+        import season_build as sb
+        return value if value in sb.TARGETS else 'kotk'
+
+    def season_project(self, target='kotk', version=None):
+        return self.season_store().get(self._season_target(target), version)
 
     def season_save(self, body):
-        from season_build import SeasonBuild
-        project = SeasonBuild.normalise(body)
-        path = self._season_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix('.tmp')
-        tmp.write_text(json.dumps(project, indent=1), encoding='utf-8')
-        tmp.replace(path)
-        return {'saved': str(path), 'decor': len(project['decor']), 'project': project}
+        target = self._season_target(body.get('target') or (body.get('project') or body).get('target'))
+        project = body.get('project') if isinstance(body.get('project'), dict) else body
+        path, project = self.season_store().save(target, project)
+        if target == 'kotk':
+            # the older single-project file other tools still read (launcher, world1315 fallback)
+            legacy = self.data/'projects'/'seasons'/'christmas.json'
+            if project['theme'] == 'christmas':
+                legacy.write_text(json.dumps(project, indent=1), encoding='utf-8')
+        return {'saved': str(path), 'decor': len(project['decor']), 'project': project,
+                'versions': self.season_store().list(target)}
 
-    def season_info(self):
+    def season_delete(self, body):
+        target = self._season_target(body.get('target'))
+        removed = self.season_store().delete(target, str(body.get('slug') or ''))
+        return {'removed': removed, 'versions': self.season_store().list(target)}
+
+    def season_info(self, q=None):
         import season_build as sb
+        q = q or {}
+        target = self._season_target(q.get('target'))
+        spec = sb.TARGETS[target]
+        status = {'installed': False}
+        if target == 'kotk':
+            try:
+                status = self.season().status()
+                status.update({k: status.get('record', {}).get(k) for k in ('version', 'theme')})
+            except ValueError as error:
+                status = {'installed': False, 'error': str(error)}
+        store = self.season_store()
+        project = store.get(target, q.get('version'))
+        # themed props this client has, and each theme's ground plan (for the 3D preview)
+        props, ground, ground_styles = {}, {}, {}
         try:
-            status = self.season().status()
-        except ValueError as error:
-            status = {'installed': False, 'error': str(error)}
-        return {'project': self.season_project(), 'status': status, 'schemes': list(sb.SCHEMES),
-                'colours': sb.COLOURS, 'snowfall': list(sb.SNOWFALL),
-                'packs': [f'Assets_{n:03d}.pack' for n in sb.PACK_NUMBERS],
-                'token': self.studio().token}
+            t = self.terrain(spec['game'])
+            packs = t.packs()
+            props = {theme: [{'actor': a, 'label': label, **({'effect': sb.EFFECT_PROPS[a]} if a in sb.EFFECT_PROPS else {})}
+                             for a, label in rows if packs.find(a)]
+                     for theme, rows in sb.PROPS.items()}
+            ecos = t._zone(spec['zone']).get('ecos', [])
+            ground = {theme: {str(r['index']): [r['mode'], r['amount'], list(r['colour']), r['detail']]
+                              for r in sb.ground_plan(ecos, theme)} for theme in sb.THEMES}
+            # each Halloween ground style (the preview applies the project's amount over it)
+            ground_styles = {style: {str(r['index']): [r['mode'], r['amount'], list(r['colour']), r['detail']]
+                                     for r in sb.ground_plan(ecos, 'halloween', style)} for style in sb.HALLOWEEN_GROUND}
+        except (ValueError, OSError) as error:
+            status.setdefault('warning', str(error))
+        return {'target': target, 'targets': sb.TARGETS, 'themes': {k: v['label'] for k, v in sb.THEMES.items()},
+                'theme_schemes': {k: v['scheme'] for k, v in sb.THEMES.items()},
+                'project': project, 'versions': store.list(target), 'status': status, 'schemes': list(sb.SCHEMES),
+                'colours': sb.COLOURS, 'snowfall': list(sb.SNOWFALL), 'bats': list(sb.BAT_RATES),
+                'props': props, 'ground': ground, 'ground_styles': ground_styles, 'moods': list(sb.MOODS),
+                'packs': [f'Assets_{n:03d}.pack' for n in sb.PACK_NUMBERS], 'token': self.studio().token}
+
+    def season_new(self, body):
+        """A fresh version of a theme for a target (not saved until Save)."""
+        import season_build as sb
+        target = self._season_target(body.get('target'))
+        theme = body.get('theme') if body.get('theme') in sb.THEMES else 'christmas'
+        project = sb.default_project(theme, target)
+        if body.get('name'):
+            project['name'] = str(body['name'])[:60]
+        return {'project': sb.SeasonBuild.normalise(project)}
 
     def season_decorate(self, body):
         import season_build as sb
-        objects = self.terrain('kotk')._zone('Z2').get('objects', [])
+        target = self._season_target(body.get('target'))
+        spec = sb.TARGETS[target]
+        objects = self.terrain(spec['game'])._zone(spec['zone']).get('objects', [])
         bounds = body.get('bounds')
         bounds = [float(v) for v in bounds] if isinstance(bounds, list) and len(bounds) == 4 else None
         return {'decor': sb.auto_decorate(objects, body.get('options') or {}, bounds)}
 
+    def season_z1br_new(self, body):
+        """Christmas in Z1BR (new)'s combat training zone (PracticeZone, Steam client 1315):
+        z1br_new/server/season1315.py. action: status | install | uninstall. Install and
+        uninstall rebuild the client's PreviewAssets, so the game must be closed."""
+        import importlib.util
+        path = self.root/'z1br_new'/'server'/'season1315.py'
+        spec = importlib.util.spec_from_file_location('z1br_season1315', path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        season = mod.PracticeSeason(mod.steam_assets(), mod.client_dir())
+        action = body.get('action', 'status')
+        if action == 'status':
+            return season.status()
+        if action == 'uninstall':
+            return {**season.uninstall(), 'status': season.status()}
+        if action not in ('install', 'build'):
+            raise ValueError('action must be status, build, install or uninstall')
+        chosen = body.get('project')
+        if isinstance(chosen, dict):
+            saved = self.season_save({'target': 'combat', 'project': chosen})['project']
+        else:
+            saved = self.season_project('combat', body.get('version'))
+        project = mod.christmas_project(season, saved)
+        # build = files to season/preview only (nothing in the client changes; the game may run)
+        result = season.write(project, install=action == 'install')
+        return {'files': result['files'], 'report': result['report'], 'apply': result.get('apply'),
+                'status': season.status(), 'version': saved['name'], 'theme': saved['theme']}
+
     def season_build(self, body):
-        saved = self.season_save(body.get('project') or self.season_project())
+        saved = self.season_save({'target': 'kotk', 'project': body.get('project') or self.season_project('kotk')})
         result = self.season().write(saved['project'], install=bool(body.get('install')))
-        result['status'] = self.season().status()
+        status = self.season().status()
+        status.update({k: status.get('record', {}).get(k) for k in ('version', 'theme')})
+        result['status'] = status
         return result
 
     def areas(self):
@@ -753,8 +847,20 @@ class AssetBridge:
             body = h._json()
             h._send(200, self.build_zone(body) if path.endswith('/build') else self.uninstall_zone(body))
             return True
+        if path.startswith('/api/codex/'):
+            self.local(h)
+            from codex import api as codex_api
+            endpoint = path.removeprefix('/api/codex/')
+            if endpoint not in codex_api.POST:
+                h._send(404, {'error': 'Not found'})
+                return True
+            if not 0 < int(h.headers.get('Content-Length', 0)) <= 4*1024*1024:
+                raise ValueError('Expected a request up to 4 MiB')
+            h._send(200, codex_api.POST[endpoint](h._json()))
+            return True
         if path in ('/api/terrain/season', '/api/terrain/season/build', '/api/terrain/season/uninstall',
-                    '/api/terrain/season/decorate'):
+                    '/api/terrain/season/decorate', '/api/terrain/season/z1br-new', '/api/terrain/season/delete',
+                    '/api/terrain/season/new'):
             self.local(h, mutation=True)
             if not 0 < int(h.headers.get('Content-Length', 0)) <= 16*1024*1024:
                 raise ValueError('Expected a season project up to 16 MiB')
@@ -762,7 +868,9 @@ class AssetBridge:
             action = path.removeprefix('/api/terrain/season').strip('/') or 'save'
             h._send(200, {'save': lambda: self.season_save(body), 'build': lambda: self.season_build(body),
                           'uninstall': lambda: self.season().uninstall(),
-                          'decorate': lambda: self.season_decorate(body)}[action]())
+                          'decorate': lambda: self.season_decorate(body),
+                          'delete': lambda: self.season_delete(body), 'new': lambda: self.season_new(body),
+                          'z1br-new': lambda: self.season_z1br_new(body)}[action]())
             return True
         if path in ('/api/terrain/areas', '/api/terrain/areas/delete'):
             self.local(h, mutation=True)

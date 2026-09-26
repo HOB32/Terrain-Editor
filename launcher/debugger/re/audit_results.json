@@ -1,11 +1,146 @@
 {
- "UpdateWeatherData": [
+ "Abilities.AddLoadoutAbility": [
+  {
+   "status": "ok",
+   "consumed": 30,
+   "length": 30,
+   "route": "handler 0x3fd7d0",
+   "fault": null
+  }
+ ],
+ "Abilities.AddPersistentAbility": [
   {
    "status": "inconclusive",
-   "consumed": 89,
-   "length": 153,
-   "route": "handler 0x38e6a0",
-   "fault": "bad memory access 0xa9e6f42700000 (size 1) at rva 0x3aea9e6e02700000"
+   "consumed": null,
+   "length": 6,
+   "route": "handler 0x3fd7d0",
+   "fault": null
+  }
+ ],
+ "Abilities.ClearAbilityLineManager": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 2,
+   "route": "handler 0x3fd7d0",
+   "fault": "Invalid instruction (UC_ERR_INSN_INVALID) at rva -0x10eff3928"
+  }
+ ],
+ "Abilities.SetActivatableAbilityManager": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 6,
+   "route": "handler 0x3fd7d0",
+   "fault": null
+  }
+ ],
+ "Abilities.SetProfileAbilityLineMembers": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 6,
+   "route": "handler 0x3fd7d0",
+   "fault": "Invalid instruction (UC_ERR_INSN_INVALID) at rva -0x10eff3928"
+  }
+ ],
+ "Abilities.SetVehicleActivatableAbilityManager": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 6,
+   "route": "handler 0x3fd7d0",
+   "fault": null
+  }
+ ],
+ "Abilities.UninitAbility": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 14,
+   "route": "handler 0x3fd7d0",
+   "fault": null
+  }
+ ],
+ "Abilities.VehicleDeactivateAbility": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 10,
+   "route": "handler 0x3fd7d0",
+   "fault": null
+  }
+ ],
+ "AccessedCharacter.BeginCharacterAccess": [
+  {
+   "status": "ok",
+   "consumed": 24,
+   "length": 24,
+   "route": "handler 0x602630",
+   "fault": "bad memory access 0x1930 (size 8) at rva 0x71f4b0"
+  }
+ ],
+ "AccessedCharacter.EndCharacterAccess": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 11,
+   "route": "handler 0x602630",
+   "fault": "bad memory access 0x1930 (size 8) at rva 0x71f4b0"
+  }
+ ],
+ "AddLightweightPc": [
+  {
+   "status": "ok",
+   "consumed": 128,
+   "length": 128,
+   "route": "decoder 0x368520",
+   "fault": null
+  }
+ ],
+ "AddLightweightVehicle": [
+  {
+   "status": "ok",
+   "consumed": 229,
+   "length": 229,
+   "route": "decoder 0x3688b0",
+   "fault": null
+  }
+ ],
+ "Animation.Play": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 14,
+   "route": "handler 0x576ae0",
+   "fault": null
+  }
+ ],
+ "Audio.SetSwitch": [
+  {
+   "status": "ok",
+   "consumed": 33,
+   "length": 33,
+   "route": "handler 0x3fe1f0",
+   "fault": null
+  }
+ ],
+ "Broadcast.World": [
+  {
+   "status": "ok",
+   "consumed": 49,
+   "length": 49,
+   "route": "handler 0x402910",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x402ad2"
+  }
+ ],
+ "Broadcast.Zone": [
+  {
+   "status": "ok",
+   "consumed": 49,
+   "length": 49,
+   "route": "handler 0x402910",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x402ad2"
   }
  ],
  "Character.AddEffectTagCompositeEffect": [
@@ -14,6 +149,1140 @@
    "consumed": null,
    "length": 38,
    "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.CharacterStateDelta": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 38,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.Destroyed": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 28,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.DroppedItemNotification": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 18,
+   "route": "handler 0x402e70",
+   "fault": "bad memory access 0x1d8 (size 8) at rva 0x403eff"
+  }
+ ],
+ "Character.KilledBy": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 19,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.ManagedObject": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 26,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.NoSpaceNotification": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 10,
+   "route": "handler 0x402e70",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x40413b"
+  }
+ ],
+ "Character.PlayWorldCompositeEffect": [
+  {
+   "status": "ok",
+   "consumed": 34,
+   "length": 34,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.RemoveEffectTagCompositeEffect": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 18,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.RemovePlayer": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 33,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.ReplaceBaseModel": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 18,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.RespawnReply": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 11,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.SeekTarget": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 54,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.UpdateCharacterState": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 22,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.UpdateScale": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 26,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.UpdateSimpleProxyHealth": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 14,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "Character.WeaponStance": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 14,
+   "route": "handler 0x402e70",
+   "fault": null
+  }
+ ],
+ "CharacterSelectSessionResponse": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 6,
+   "route": "handler 0x390130",
+   "fault": null
+  }
+ ],
+ "CharacterState.InteractionStart": [
+  {
+   "status": "inconclusive",
+   "consumed": 66,
+   "length": 67,
+   "route": "handler 0x57a7d0",
+   "fault": "bad memory access 0x143dfb7 (size 4) at rva -0x10effffb8"
+  }
+ ],
+ "CharacterState.InteractionStop": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 10,
+   "route": "handler 0x57a7d0",
+   "fault": "bad memory access 0x1930 (size 8) at rva 0x71f4b0"
+  }
+ ],
+ "Chat.ChatText": [
+  {
+   "status": "ok",
+   "consumed": 26,
+   "length": 26,
+   "route": "handler 0x9a6310",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x9a67e0"
+  }
+ ],
+ "ClientExitLaunchUrl": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 5,
+   "route": "handler 0x38d060",
+   "fault": null
+  }
+ ],
+ "ClientGameSettings": [
+  {
+   "status": "ok",
+   "consumed": 34,
+   "length": 34,
+   "route": "decoder 0x374bb0",
+   "fault": null
+  }
+ ],
+ "ClientPath.Reply": [
+  {
+   "status": "ok",
+   "consumed": 14,
+   "length": 14,
+   "route": "decoder 0x36b0e0",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.CompleteLogoutProcess": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 3,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.DamageInfo": [
+  {
+   "status": "ok",
+   "consumed": 30,
+   "length": 30,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.DeathMetrics": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 48,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.DoneSendingPreloadCharacters": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 4,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.ItemAdd": [
+  {
+   "status": "ok",
+   "consumed": 149,
+   "length": 149,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.ItemDelete": [
+  {
+   "status": "ok",
+   "consumed": 19,
+   "length": 19,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.ItemUpdate": [
+  {
+   "status": "overrun",
+   "consumed": 73,
+   "length": 73,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.ManagedObjectResponseControl": [
+  {
+   "status": "ok",
+   "consumed": 12,
+   "length": 12,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.ModifyMovementSpeed": [
+  {
+   "status": "ok",
+   "consumed": 8,
+   "length": 8,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.NetworkProximityUpdatesComplete": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 3,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "ClientUpdate.StartTimer": [
+  {
+   "status": "ok",
+   "consumed": 20,
+   "length": 20,
+   "route": "handler 0x404f20",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x407e2c"
+  }
+ ],
+ "ClientUpdate.TextAlert": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 12,
+   "route": "handler 0x404f20",
+   "fault": "bad memory access 0x8 (size 8) at rva 0x488a01"
+  }
+ ],
+ "ClientUpdate.UpdateLocation": [
+  {
+   "status": "ok",
+   "consumed": 38,
+   "length": 38,
+   "route": "handler 0x404f20",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x300959"
+  }
+ ],
+ "ClientUpdate.UpdateLockoutTimes": [
+  {
+   "status": "ok",
+   "consumed": 8,
+   "length": 8,
+   "route": "handler 0x404f20",
+   "fault": "bad memory access 0x190 (size 8) at rva 0x4082cc"
+  }
+ ],
+ "ClientUpdate.UpdateManagedLocation": [
+  {
+   "status": "ok",
+   "consumed": 45,
+   "length": 45,
+   "route": "handler 0x404f20",
+   "fault": null
+  }
+ ],
+ "Command.AddWorldCommand": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 7,
+   "route": "handler 0x408820",
+   "fault": null
+  }
+ ],
+ "Command.DeliveryManagerShowNotification": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 5,
+   "route": "handler 0x408820",
+   "fault": null
+  }
+ ],
+ "Command.DeliveryManagerStatus": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 11,
+   "route": "handler 0x408820",
+   "fault": null
+  }
+ ],
+ "Command.FreeInteractionNpc": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 3,
+   "route": "handler 0x408820",
+   "fault": null
+  }
+ ],
+ "Command.InteractionString": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 19,
+   "route": "handler 0x408820",
+   "fault": null
+  }
+ ],
+ "Command.PlayDialogEffect": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 15,
+   "route": "handler 0x408820",
+   "fault": null
+  }
+ ],
+ "Command.RunSpeed": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 7,
+   "route": "handler 0x408820",
+   "fault": null
+  }
+ ],
+ "CommerceSessionResponse": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 6,
+   "route": "handler 0x390230",
+   "fault": null
+  }
+ ],
+ "Construction.PlacementFinalizeResponse": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 8,
+   "route": "handler 0x3583c0",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x300959"
+  }
+ ],
+ "Construction.PlacementResponse": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 11,
+   "route": "handler 0x3583c0",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x300959"
+  }
+ ],
+ "Construction.Unknown": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 11,
+   "route": "handler 0x3583c0",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x300959"
+  }
+ ],
+ "Container.Error": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 15,
+   "route": "handler 0x5ff660",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x5ff03c"
+  }
+ ],
+ "Container.InitEquippedContainers": [
+  {
+   "status": "ok",
+   "consumed": 23,
+   "length": 23,
+   "route": "handler 0x5ff660",
+   "fault": null
+  }
+ ],
+ "Container.ListAll": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 149,
+   "route": "handler 0x5ff660",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x5ff3c1"
+  }
+ ],
+ "Container.UpdateEquippedContainer": [
+  {
+   "status": "ok",
+   "consumed": 127,
+   "length": 127,
+   "route": "handler 0x5ff660",
+   "fault": null
+  }
+ ],
+ "Equipment.SetCharacterEquipment": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 771,
+   "route": "handler 0x581260",
+   "fault": "Invalid instruction (UC_ERR_INSN_INVALID) at rva -0x10effff28"
+  }
+ ],
+ "Equipment.SetCharacterEquipmentSlot": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 151,
+   "route": "handler 0x581260",
+   "fault": "Invalid instruction (UC_ERR_INSN_INVALID) at rva -0x10effff28"
+  }
+ ],
+ "Equipment.UnsetCharacterEquipmentSlot": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 22,
+   "route": "handler 0x581260",
+   "fault": "Invalid instruction (UC_ERR_INSN_INVALID) at rva -0x10effff28"
+  }
+ ],
+ "FirstTimeEvent.State": [
+  {
+   "status": "ok",
+   "consumed": 11,
+   "length": 11,
+   "route": "handler 0x632150",
+   "fault": null
+  }
+ ],
+ "GameTimeSync": [
+  {
+   "status": "ok",
+   "consumed": 14,
+   "length": 14,
+   "route": "handler 0x7d8620",
+   "fault": null
+  }
+ ],
+ "Grinder.ExchangeResponse": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 7,
+   "route": "handler 0x408df0",
+   "fault": "bad memory access 0x11270 (size 8) at rva 0x604473"
+  }
+ ],
+ "Group.Invite": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 128,
+   "route": "handler 0x408f20",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x5f7cad"
+  }
+ ],
+ "Group.Join": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 132,
+   "route": "handler 0x408f20",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x5f7cad"
+  }
+ ],
+ "Group.RemoveGroup": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 14,
+   "route": "handler 0x408f20",
+   "fault": null
+  }
+ ],
+ "H1emu.MessageBox": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 10,
+   "route": "handler 0x467d50",
+   "fault": "bad memory access 0x7ffe0008 (size 4) at rva 0x467113e"
+  }
+ ],
+ "H1emu.PrintToConsole": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 8,
+   "route": "handler 0x467d50",
+   "fault": "bad memory access 0x7ffe0008 (size 4) at rva 0x467113e"
+  }
+ ],
+ "H1emu.RequestAssetHashes": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 2,
+   "route": "handler 0x467d50",
+   "fault": "bad memory access 0x7ffe0008 (size 4) at rva 0x467113e"
+  }
+ ],
+ "H1emu.RequestModules": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 2,
+   "route": "handler 0x467d50",
+   "fault": "bad memory access 0x7ffe0008 (size 4) at rva 0x467113e"
+  }
+ ],
+ "H1emu.RequestWindows": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 2,
+   "route": "handler 0x467d50",
+   "fault": "bad memory access 0x7ffe0008 (size 4) at rva 0x467113e"
+  }
+ ],
+ "H1emu.VoiceInit": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 6,
+   "route": "handler 0x467d50",
+   "fault": "bad memory access 0x7ffe0008 (size 4) at rva 0x467113e"
+  }
+ ],
+ "H1emu.VoiceState": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 6,
+   "route": "handler 0x467d50",
+   "fault": "bad memory access 0x7ffe0008 (size 4) at rva 0x467113e"
+  }
+ ],
+ "InGamePurchase.AccountInfoResponse": [
+  {
+   "status": "ok",
+   "consumed": 16,
+   "length": 16,
+   "route": "handler 0x8213c0",
+   "fault": null
+  }
+ ],
+ "InGamePurchase.CountryCodesResponse": [
+  {
+   "status": "ok",
+   "consumed": 11,
+   "length": 11,
+   "route": "handler 0x8213c0",
+   "fault": "bad memory access 0x8 (size 8) at rva 0x825bc9"
+  }
+ ],
+ "InGamePurchase.EnableMarketplace": [
+  {
+   "status": "ok",
+   "consumed": 5,
+   "length": 5,
+   "route": "handler 0x8213c0",
+   "fault": "bad memory access 0x8 (size 8) at rva 0x48a2e7"
+  }
+ ],
+ "InGamePurchase.EnablePaymentSources": [
+  {
+   "status": "ok",
+   "consumed": 5,
+   "length": 5,
+   "route": "handler 0x8213c0",
+   "fault": null
+  }
+ ],
+ "InGamePurchase.ServerStatusResponse": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 3,
+   "route": "handler 0x8213c0",
+   "fault": null
+  }
+ ],
+ "InGamePurchase.SetMembershipFreeItemInfo": [
+  {
+   "status": "ok",
+   "consumed": 11,
+   "length": 11,
+   "route": "handler 0x8213c0",
+   "fault": null
+  }
+ ],
+ "InGamePurchase.StateCodesResponse": [
+  {
+   "status": "ok",
+   "consumed": 11,
+   "length": 11,
+   "route": "handler 0x8213c0",
+   "fault": "bad memory access 0x8 (size 8) at rva 0x48a2e7"
+  }
+ ],
+ "InGamePurchase.WalletBalanceUpdate": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 7,
+   "route": "handler 0x8213c0",
+   "fault": null
+  }
+ ],
+ "InitializationParameters": [
+  {
+   "status": "short",
+   "consumed": 9,
+   "length": 13,
+   "route": "handler 0x409140",
+   "fault": null
+  }
+ ],
+ "Items.AccountItemManagerStateChanged": [
+  {
+   "status": "ok",
+   "consumed": 18,
+   "length": 18,
+   "route": "handler 0x4092a0",
+   "fault": null
+  }
+ ],
+ "Items.AddAccountItem": [
+  {
+   "status": "short",
+   "consumed": 22,
+   "length": 23,
+   "route": "handler 0x4092a0",
+   "fault": null
+  }
+ ],
+ "Items.RemoveAccountItem": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 14,
+   "route": "handler 0x4092a0",
+   "fault": null
+  }
+ ],
+ "Items.ReportRewardCrateContents": [
+  {
+   "status": "ok",
+   "consumed": 10,
+   "length": 10,
+   "route": "handler 0x4092a0",
+   "fault": null
+  }
+ ],
+ "Items.SetAccountItemManager": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 14,
+   "route": "handler 0x4092a0",
+   "fault": "Invalid instruction (UC_ERR_INSN_INVALID) at rva -0x10eff09c8"
+  }
+ ],
+ "Items.SetItemTrialLockTimer": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 18,
+   "route": "handler 0x4092a0",
+   "fault": null
+  }
+ ],
+ "Items.UpdateAccountItem": [
+  {
+   "status": "short",
+   "consumed": 22,
+   "length": 23,
+   "route": "handler 0x4092a0",
+   "fault": null
+  }
+ ],
+ "LightweightToFullVehicle": [
+  {
+   "status": "ok",
+   "consumed": 491,
+   "length": 491,
+   "route": "decoder 0x369980",
+   "fault": null
+  }
+ ],
+ "Loadout.CreateCustomLoadout": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 10,
+   "route": "handler 0x40a3d0",
+   "fault": null
+  }
+ ],
+ "Loadout.SelectLoadout": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 6,
+   "route": "handler 0x40a3d0",
+   "fault": null
+  }
+ ],
+ "Loadout.SelectSlot": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 14,
+   "route": "handler 0x40a3d0",
+   "fault": null
+  }
+ ],
+ "Loadout.SetLoadoutSlots": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 718,
+   "route": "handler 0x40a3d0",
+   "fault": "bad memory access 0x18 (size 8) at rva 0x5ca719"
+  }
+ ],
+ "Locks.ShowMenu": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 26,
+   "route": "handler 0x5d00f0",
+   "fault": "bad memory access 0x100 (size 8) at rva 0x5cfaf7"
+  }
+ ],
+ "LoginFailed": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 1,
+   "route": "handler 0x473db0",
+   "fault": null
+  }
+ ],
+ "Mount.DismountResponse": [
+  {
+   "status": "ok",
+   "consumed": 24,
+   "length": 24,
+   "route": "handler 0x632c90",
+   "fault": null
+  }
+ ],
+ "Mount.MountResponse": [
+  {
+   "status": "ok",
+   "consumed": 74,
+   "length": 74,
+   "route": "handler 0x632c90",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x3324c0"
+  }
+ ],
+ "NpcFoundationPermissionsManagerBase.ShowPermissions": [
+  {
+   "status": "ok",
+   "consumed": 22,
+   "length": 22,
+   "route": "handler 0x40acd0",
+   "fault": "bad memory access 0x8 (size 8) at rva 0x488a01"
+  }
+ ],
+ "POIChangeMessage": [
+  {
+   "status": "ok",
+   "consumed": 13,
+   "length": 13,
+   "route": "decoder 0x375210",
+   "fault": null
+  }
+ ],
+ "PlayerUpdatePosition": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 30,
+   "route": "handler 0x39cdc0",
+   "fault": null
+  }
+ ],
+ "Pong": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 10,
+   "route": "handler 0x7b2340",
+   "fault": null
+  }
+ ],
+ "Recipe.ComponentUpdate": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 18,
+   "route": "handler 0x632cf0",
+   "fault": "bad memory access 0x140 (size 8) at rva 0x632cf7"
+  }
+ ],
+ "ReferenceData.DynamicAppearance": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 14,
+   "route": "handler 0x40c160",
+   "fault": "bad memory access 0xfffffd8 (size 8) at rva 0x32ed69"
+  }
+ ],
+ "ReferenceData.ItemClassDefinitions": [
+  {
+   "status": "ok",
+   "consumed": 6,
+   "length": 6,
+   "route": "handler 0x40c160",
+   "fault": null
+  }
+ ],
+ "ReferenceData.ProfileDefinitions": [
+  {
+   "status": "inconclusive",
+   "consumed": 2,
+   "length": 6,
+   "route": "handler 0x40c160",
+   "fault": "bad memory access 0xfffffd8 (size 8) at rva 0x32ed69"
+  }
+ ],
+ "ResourceEvent": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 771,
+   "route": "handler 0x589b80",
+   "fault": "bad memory access 0x18 (size 8) at rva 0x589f6d"
+  }
+ ],
+ "Reward.AddNonRewardItem": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 26,
+   "route": "handler 0x7e24c0",
+   "fault": "bad memory access 0x1930 (size 8) at rva 0x71f4b0"
+  }
+ ],
+ "RewardBuffInfo": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 49,
+   "route": "handler 0x15e41e0",
+   "fault": null
+  }
+ ],
+ "ScreenEffect.ApplyScreenEffect": [
+  {
+   "status": "ok",
+   "consumed": 123,
+   "length": 123,
+   "route": "handler 0x40c4a0",
+   "fault": "bad memory access 0x30 (size 8) at rva 0x645d36"
+  }
+ ],
+ "ScreenEffect.RemoveScreenEffect": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 15,
+   "route": "handler 0x40c4a0",
+   "fault": "bad memory access 0x30 (size 8) at rva 0x64553a"
+  }
+ ],
+ "ShowSystemMessage": [
+  {
+   "status": "ok",
+   "consumed": 17,
+   "length": 17,
+   "route": "decoder 0x3756a0",
+   "fault": null
+  }
+ ],
+ "Spectator.AllSpectators": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 15,
+   "route": "handler 0x38ac40",
+   "fault": null
+  }
+ ],
+ "Spectator.Enable": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 3,
+   "route": "handler 0x38ac40",
+   "fault": null
+  }
+ ],
+ "Spectator.SetModerator": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 3,
+   "route": "handler 0x38ac40",
+   "fault": null
+  }
+ ],
+ "Spectator.SetOwner": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 3,
+   "route": "handler 0x38ac40",
+   "fault": null
+  }
+ ],
+ "Synchronization": [
+  {
+   "status": "ok",
+   "consumed": 49,
+   "length": 49,
+   "route": "handler 0x40cdc0",
+   "fault": null
+  }
+ ],
+ "SynchronizedTeleport.PlayersReady": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 8,
+   "route": "handler 0xae28c0",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x46c5a6"
+  }
+ ],
+ "SynchronizedTeleport.Release": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 4,
+   "route": "handler 0xae28c0",
+   "fault": null
+  }
+ ],
+ "SynchronizedTeleport.WaitingForPlayers": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 4,
+   "route": "handler 0xae28c0",
+   "fault": "bad memory access 0x0 (size 8) at rva 0x46c5a6"
+  }
+ ],
+ "Ui.ConfirmHit": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 3,
+   "route": "handler 0xa00c30",
+   "fault": "bad memory access 0x8 (size 8) at rva 0x488a01"
+  }
+ ],
+ "Ui.ExecuteScript": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 10,
+   "route": "handler 0xa00c30",
+   "fault": null
+  }
+ ],
+ "UpdateWeatherData": [
+  {
+   "status": "ok",
+   "consumed": 137,
+   "length": 137,
+   "route": "handler 0x38e6a0",
+   "fault": null
+  }
+ ],
+ "Vehicle.AccessType": [
+  {
+   "status": "ok",
+   "consumed": 12,
+   "length": 12,
+   "route": "handler 0x40d2b0",
+   "fault": null
+  }
+ ],
+ "Vehicle.AutoMount": [
+  {
+   "status": "ok",
+   "consumed": 15,
+   "length": 15,
+   "route": "handler 0x40d2b0",
+   "fault": "bad memory access 0x1930 (size 8) at rva 0x71f4b0"
+  }
+ ],
+ "Vehicle.Engine": [
+  {
+   "status": "ok",
+   "consumed": 19,
+   "length": 19,
+   "route": "handler 0x40d2b0",
+   "fault": null
+  }
+ ],
+ "Vehicle.Owner": [
+  {
+   "status": "ok",
+   "consumed": 85,
+   "length": 85,
+   "route": "handler 0x40d2b0",
+   "fault": "Invalid instruction (UC_ERR_INSN_INVALID) at rva -0x10efff1d0"
+  }
+ ],
+ "Vehicle.StateData": [
+  {
+   "status": "ok",
+   "consumed": 22,
+   "length": 22,
+   "route": "handler 0x40d2b0",
+   "fault": null
+  }
+ ],
+ "VehicleSkinSetVehicleSkinManager": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 22,
+   "route": "handler 0x606a10",
+   "fault": "bad memory access 0x39628 (size 8) at rva 0x6065a5"
+  }
+ ],
+ "ZoneDoneSendingInitialData": [
+  {
+   "status": "inconclusive",
+   "consumed": null,
+   "length": 1,
+   "route": "handler 0x2bd8f0",
    "fault": null
   }
  ]

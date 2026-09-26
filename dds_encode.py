@@ -135,9 +135,25 @@ def _encode_level(px, lw, lh, parallel):
             by1 = min(rows, by0 + step)
             top, bottom = by0 * 4, min(lh, by1 * 4)
             jobs.append(pool.submit(_encode_rows, bytes(px[top * lw * 4:bottom * lw * 4]), lw, lh, by0, by1, top))
-        return b''.join(job.result() for job in jobs)
+        # A wedged worker must not hold a build forever; 10 minutes is far past any real texture.
+        return b''.join(job.result(timeout=600) for job in jobs)
     except Exception:           # no worker processes available here: encode in this one
+        # A broken or wedged pool used to stay in place, so every later texture in this hub fell
+        # back to encoding in one process (minutes each) until a restart: drop it and start a
+        # fresh pool next time.
+        _discard_pool()
         return _encode_rows(px, lw, lh, 0, rows, 0)
+
+
+def _discard_pool():
+    global _pool
+    with _pool_lock:
+        pool, _pool = _pool, None
+    if pool is not None:
+        try:
+            pool.shutdown(wait=False, cancel_futures=True)
+        except Exception:
+            pass
 
 
 def _header(w, h, levels):

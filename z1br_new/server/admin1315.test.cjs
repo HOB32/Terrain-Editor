@@ -75,5 +75,9 @@ test('weapon hotkey request switches the hand slot and the clock packet is 14 by
   const loadout=switched[1][1];assert.equal(loadout.readUInt32LE(loadout.length-4),3);
   assert.equal(weapons.selectSlot(character,9),undefined);
   // Reader 0x141468a00 consumed exactly 14 bytes: 1b | u64 seconds | f32 | u8.
-  const clock=require('./world1315.cjs').gameTimeSync;const noon=clock(1789660000000,1789660000000);assert.equal(Number(noon.readBigUInt64LE(1))%86400,46800);assert.equal(require('./world1315.cjs').timeOfDaySeconds('09:30'),34200);assert.equal(noon.readFloatLE(9),1);assert.equal(clock(1789660001000,1789660000000).readBigUInt64LE(1)-noon.readBigUInt64LE(1),1n);
+  const clock=require('./world1315.cjs').gameTimeSync;const noon=clock(1789660000000,1789660000000,46800,false);assert.equal(Number(noon.readBigUInt64LE(1))%86400,46800);assert.equal(require('./world1315.cjs').timeOfDaySeconds('09:30'),34200);
+  // Static by default: the same 1 pm an hour later, cycle speed 0 (h1emu's frozen time).
+  assert.equal(noon.readFloatLE(9),0);assert.deepEqual(clock(1789663600000,1789660000000,46800,false),noon);
+  // Z1BR_TIME_FLOW=1: starts there and advances in real time at cycle speed 1.
+  const flowing=clock(1789660000000,1789660000000,46800,true);assert.equal(flowing.readFloatLE(9),1);assert.equal(clock(1789660001000,1789660000000,46800,true).readBigUInt64LE(1)-flowing.readBigUInt64LE(1),1n);
 });

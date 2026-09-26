@@ -534,11 +534,11 @@ def register(asset, exists, table, items, custom_root=None, appearance_source=No
     def fix(target, prototype, model, number, shader_group, effect, label):
         """Re-texture an EXISTING menu skin instead of adding a new one.
 
-        The item keeps its id, name, icon, rarity, class, weapon values, recipe, conversion and
-        menu category, so it is still the same skin and every saved outfit that chose it still
-        points at it. Only the look is ours: the actor (a fork carries the new textures), the
-        appearance records (our shader group replaces the stock ones for this item) and the
-        conversion's material effect."""
+        The item keeps its id, name, rarity, class, weapon values, recipe, conversion and menu
+        category, so it is still the same skin and every saved outfit that chose it still points at
+        it. The look is ours: the actor (a fork carries the new textures), the appearance records
+        (our shader group replaces the stock ones for this item), the conversion's material effect,
+        and - set by the caller - its icon and kill-feed icon."""
         row = by_id.get(target)
         if row is None:
             raise ValueError(f'{label}: skin item {target} to fix is not in this client')
@@ -553,8 +553,12 @@ def register(asset, exists, table, items, custom_root=None, appearance_source=No
             raise ValueError(f'Two library skins fix the same item {target}')
         fixed.add(target)
         row['MODEL_NAME'] = model
-        for conversion in converting:
-            conversion['REWARD_ITEM_MATERIAL_EFFECT_ID'] = str(effect)
+        # The skin's animation plays over the new look. A fix that brings no animation of its own
+        # keeps the stock skin's (Rainbow Unicorn's rainbow, Toxic's glow): writing 0 here is what
+        # left the fixed skins still and lifeless in game.
+        if effect:
+            for conversion in converting:
+                conversion['REWARD_ITEM_MATERIAL_EFFECT_ID'] = str(effect)
         additions['replace_items'].add(target)
         return dress(target, model, number, shader_group, label)
 
@@ -598,8 +602,9 @@ def register(asset, exists, table, items, custom_root=None, appearance_source=No
 
     # Custom skins come from the permanent library (custom-skins1315.py), never straight from a
     # devhub build: a build ships whole stock-based tables and renumbers from 20000 every time.
-    provenance = None
+    provenance, old_meshes, skipped_stock, world_effects = None, [], [], []
     library = runpy.run_path(str(Path(__file__).with_name('custom-skins1315.py')))
+    legacy_actors = runpy.run_path(str(Path(__file__).with_name('legacy-actors1315.py')))
     if custom_root:
         library['import_build'](custom_root)
     custom_skins = library['skins']()
@@ -643,29 +648,49 @@ def register(asset, exists, table, items, custom_root=None, appearance_source=No
 
         for skin in custom_skins:
             ids, record, entry = skin['ids'], skin['record'], skin['record']['entry']
-            # A fix keeps the original skin's icon, so its own icon and image rows are not added.
+            # Icons. A fix brings its own icon too: the fixed skin keeps its name and menu slot, but
+            # customisation, the inventory and the kill feed show the new artwork.
             target = ids.get('fixes')
             for name, data in ((f.name, f.read_bytes()) for f in sorted((skin['folder']/'files').iterdir())):
-                if target:
-                    break
                 if name in replacements or exists(name) and asset(name) != data:
                     raise ValueError('Custom icon name collision: ' + name)
                 replacements[name] = data
             # Image rows move into the skin's own id block.
-            if not target and (ids['imageSet'] in used['ImageSets.txt'] or ids['imageSet'] in used['ImageSetMappings.txt']):
+            if ids['imageSet'] in used['ImageSets.txt'] or ids['imageSet'] in used['ImageSetMappings.txt']:
                 raise ValueError('Custom image set ID collision')
-            if not target:
-                used['ImageSets.txt'].add(ids['imageSet']); used['ImageSetMappings.txt'].add(ids['imageSet'])
-                image_tables['ImageSets.txt'][2].append(dict(record['imageSet'], ID=str(ids['imageSet'])))
-            for row in [] if target else record['images']:
+            used['ImageSets.txt'].add(ids['imageSet']); used['ImageSetMappings.txt'].add(ids['imageSet'])
+            image_tables['ImageSets.txt'][2].append(dict(record['imageSet'], ID=str(ids['imageSet'])))
+            for row in record['images']:
                 new = skin['imageMap'][int(row['ID'])]
                 if new in used['Images.txt']:
                     raise ValueError('Custom image ID collision')
                 used['Images.txt'].add(new)
                 image_tables['Images.txt'][2].append(dict(row, ID=str(new)))
-            for row in [] if target else record['mappings']:
+            for row in record['mappings']:
                 image_tables['ImageSetMappings.txt'][2].append(dict(row, IMAGE_SET_ID=str(ids['imageSet']),
                     IMAGE_ID=str(skin['imageMap'][int(row['IMAGE_ID'])])))
+            # Kill-feed icon (record['killfeed'] = {'file': ...}, the file sits in files/): a HUD image
+            # set of its own, the way the hub's pack2 build does it. Set 35000 + number and the next
+            # free image id in the skin's block keep both inside ids the skin already owns.
+            hud_set = None
+            killfeed = (record.get('killfeed') or {}).get('file')
+            if killfeed:
+                if not (skin['folder'] / 'files' / killfeed).is_file():
+                    raise ValueError(f"{skin['key']}: kill-feed icon {killfeed} is missing from files/")
+                if len(record['images']) >= 8:
+                    raise ValueError(f"{skin['key']}: no free image id left for the kill-feed icon")
+                hud_set, hud_image = 35000 + ids['number'], ids['imageBase'] + len(record['images'])
+                if hud_set in used['ImageSets.txt'] or hud_image in used['Images.txt']:
+                    raise ValueError('Custom kill-feed image ID collision')
+                used['ImageSets.txt'].add(hud_set); used['ImageSetMappings.txt'].add(hud_set); used['Images.txt'].add(hud_image)
+                image_row = dict(record['images'][0]) if record['images'] else {'CONTENT_ID': '0', '': ''}
+                image_tables['Images.txt'][2].append(dict(image_row, ID=str(hud_image), FILE_NAME=killfeed))
+                image_tables['ImageSets.txt'][2].append(dict(record['imageSet'], ID=str(hud_set),
+                    DESCRIPTION='Custom.' + skin['key'] + '.KillFeed'))
+                mapping_row = dict(record['mappings'][0]) if record['mappings'] else {'': ''}
+                for image_type in ('4', '5', '6', '7'):
+                    image_tables['ImageSetMappings.txt'][2].append(dict(mapping_row, IMAGE_SET_ID=str(hud_set),
+                        **{'*IMAGE_TYPE': image_type}, IMAGE_ID=str(hud_image)))
             adjustments = None
             for effect in skin['effects']:
                 new = skin['effectMap'][int(effect.get('id'))]
@@ -673,7 +698,10 @@ def register(asset, exists, table, items, custom_root=None, appearance_source=No
                     raise ValueError('Material effect ID collision')
                 effect_ids.add(new)
                 for parameter in effect:
-                    if parameter.get('type') == 'texture' and not exists(parameter.get('value', '')):
+                    # A texture the skin brings with its own model (an overlay's mask or uploaded
+                    # pattern) is installed with that model below.
+                    if parameter.get('type') == 'texture' and not exists(parameter.get('value', '')) and \
+                            parameter.get('value', '') not in (ids.get('model') or {}).get('files', ()):
                         raise ValueError('Missing custom effect texture: ' + parameter.get('value', ''))
                 imported = copy.deepcopy(effect)
                 imported.set('id', str(new))
@@ -695,10 +723,27 @@ def register(asset, exists, table, items, custom_root=None, appearance_source=No
                 # never had, so the donor's own material setup is inherited instead and nothing
                 # fights the baked map.
                 folder = library['LIBRARY'] / '_models' / skin['key']
+                own_files = {name.lower(): name for name in forked['files']}
+                own_mesh = lambda name: (folder / own_files[name.lower()]).read_bytes() if name.lower() in own_files else None
                 for name in forked['files']:
-                    if name in replacements or exists(name):
+                    data = (folder / name).read_bytes()
+                    if exists(name):
+                        # A skin never replaces a game file: that would change every item using it.
+                        # (Skin Maker exports once carried the stock first-person actor with a
+                        # derived paint mask; the skin's own actors never reference it.)
+                        skipped_stock.append({'key': skin['key'], 'file': name})
+                        continue
+                    if name in replacements:
+                        if replacements[name] == data:
+                            continue    # the same file shipped by two skins (a shared derived mask)
                         raise ValueError('Forked model file collides with an existing asset: ' + name)
-                    replacements[name] = (folder / name).read_bytes()
+                    if name.lower().endswith('.adr'):
+                        # An old mesh keeps its old rig: a copy of the 2016 AK must not play the
+                        # 2018 AK's animation set or leave shader slots unbound (legacy-actors1315.fit_old_mesh).
+                        data, fitted = legacy_actors['fit_old_mesh'](data, own_mesh, asset, exists)
+                        if fitted:
+                            old_meshes.append(dict(fitted, key=skin['key'], actor=name))
+                    replacements[name] = data
                 model = forked['actor']
                 # Merge private particle/composite rows, preserving every stock effect.
                 for table_name, snippets in forked.get('effectDefinitions', {}).items():
@@ -759,8 +804,10 @@ def register(asset, exists, table, items, custom_root=None, appearance_source=No
             # effect 0 and does everything through tint layers, so a forked skin does the same.
             # A forked skin only gets its animated overlay once it has a mask to confine it to;
             # unmasked it covers the whole model and buries the skin underneath.
-            effect = (skin['effectMap'][entry['material_effect_id']]
-                      if (not forked or forked.get('effectMask')) else 0)
+            # No effect id (an animation is optional) means no animation. A Skin Maker overlay
+            # (overlayEffect) is drawn over the skin's own look exactly as it was authored.
+            effect = (skin['effectMap'].get(entry.get('material_effect_id'), 0)
+                      if (not forked or forked.get('effectMask') or forked.get('overlayEffect')) else 0)
             if target:
                 fits = fix(int(target), prototype, model, ids['number'], shader_group, effect, shown)
                 fixes.append({'key': skin['key'], 'item': int(target), 'model': model, 'fits': fits,
@@ -770,6 +817,56 @@ def register(asset, exists, table, items, custom_root=None, appearance_source=No
                     image_set=ids['imageSet'], effect=effect,
                     rarity=rarity, local_suffix=False, shader_group=shader_group,
                     description=display.get('description'))
+            # The animation in the game world. The menu plays a skin's material effect from its
+            # conversion (ClientSkinItemManager, front end only); a gameplay zone never does, and
+            # the Equipment attachment's effect field draws nothing in BR1315 (tested 2026-09-25).
+            # What does play anywhere the model is drawn is the actor's own <EffectList>: a
+            # composite effect with one MODELMATERIAL part - the game's own TEST_WeaponFX_Fire (5571)
+            # is exactly that, playing weapon skin 1071. So a skin with its own model gets such a
+            # composite (id 9800 + index), listed in each of its private actors.
+            playing = effect
+            if target and not playing:
+                playing = next((int(c['REWARD_ITEM_MATERIAL_EFFECT_ID']) for c in conversions
+                                if int(c['REWARD_ITEM_ID']) == int(target) and int(c['REWARD_ITEM_MATERIAL_EFFECT_ID'])), 0)
+            if forked and playing:
+                composite_name = 'CMP_' + skin['key']
+                composite_id = 9800 + ids['index']
+                table_name = 'ActorCompositeEffectDefinitions.xml'
+                composites = ET.fromstring(replacements.get(table_name) or asset(table_name))
+                if any(e.get('id') == str(composite_id) for e in composites):
+                    raise ValueError(f'{skin["key"]}: composite effect id {composite_id} is taken')
+                row = ET.SubElement(composites, 'EffectDefinition', {'name': composite_name, 'id': str(composite_id),
+                                                                    'loadType': '0', 'effectCount': '1'})
+                part = ET.SubElement(row, 'Effect', {'triggerName': '', 'effectType': 'MODELMATERIAL',
+                                                     'effectId': str(playing), 'contextScope': 'ALL'})
+                ET.SubElement(part, 'Trigger', {'time': '0.000000', 'eventSlot': '0'})
+                replacements[table_name] = ET.tostring(composites, encoding='utf-8', xml_declaration=True)
+                listed = f'<Effect toolName="fx" type="compositeEffect" name="{composite_name}" id="{composite_id}" />'
+                for name in forked['files']:
+                    if not name.lower().endswith('.adr') or name not in replacements:
+                        continue
+                    text = replacements[name].decode('utf-8')
+                    if composite_name in text:
+                        continue
+                    if '</EffectList>' in text:
+                        text = text.replace('</EffectList>', f'    {listed}\n    </EffectList>', 1)
+                    elif '<CollisionType' in text:
+                        text = text.replace('<CollisionType', f'<EffectList>\n        {listed}\n    </EffectList>\n    <CollisionType', 1)
+                    else:
+                        text = text.replace('</ActorRuntime>', f'    <EffectList>\n        {listed}\n    </EffectList>\n</ActorRuntime>', 1)
+                    replacements[name] = text.encode('utf-8')
+                world_effects.append({'key': skin['key'], 'composite': composite_id, 'materialEffect': playing})
+            # Point the item at its icons: a fixed skin's weapon row and its recipe rows (what the
+            # customise menu and inventory draw) take the new icon set; any weapon row gets the kill feed.
+            weapon_row = by_id[int(target) if target else ids['reward']]
+            if target and record['images']:
+                weapon_row['IMAGE_SET_ID'] = str(ids['imageSet'])
+                for conversion in conversions:
+                    recipe = by_id.get(int(conversion['ACCOUNT_ITEM_ID']))
+                    if int(conversion['REWARD_ITEM_ID']) == int(target) and recipe is not None:
+                        recipe['IMAGE_SET_ID'] = str(ids['imageSet'])
+            if hud_set is not None and 'HUD_IMAGE_SET_ID' in header:
+                weapon_row['HUD_IMAGE_SET_ID'] = str(hud_set)
             provenance.append({'key': skin['key'], 'name': shown, 'description': display.get('description'), 'ids': ids, 'prototype': prototype,
                                'item': int(target) if target else ids['reward'], 'fixes': int(target) if target else None,
                                'prototypeChosenBy': chosen_by, 'model': model, 'ownModel': bool(forked), 'rarity': rarity, 'materialEffect': effect, 'shaderGroup': shader_group, 'source': record['provenance'],
@@ -785,7 +882,7 @@ def register(asset, exists, table, items, custom_root=None, appearance_source=No
     replacements['AcctItemConversionInputItems.txt'] = encode_table(input_header, inputs)
     replacements['ClientSteamItems.txt'] = encode_table(registry_header, registry)
     replacements['ItemSourceLookup.txt'] = encode_table(source_header, sources)
-    return replacements, additions, labels, {'items': report, 'fixes': fixes, 'pending': ['GQ Gloves'], 'customSource': provenance,
+    return replacements, additions, labels, {'items': report, 'fixes': fixes, 'pending': ['GQ Gloves'], 'customSource': provenance, 'oldMeshActors': old_meshes, 'skippedStockFiles': skipped_stock, 'worldEffects': world_effects,
         'repairs': ['Female Reaver actor now borrows its existing 130-bone survivor rig.',
                     'Tactical goggles use Eyes_Glasses_Goggles; the older Face_Goggles_Tactical actor has three unavailable Ivan textures.']}
 

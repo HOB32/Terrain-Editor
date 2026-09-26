@@ -92,12 +92,15 @@ class ForkedSkinModels(unittest.TestCase):
         forked = {k: v['model'] for k, v in json.loads(registry_file.read_text())['skins'].items() if v.get('model')}
         if not forked:
             self.skipTest('no forked models')
-        seen = set()
+        seen = {}
         for key, model in forked.items():
             folder = HERE / 'custom-skins' / '_models' / key
-            self.assertEqual(sorted(p.name for p in folder.iterdir()), model['files'])
-            self.assertFalse(seen & set(model['files']))  # two skins never share a file
-            seen |= set(model['files'])
+            self.assertEqual(sorted(p.name for p in folder.iterdir()), sorted(model['files']))  # order is irrelevant
+            # Two skins share a file name only when it is the same file (a duplicated draft keeps
+            # its uploaded texture); the build installs it once and refuses differing copies.
+            for name in model['files']:
+                data = (folder / name).read_bytes()
+                self.assertEqual(seen.setdefault(name, data), data, name)
             for gender in ('Male', 'Female'):
                 xml = (folder / model['actor'].replace('<gender>', gender)).read_text()
                 refs = set(re.findall(r'(?:fileName|paletteName)="([^"]+)"', xml))

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · H1Z1 Dev Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0e11;--panel:#131619;--card:#1a1e23;--line:#23282f;--line2:#2f353e;--text:#e9ecf0;--dim:#a3abb7;--mute:#6c7482;--accent:#f5a524;--ok:#3ecf8e;--warn:#f5a524;--bad:#f25f5c;--info:#62b3ff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:13px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line2);border-radius:8px;min-height:32px;padding:0 10px}
+textarea{padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;resize:vertical}
+button{cursor:pointer;font-weight:500}button:hover{background:#22272e}button.primary{background:var(--accent);border-color:var(--accent);color:#1c1204;font-weight:600}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);height:100%}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+nav .brand{display:flex;align-items:center;gap:8px;padding:0 6px 12px}nav .brand b{font-size:15px}
+nav button{border:0;background:transparent;text-align:left;color:var(--dim);border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+nav button.on{background:#22272e;color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}nav small{color:var(--mute);font-size:11px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header input{flex:1;min-width:0}
+.view{flex:1;overflow:auto;padding:16px;min-height:0}
+.split{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:14px;height:100%;min-height:0}
+.list{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:0}
+.list .row{padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.list .row:hover{background:#1b1f25}.list .row.on{background:#22272e}
+.row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .m{color:var(--mute);font-size:11.5px;font-family:ui-monospace,Consolas,monospace}
+.detail{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px;min-height:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}.card h3{margin:0 0 4px;font-size:13px;color:var(--dim);font-weight:600}
+.card .big{font-size:22px;font-weight:600}.card small{color:var(--mute)}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:1px 7px;background:#2a3038;color:var(--dim);white-space:nowrap}
+.b-layout-verified,.b-ok{background:rgba(62,207,142,.18);color:var(--ok)}.b-captured,.b-hand-written{background:rgba(98,179,255,.18);color:var(--info)}
+.b-client-registered{background:rgba(245,165,36,.15);color:var(--warn)}.b-emulated{background:rgba(190,120,255,.16);color:#c9a0ff}.b-reference{background:#2a3038;color:var(--mute)}
+.b-dropped,.b-error,.b-leftover{background:rgba(242,95,92,.15);color:var(--bad)}.b-no-parser,.b-raw{background:#2a3038;color:var(--dim)}
+.k-packet{background:rgba(245,165,36,.15);color:var(--warn)}.k-table{background:rgba(98,179,255,.15);color:var(--info)}.k-id{background:rgba(62,207,142,.15);color:var(--ok)}
+.k-rva{background:rgba(190,120,255,.15);color:#c9a0ff}.k-note{background:#2a3038;color:var(--dim)}.k-tool{background:#2a3038;color:var(--dim)}
+table.grid{border-collapse:collapse;width:100%;font-size:12px}table.grid th,table.grid td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+table.grid th{position:sticky;top:0;background:var(--panel);color:var(--dim);font-weight:600;z-index:1}
+table.grid td{font-family:ui-monospace,Consolas,monospace;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+pre{background:#0f1215;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+h2{font-size:16px;margin:0 0 6px}h4{margin:14px 0 6px;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.mono{font-family:ui-monospace,Consolas,monospace}.dim{color:var(--dim)}.mute{color:var(--mute)}
+.snip{color:var(--mute);font-size:12px;white-space:normal}.snip b{color:var(--text)}
+.empty{color:var(--mute);padding:20px;text-align:center}
+.tablewrap{overflow:auto;max-height:calc(100vh - 220px);border:1px solid var(--line);border-radius:8px}
+a{color:var(--info);cursor:pointer;text-decoration:none}a:hover{text-decoration:underline}
+@media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}nav .brand{padding:0 8px 0 4px}nav button{white-space:nowrap;gap:6px}nav button.on{box-shadow:inset 0 -2px 0 var(--accent)}.split{grid-template-columns:1fr;grid-template-rows:minmax(220px,40%) minmax(0,1fr)}header{flex-wrap:wrap}header select{flex:1}.view{padding:12px}}
+</style>
+<link rel="stylesheet" href="/ui-frame.css"><script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script></head>
+<body>
+<div class="app">
+ <nav>
+  <div class="brand"><b>Codex</b><span class="badge">H1Z1 / Z1BR</span></div>
+  <button data-view="overview" class="on">Overview</button>
+  <button data-view="search">Search</button>
+  <button data-view="packets">Packets <small id="nPackets"></small></button>
+  <button data-view="decoder">Decode packets</button>
+  <button data-view="tables">Game tables <small id="nTables"></small></button>
+  <button data-view="ids">IDs &amp; names <small id="nIds"></small></button>
+  <button data-view="rva">Client addresses <small id="nRva"></small></button>
+  <button data-view="notes">Notes <small id="nNotes"></small></button>
+  <button data-view="captures">Captures <small id="nCaptures"></small></button>
+  <button data-view="tools">3rd-party tools <small id="nTools"></small></button>
+ </nav>
+ <main>
+  <header>
+   <input id="q" type="search" placeholder="Search everything: packet names, opcodes (0x8303), fields, item names, ids, addresses, notes…" autocomplete="off">
+   <select id="client"><option value="">All clients</option><option value="kotk1087">Z1BR · KotK 2017 (1087)</option><option value="steam1315">Z1BR (new) · Steam (1315)</option><option value="js1080">h1emu 1080</option><option value="h1emu">h1emu server data</option></select>
+  </header>
+  <section class="view" id="view"></section>
+ </main>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(p,o)=>{const r=await fetch('/api/codex/'+p,o);const d=await r.json().catch(()=>({error:'bad response'}));if(!r.ok||d.error)throw Error(d.error||r.statusText);return d;};
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const qs=o=>new URLSearchParams(Object.entries(o).filter(([,v])=>v!==''&&v!=null)).toString();
+const badge=(s,prefix='b')=>s?`<span class="badge ${prefix}-${esc(s)}">${esc(s)}</span>`:'';
+const CLIENTS={kotk1087:'KotK 1087',steam1315:'Steam 1315',js1080:'h1emu 1080',h1z1_860:'h1emu 860',h1emu:'h1emu data'};
+let view='overview',SUM=null;
+const V=$('view');
+function nav(v,arg){view=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));(VIEWS[v]||VIEWS.overview)(arg);}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.view));
+let tq;$('q').addEventListener('input',()=>{clearTimeout(tq);tq=setTimeout(()=>nav('search'),250);});
+$('client').onchange=()=>nav(view);
+
+async function loadSummary(){SUM=await api('summary');const c=SUM.counts;
+ $('nPackets').textContent=c.packets.toLocaleString();$('nTables').textContent=c.game_tables;$('nIds').textContent=c.ids.toLocaleString();
+ $('nRva').textContent=c.rva.toLocaleString();$('nNotes').textContent=c.notes;$('nCaptures').textContent=c.captures;$('nTools').textContent=c.tools;return SUM;}
+
+const VIEWS={
+async overview(){const s=await loadSummary(),c=s.counts;
+ V.innerHTML=`<h2>What the codex knows</h2><p class="dim">Every packet, table, id, address and finding about the two Z1BR clients, in one database (<span class="mono">${esc(s.db)}</span>). Rebuilt from the repo, both clients' packs and h1emu's data in about ten seconds.</p>
+ <div class="cards">${[['Packets',c.packets,'definitions across all protocols'],['Client packet ids',c.opcode_map,'what each exe registers itself'],['Game tables',c.game_tables,`${c.table_rows.toLocaleString()} rows`],['IDs',c.ids,'items, models, effects, enums…'],['Assets',c.assets,'files in both clients\' packs'],['Addresses',c.rva,'decoders, handlers, functions'],['Captures',c.captures,'real packets from our servers'],['Notes',c.notes,'reverse-engineering findings']].map(([h,n,t])=>`<div class="card"><h3>${h}</h3><div class="big">${Number(n).toLocaleString()}</div><small>${t}</small></div>`).join('')}</div>
+ <h4>Protocols</h4><table class="grid"><tr><th>Protocol</th><th>Client</th><th>Packets</th><th>Layout verified</th><th>Captured OK</th><th>Client-registered</th><th>Hand-written</th><th>Emulated</th></tr>
+ ${s.protocols.map(p=>`<tr><td><a data-proto="${esc(p.protocol)}">${esc(p.protocol)}</a></td><td>${esc(CLIENTS[p.client]||p.client||'')}</td><td>${p.packets}</td><td>${p.verified||0}</td><td>${p.captured||0}</td><td>${p.registered||0}</td><td>${p.written||0}</td><td>${p.emulated||0}</td></tr>`).join('')}</table>
+ <h4>Clients</h4><table class="grid"><tr><th>Id</th><th>Client</th><th>Build</th><th>Zone protocol</th><th>Login</th><th>Packs</th></tr>${s.clients.map(k=>`<tr><td>${esc(k.id)}</td><td>${esc(k.label)}</td><td>${esc(k.build||'')}</td><td>${esc(k.zone_protocol)}</td><td>${esc(k.login_protocol)}</td><td>${esc(k.pack_format)}</td></tr>`).join('')}</table>
+ <h4>Rebuild</h4><div class="bar"><button class="primary" id="rebuild">Rebuild the codex</button><span id="rebuildInfo" class="dim">${s.build.running?'Rebuilding…':''}</span></div><pre id="rebuildLog" hidden></pre>`;
+ V.querySelectorAll('[data-proto]').forEach(a=>a.onclick=()=>nav('packets',{protocol:a.dataset.proto}));
+ $('rebuild').onclick=async()=>{await post('rebuild',{});$('rebuildLog').hidden=false;const tick=async()=>{const b=await api('build');$('rebuildLog').textContent=b.log.join('\n');$('rebuildInfo').textContent=b.running?'Rebuilding…':'Done.';if(b.running)setTimeout(tick,700);else loadSummary();};tick();};},
+
+async search(){const q=$('q').value.trim();if(!q){V.innerHTML='<div class="empty">Type in the search box: a packet name (WeaponStance), an opcode (0x8303), a field (fogDensity), an item name (AK-47), an id (2229), an address (0x3fe560)…</div>';return;}
+ const d=await api('search?'+qs({q,client:$('client').value}));
+ V.innerHTML=`<h2>${d.results.length} results for “${esc(q)}”</h2>${d.error?`<p class="mute">${esc(d.error)}</p>`:''}<div class="list">${d.results.map((r,i)=>`<div class="row" data-i="${i}">${badge(r.kind,'k')}<div class="n"><b>${esc(r.name)}</b> <span class="mute">${esc(CLIENTS[r.client]||r.client||'')}</span><div class="snip">${esc(r.snippet).replace(/\[/g,'<b>').replace(/\]/g,'</b>')}</div></div></div>`).join('')||'<div class="empty">Nothing found.</div>'}</div>`;
+ V.querySelectorAll('.row').forEach(el=>el.onclick=()=>openRef(d.results[+el.dataset.i]));},
+
+async packets(arg={}){const protos=(SUM||await loadSummary()).protocols.map(p=>p.protocol);
+ V.innerHTML=`<div class="split"><div style="display:flex;flex-direction:column;gap:8px;min-height:0"><div class="bar"><select id="pp">${protos.map(p=>`<option ${p===(arg.protocol||'ClientProtocol_1087')?'selected':''}>${p}</option>`).join('')}</select>
+ <select id="ps"><option value="">Any status</option>${['layout-verified','emulated','captured','client-registered','hand-written','reference','dropped'].map(s=>`<option>${s}</option>`).join('')}</select><input id="pf" placeholder="Filter" style="flex:1"></div><div class="list" id="pl"></div></div><div class="detail" id="pd"><div class="empty">Pick a packet.</div></div></div>`;
+ const load=async()=>{const d=await api('packets?'+qs({protocol:$('pp').value,status:$('ps').value,q:$('pf').value}));
+  $('pl').innerHTML=d.packets.map(p=>`<div class="row" data-id="${p.id}"><span class="m">${esc(p.opcode_hex||'—')}</span><div class="n">${esc(p.name)}</div>${badge(p.status)}</div>`).join('')||'<div class="empty">None.</div>';
+  $('pl').querySelectorAll('.row').forEach(el=>el.onclick=()=>{$('pl').querySelectorAll('.row').forEach(r=>r.classList.toggle('on',r===el));showPacket(el.dataset.id,$('pd'));});};
+ $('pp').onchange=$('ps').onchange=load;$('pf').oninput=()=>{clearTimeout(tq);tq=setTimeout(load,200);};await load();if(arg.id)showPacket(arg.id,$('pd'));},
+
+async decoder(arg={}){V.innerHTML=`<h2>Decode packets</h2><p class="dim">Paste one packet per line (hex, spaces allowed). The KotK decoder uses exactly the tables our launcher server speaks: h1emu ClientProtocol_1080 + the 1087 layout patches + the client's own opcode ids. <b>Leftover</b> bytes mean the real layout is longer than the table.</p>
+ <div class="bar"><select id="dc"><option value="kotk1087">KotK 1087 (launcher)</option><option value="js1080">h1emu 1080</option><option value="h1z1_860">h1emu 860</option><option value="login11">LoginUdp_11</option><option value="login9">LoginUdp_9</option></select><button class="primary" id="dg">Decode</button><span class="mute">Steam 1315 layouts are hand-written in z1br_new; its packets are listed by name and wire bytes under Packets.</span></div>
+ <textarea id="dh" rows="6" style="width:100%" placeholder="112000c3f5883f01">${esc(arg.hex||'')}</textarea><div id="dr"></div>`;
+ $('dg').onclick=async()=>{$('dr').innerHTML='<div class="empty">Decoding…</div>';try{const d=await post('decode',{client:$('dc').value,hex:$('dh').value});
+  $('dr').innerHTML=d.results.map(r=>`<div class="card" style="margin-top:10px"><div class="bar"><b>${esc(r.name||'?')}</b><span class="mono mute">${esc(r.opcode||'')}</span>${r.error?badge('error'):badge(r.leftover?'leftover':'ok')}${r.packet_status?badge(r.packet_status):''}<span class="mute">${r.consumed??'?'} of ${r.length??'?'} bytes${r.leftover?` · ${r.leftover} left over`:''}</span>${r.packet_id?`<a data-p="${r.packet_id}">definition →</a>`:''}</div>${r.error?`<pre>${esc(r.error)}</pre>`:''}${r.data?`<pre>${esc(JSON.stringify(r.data,null,1))}</pre>`:''}</div>`).join('');
+  $('dr').querySelectorAll('[data-p]').forEach(a=>a.onclick=()=>nav('packets',{id:a.dataset.p,protocol:'ClientProtocol_1087'}));}catch(e){$('dr').innerHTML=`<pre>${esc(e.message)}</pre>`;}};
+ if(arg.hex)$('dg').onclick();},
+
+async tables(arg={}){V.innerHTML=`<div class="split"><div style="display:flex;flex-direction:column;gap:8px;min-height:0"><div class="bar"><input id="tf" placeholder="Filter tables" style="flex:1"></div><div class="list" id="tl"></div></div><div class="detail" id="td"><div class="empty">Pick a table.</div></div></div>`;
+ const load=async()=>{const d=await api('tables?'+qs({client:$('client').value,q:$('tf').value}));
+  $('tl').innerHTML=d.tables.map(t=>`<div class="row" data-id="${t.id}"><div class="n">${esc(t.name)}</div><span class="m">${esc(CLIENTS[t.client]||t.client)} · ${t.row_count}</span></div>`).join('');
+  $('tl').querySelectorAll('.row').forEach(el=>el.onclick=()=>{$('tl').querySelectorAll('.row').forEach(r=>r.classList.toggle('on',r===el));showTable(el.dataset.id);});};
+ $('tf').oninput=()=>{clearTimeout(tq);tq=setTimeout(load,200);};await load();if(arg.id)showTable(arg.id);},
+
+async ids(arg={}){V.innerHTML=`<div class="bar"><select id="ins"><option value="">All namespaces</option></select><input id="iq" placeholder="Name or id" style="flex:1" value="${esc(arg.q||'')}"></div><div class="tablewrap" id="il"></div>`;
+ const load=async()=>{const d=await api('ids?'+qs({client:$('client').value,ns:$('ins').value,q:$('iq').value}));
+  if($('ins').options.length<2)$('ins').innerHTML='<option value="">All namespaces</option>'+[...new Set(d.namespaces.map(n=>n.namespace))].sort().map(n=>`<option>${esc(n)}</option>`).join('');
+  $('il').innerHTML=`<table class="grid"><tr><th>Client</th><th>Namespace</th><th>Id</th><th>Name</th><th>Label</th><th>From</th></tr>${d.ids.map(r=>{let x={};try{x=JSON.parse(r.extra||'{}')}catch{}return `<tr><td>${esc(CLIENTS[r.client]||r.client)}</td><td>${esc(r.namespace)}</td><td>${r.id}</td><td title="${esc(r.name)}">${esc(r.name||'')}</td><td title="${esc(x.description||'')}">${esc(x.label||'')}</td><td>${esc(r.origin||'')}</td></tr>`;}).join('')}</table>`;};
+ $('ins').onchange=load;$('iq').oninput=()=>{clearTimeout(tq);tq=setTimeout(load,250);};await load();},
+
+async rva(arg={}){V.innerHTML=`<div class="bar"><input id="rq" placeholder="Address, name or note text" style="flex:1" value="${esc(arg.q||'')}"></div><div class="tablewrap" id="rl"></div>`;
+ const load=async()=>{const d=await api('rva?'+qs({client:$('client').value,q:$('rq').value}));
+  $('rl').innerHTML=`<table class="grid"><tr><th>Client</th><th>RVA</th><th>Kind</th><th>Name</th><th>Note</th></tr>${d.rva.map(r=>`<tr><td>${esc(CLIENTS[r.client]||r.client)}</td><td>${esc(r.rva_hex)}</td><td>${esc(r.kind)}</td><td>${esc(r.name||'')}</td><td style="white-space:normal">${esc(r.note||'')}</td></tr>`).join('')}</table>`;};
+ $('rq').oninput=()=>{clearTimeout(tq);tq=setTimeout(load,250);};await load();},
+
+async notes(arg={}){V.innerHTML=`<div class="split"><div style="display:flex;flex-direction:column;gap:8px;min-height:0"><div class="bar"><select id="nt"><option value="">All topics</option>${['packets','maps','gameplay','assets','ui','general'].map(t=>`<option>${t}</option>`).join('')}</select><input id="nq" placeholder="Filter" style="flex:1"></div><div class="list" id="nl"></div></div><div class="detail" id="nd"><div class="empty">Pick a note.</div></div></div>`;
+ const load=async()=>{const d=await api('notes?'+qs({topic:$('nt').value,q:$('nq').value}));
+  $('nl').innerHTML=d.notes.map(n=>`<div class="row" data-id="${n.id}">${badge(n.topic,'k')}<div class="n">${esc(n.title)}</div></div>`).join('');
+  $('nl').querySelectorAll('.row').forEach(el=>el.onclick=()=>{$('nl').querySelectorAll('.row').forEach(r=>r.classList.toggle('on',r===el));showNote(el.dataset.id);});};
+ $('nt').onchange=load;$('nq').oninput=()=>{clearTimeout(tq);tq=setTimeout(load,200);};await load();if(arg.id)showNote(arg.id);},
+
+async captures(){const d=await api('captures');V.innerHTML=`<h2>Real packets from our servers</h2><p class="dim">The launcher records the first packets of each kind every session (Z1BR_PACKET_CAPTURE); each one is decoded with the codex tables. <b>no-parser</b>: h1emu wrote that packet pack-only. <b>raw</b>: hand-built bytes with no table entry.</p>
+ <div class="tablewrap"><table class="grid"><tr><th>Packet</th><th>Status</th><th>Bytes</th><th>Session</th><th></th></tr>${d.captures.map(c=>`<tr><td>${esc(c.name)}</td><td>${badge(c.status)}</td><td>${c.consumed??'?'} / ${c.length??'?'}</td><td>${esc(c.session)}</td><td><a data-name="${esc(c.name)}">open</a></td></tr>`).join('')}</table></div>`;
+ V.querySelectorAll('[data-name]').forEach(a=>a.onclick=async()=>{const r=await api('search?'+qs({q:a.dataset.name,kind:'packet',client:'kotk1087'}));const hit=r.results.find(x=>x.name===a.dataset.name)||r.results[0];if(hit)nav('packets',{id:hit.ref.packet,protocol:'ClientProtocol_1087'});});},
+
+async tools(){const d=await api('tools');V.innerHTML=`<h2>Third-party tools and data</h2><p class="dim">Researched from the web; nothing is downloaded without your OK. No public source defines packets for our two builds (1087, 1315) - the codex is that source.</p>
+ <div class="cards">${d.tools.map(t=>`<div class="card"><div class="bar" style="margin:0 0 6px"><b>${esc(t.name)}</b>${badge(t.status==='integrated'?'ok':t.status==='candidate'?'client-registered':'reference')}<span class="mute">${esc(t.status)}</span></div><div class="snip">${esc(t.offers)}</div><div class="snip"><b>Targets:</b> ${esc(t.targets)} · ${esc(t.license||'')}</div>${t.notes?`<div class="snip">${esc(t.notes)}</div>`:''}<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.url)}</a></div>`).join('')}</div>`;}
+};
+
+async function openRef(r){const ref=r.ref||{};
+ if(ref.packet)return nav('packets',{id:ref.packet,protocol:(r.snippet||'').match(/^(\S+)/)?.[1]});
+ if(ref.table)return nav('tables',{id:ref.table});if(ref.note)return nav('notes',{id:ref.note});
+ if(ref.ns)return nav('ids',{q:String(ref.id)});if(ref.rva)return nav('rva',{q:ref.rva});if(ref.tool)return nav('tools');}
+
+async function showPacket(id,box){const p=await api('packet?id='+id);
+ box.innerHTML=`<h2>${esc(p.name)}</h2><div class="bar">${badge(p.status)}<span class="mono">${esc(p.protocol)}</span><span class="mono dim">opcode ${esc(p.opcode_hex||'—')}</span>${p.client?`<span class="mute">${esc(CLIENTS[p.client]||p.client)}</span>`:''}</div>
+ ${p.notes?`<p class="dim">${esc(p.notes)}</p>`:''}
+ <h4>Fields (${p.fields.length})</h4>${p.fields.length?`<div class="tablewrap" style="max-height:340px"><table class="grid"><tr><th>#</th><th>Path</th><th>Type</th><th>Default</th></tr>${p.fields.map((f,i)=>`<tr><td>${i}</td><td>${esc(f.path)}</td><td>${esc(f.type)}</td><td>${esc(f.default_value)}</td></tr>`).join('')}</table></div>`:'<p class="mute">No field table (client registry or hand-written packet).</p>'}
+ ${p.registry.length?`<h4>What the clients register</h4><table class="grid"><tr><th>Client</th><th>Class</th><th>Client id</th><th>Wire bytes</th></tr>${p.registry.map(r=>`<tr><td>${esc(CLIENTS[r.client]||r.client)}</td><td>${esc(r.family)}</td><td>0x${Number(r.client_id).toString(16)}</td><td>${esc(r.wire_hex)}</td></tr>`).join('')}</table>`:''}
+ ${p.same_name.length?`<h4>Same packet in other protocols</h4>${p.same_name.map(s=>`<div><a data-id="${s.id}">${esc(s.protocol)}</a> <span class="mono mute">${esc(s.opcode_hex||'')}</span> ${badge(s.status)}</div>`).join('')}`:''}
+ ${p.captures.length?`<h4>Captured from our server</h4>${p.captures.map(c=>`<div class="bar">${badge(c.status)}<span class="mute">${c.consumed??'?'} / ${c.length} bytes · ${esc(c.session)}</span><a data-hex="${esc(c.hex)}">decode</a></div><pre>${esc(c.hex.slice(0,600))}${c.hex.length>600?'…':''}</pre>`).join('')}`:''}`;
+ box.querySelectorAll('[data-id]').forEach(a=>a.onclick=()=>showPacket(a.dataset.id,box));
+ box.querySelectorAll('[data-hex]').forEach(a=>a.onclick=()=>nav('decoder',{hex:a.dataset.hex}));}
+
+async function showTable(id,offset=0){const box=$('td'),rq=$('trq')?.value||'';const d=await api('table?'+qs({id,offset,q:rq}));const cols=d.table.columns.slice(0,60);
+ box.innerHTML=`<h2>${esc(d.table.name)}</h2><div class="bar"><span class="mute">${esc(CLIENTS[d.table.client]||d.table.client)} · ${esc(d.table.pack||'')} · ${d.total.toLocaleString()} rows</span><input id="trq" placeholder="Filter rows" value="${esc(rq)}" style="flex:1"><button id="tprev" ${offset?'':'disabled'}>‹</button><span class="mute">${offset+1}-${Math.min(offset+200,d.total)}</span><button id="tnext" ${offset+200<d.total?'':'disabled'}>›</button></div>
+ <div class="tablewrap"><table class="grid"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${d.rows.map(r=>`<tr>${cols.map(c=>`<td title="${esc(r[c])}">${esc(r[c])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ $('trq').onchange=()=>showTable(id,0);$('tprev').onclick=()=>showTable(id,Math.max(0,offset-200));$('tnext').onclick=()=>showTable(id,offset+200);}
+
+async function showNote(id){const n=await api('notes?id='+id);$('nd').innerHTML=`<h2>${esc(n.title)}</h2><div class="bar">${badge(n.topic,'k')}<span class="mute">${esc(CLIENTS[n.client]||n.client||'')} · ${esc(n.location||'')}</span></div><pre>${esc(n.body)}</pre>`;}
+
+nav('overview');
+</script>
+</body></html>

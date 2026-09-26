@@ -39,8 +39,24 @@ function load(clientRoot=process.env.Z1BR_CLIENT||path.resolve(__dirname,'../../
     const key=`${record.model}|${record.gender}`;
     if(!byModel.has(key))byModel.set(key,record.group);
   }
-  cache={root,byActor,exact,byItem,byModel};
+  // A skin's animation: the menu reads it from the conversion that grants the item
+  // (AcctItemConversions.REWARD_ITEM_MATERIAL_EFFECT_ID). The zone never sees that table, so the
+  // server sends it with the attachment instead (see effectFor).
+  const effects=new Map();
+  for(const [,row] of parseTable(client.read('AcctItemConversions.txt'))) {
+    const item=Number(row.REWARD_ITEM_ID),effect=Number(row.REWARD_ITEM_MATERIAL_EFFECT_ID);
+    if(item&&effect&&!effects.has(item))effects.set(item,effect);
+  }
+  cache={root,byActor,exact,byItem,byModel,effects};
   return cache;
+}
+
+// The material effect (ActorModelMaterialDefinitions id) an item plays - the Rainbow Unicorn's
+// rainbow, the Lightning Magnum's sheen - or 0. Z1BR_ZONE_SKIN_EFFECTS=0 turns zone animations off.
+function effectFor(item,clientRoot) {
+  if(!item||process.env.Z1BR_ZONE_SKIN_EFFECTS==='0')return 0;
+  try {return load(clientRoot).effects.get(Number(item))||0;}
+  catch {return 0;} // no installed client: unit tests and the load harness
 }
 
 // 0 means "no group", which is also what the client understands, so an unknown lookup degrades to
@@ -71,11 +87,12 @@ function groupFor({item=0,model,gender=1},clientRoot) {
   } catch {return 0;} // no installed client: unit tests and the load harness
 }
 
-// Fill in the group for a list of attachments that already name a model.
+// Fill in the group (and the item's animation) for a list of attachments that already name a model.
 function dress(attachments,character,clientRoot) {
   const gender=character?.gender===2?2:1;
-  return attachments.map(attachment=>attachment.group!==undefined?attachment:
-    {...attachment,group:groupFor({item:attachment.item,model:attachment.model,gender},clientRoot)});
+  return attachments.map(attachment=>({...attachment,
+    group:attachment.group!==undefined?attachment.group:groupFor({item:attachment.item,model:attachment.model,gender},clientRoot),
+    effect:attachment.effect!==undefined?attachment.effect:effectFor(attachment.item,clientRoot)}));
 }
 
-module.exports={load,groupFor,dress,reset:()=>{cache=undefined;}};
+module.exports={load,groupFor,effectFor,dress,reset:()=>{cache=undefined;}};

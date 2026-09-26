@@ -73,7 +73,7 @@ Game streams are a single comp block per file (no sync blocks seen).
 |---|---|---|---|
 | `lit[64]` | Huffman | 256 | top 3 bits of prev char and prev-prev char |
 | `delta_lit[64]` | Huffman | 256 (byte XOR rep0 byte) | top 3 bits of the two bytes at rep0 |
-| `main` | Huffman | 2 + (slots-1) x 8 = 322 for 1 MiB | - |
+| `main` | Huffman | 2 + (slots-1) x 8 = 314 for 1 MiB (40 slots) | - |
 | `rep_len[2]` | Huffman | 257 (len-2, 256 = huge) | state < 7 or not |
 | `large_len[2]` | Huffman | 250 (len-9, 249 = huge) | state < 7 or not |
 | `dist_lsb` | Huffman | 16 | - |
