@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en" data-theme="rotk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ROTK Skin Testing</title>
+  <link rel="stylesheet" href="/ui/app.css">
+  <script defer src="/ui/app.js"></script>
+</head>
+<body>
+  <svg class="icon-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3Z"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><path d="M8 7h8a4 4 0 0 1 4 3l1 7a2 2 0 0 1-3 2l-3-3H9l-3 3a2 2 0 0 1-3-2l1-7a4 4 0 0 1 4-3Zm-1 4v4m-2-2h4m7-1h.01m2 2h.01"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8Zm0 0v5h5M8 13h8m-8 4h5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5m-4-4a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.8 6.2L21 12l-6.2 2.8L12 21l-2.8-6.2L3 12l6.2-2.8ZM20 2v4m-2-2h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 3-1 3-3 1 1 3-2 2 2 2-1 3 3 1 1 3h6l1-3 3-1-1-3 2-2-2-2 1-3-3-1-1-3Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 15v6h16v-6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6 19a4 4 0 0 1-1-8 7 7 0 0 1 13-2 5 5 0 0 1 0 10Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
+  </svg>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="/" aria-label="ROTK Skin Testing home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-wordmark">ROTK<span>SKIN TESTING</span></span>
+      </a>
+      <div class="header-actions">
+        <span class="local-badge"><span class="status-dot"></span> LOCAL WORKSPACE</span>
+        <button class="btn btn-ghost btn-sm icon-button" id="logs-button" title="Test log" aria-label="Open test log"><svg class="icon"><use href="#i-list"/></svg></button>
+        <button class="btn btn-ghost btn-sm icon-button" id="settings-button" title="Settings" aria-label="Open settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+        <button class="btn btn-outline btn-sm" id="import-button"><svg class="icon"><use href="#i-folder"/></svg><span>Import ZIP</span></button>
+        <button class="btn btn-outline btn-sm export-button" id="export-button"><svg class="icon"><use href="#i-download"/></svg><span>Export files</span></button>
+      </div>
+    </header>
+    <main class="main-shell">
+      <section class="workspace-heading">
+        <div><p class="eyebrow">THE SKIN TESTING WORKSPACE</p><h1>Your skins. In the game.</h1></div>
+        <span class="version-label">VERSION 2.8.10 <span class="version-divider">/</span> ROTK</span>
+      </section>
+      <details class="workspace-connections" id="workspace-connections"><summary><span class="workspace-status-dot" id="workspace-status-dot"></span><span id="workspace-connection-status">Checking your workspace</span><span class="manage-paths">Manage paths <svg class="icon"><use href="#i-settings"/></svg></span></summary><section class="connection-strip" aria-label="Game and Skin Hub connections">
+        <div class="connection-card">
+          <div class="connection-icon"><svg class="icon"><use href="#i-game"/></svg></div>
+          <div class="connection-copy"><div class="connection-label">ROTK installation <span class="connection-state" id="game-status">Checking</span></div>
+            <input id="game-path" class="path-input" aria-label="Installed ROTK folder" placeholder="Choose the folder containing H1Z1.exe" autocomplete="off" spellcheck="false">
+          </div><button class="btn btn-ghost btn-sm" id="choose-game">Choose<svg class="icon"><use href="#i-folder"/></svg></button>
+        </div>
+        <div class="connection-card">
+          <div class="connection-icon hub-icon"><svg class="icon"><use href="#i-grid"/></svg></div>
+          <div class="connection-copy"><div class="connection-label">Skin Hub <span class="connection-state" id="hub-status">Checking</span></div>
+            <input id="hub-path" class="path-input" aria-label="Skin Hub folder" placeholder="Auto-detecting your saved projects" autocomplete="off" spellcheck="false">
+          </div><button class="btn btn-ghost btn-sm" id="choose-hub">Choose<svg class="icon"><use href="#i-folder"/></svg></button>
+          <button class="btn btn-ghost btn-sm browser-only" id="connect-hub" title="Connect the entered Hub path">Connect</button>
+        </div>
+      </section></details>
+      <section class="package-import card" id="package-import-panel" aria-labelledby="package-heading">
+        <div class="package-heading"><div><h2 id="package-heading">Import skins from a ZIP</h2><p>Choose your Skin Tester ZIP, import it, then select its skins from the library.</p></div><span class="badge badge-ghost">ZIP IMPORT</span></div>
+        <div class="package-drop" id="package-drop"><svg class="icon"><use href="#i-file"/></svg><div><strong>Drop a skin ZIP here</strong><span id="package-selection">Models, textures and animations stay together.</span></div><button class="btn btn-outline" id="choose-package"><svg class="icon"><use href="#i-folder"/></svg>Choose ZIP</button></div>
+        <input id="package-file" type="file" accept=".zip,application/zip" hidden aria-label="Choose a skin ZIP">
+        <details class="package-path-options"><summary>Or paste a local ZIP path</summary><input id="package-path" class="input" placeholder="C:\Downloads\Skin Tester.zip" spellcheck="false" autocomplete="off" aria-label="Skin package ZIP path"></details>
+        <div class="package-import-actions"><span>Imported skins appear in the library below.</span><button class="btn btn-primary" id="import-package">Import ZIP</button></div>
+        <p id="package-feedback" class="package-feedback" role="status" aria-live="polite" hidden></p>
+      </section>
+      <div class="workspace">
+        <section class="source-panel card" aria-label="Skin source">
+          <div class="source-switch tabs" role="tablist" aria-label="Choose skin source">
+            <button class="tab tab-active" id="hub-tab" role="tab" aria-controls="hub-panel" aria-selected="true"><svg class="icon"><use href="#i-grid"/></svg>Skin library</button>
+            <button class="tab" id="manual-tab" role="tab" aria-controls="manual-panel" aria-selected="false"><svg class="icon"><use href="#i-file"/></svg>Your files</button>
+          </div>
+          <div id="hub-panel" role="tabpanel" aria-labelledby="hub-tab" class="hub-panel">
+            <div class="panel-title-row"><div><h2>Skin library</h2><p id="library-count">Loading your saved projects…</p></div>
+              <button class="btn btn-ghost btn-sm icon-button" id="refresh-button" title="Refresh saved skins" aria-label="Refresh saved skins"><svg class="icon"><use href="#i-refresh"/></svg></button>
+            </div>
+            <label class="search-field input"><svg class="icon"><use href="#i-search"/></svg><input id="skin-search" placeholder="Search your skins" aria-label="Search skins" autocomplete="off"><button class="btn btn-ghost btn-sm icon-button" id="clear-search" aria-label="Clear skin search" hidden><svg class="icon"><use href="#i-close"/></svg></button><kbd class="kbd kbd-sm search-key" id="search-key">/</kbd></label>
+            <div class="library-filters">
+              <div class="status-filter" role="group" aria-label="Skin readiness filter">
+                <button class="filter-button active" data-status="all" aria-pressed="true">All</button><button class="filter-button" data-status="ready" aria-pressed="false">Ready</button><button class="filter-button" data-status="draft" aria-pressed="false">Needs attention</button>
+              </div>
+              <select id="item-filter" class="select select-sm" aria-label="Filter by game item"><option value="all">All items</option></select>
+            </div>
+            <div class="test-selection-bar"><span id="test-selection-count">Check skins to test together</span><div><button class="btn btn-ghost btn-sm" id="test-select-ready">Select ready matches</button><button class="btn btn-ghost btn-sm" id="test-clear" disabled>Clear</button></div></div>
+            <div id="skin-gallery" class="skin-gallery" aria-label="Saved skins"></div>
+            <div id="library-empty" class="empty-state" hidden><svg class="icon empty-icon"><use href="#i-grid"/></svg><h3 id="empty-title">No saved skins yet</h3><p id="empty-copy">Connect your Skin Hub or bring your own texture and model files.</p><button class="btn btn-ghost btn-sm" id="reset-filters" hidden>Clear filters</button></div>
+            <div class="library-footnote"><span class="status-dot" id="hub-live-dot"></span><span id="hub-live-label">Following your saved Hub project</span></div>
+          </div>
+          <div id="manual-panel" role="tabpanel" aria-labelledby="manual-tab" class="manual-panel" hidden>
+
+            <div class="panel-title-row"><div><h2>Bring your own files</h2><p>A texture, a native model, or both.</p></div><span class="badge badge-ghost">LOCAL FILES</span></div>
+            <div class="manual-intro"><svg class="icon"><use href="#i-file"/></svg><p>Choose your artwork. The launcher handles importing and opening the test game.</p></div>
+            <div class="field"><label for="texture-path">Skin texture <span class="field-type">DDS · PNG · JPG · TGA</span></label><div class="path-control"><input id="texture-path" class="input" placeholder="Choose a skin texture" spellcheck="false" autocomplete="off"><button class="btn btn-outline" id="choose-texture" aria-label="Choose skin texture"><svg class="icon"><use href="#i-folder"/></svg></button></div></div>
+            <div class="field"><label for="model-path">Custom model <span class="optional-label">Optional</span></label><div class="path-control"><input id="model-path" class="input" placeholder="Choose a native model ZIP or ADR" spellcheck="false" autocomplete="off"><button class="btn btn-outline" id="choose-model" aria-label="Choose native model"><svg class="icon"><use href="#i-folder"/></svg></button></div><p class="field-help">Weapon models need matching first-person and third-person actors.</p></div>
+            <details class="manual-options"><summary>Inventory icon &amp; model options <span>+</span></summary><div class="field"><label for="icon-path">Inventory icon <span class="optional-label">Optional</span></label><div class="path-control"><input id="icon-path" class="input" placeholder="Use the installed item icon" spellcheck="false" autocomplete="off"><button class="btn btn-outline" id="choose-icon" aria-label="Choose inventory icon"><svg class="icon"><use href="#i-folder"/></svg></button></div></div><div class="field"><label for="actor-name">Actor name <span class="optional-label">Optional</span></label><input id="actor-name" class="input" placeholder="Detected from your model bundle" spellcheck="false" autocomplete="off"></div></details>
+            <p class="browser-note browser-only"><svg class="icon"><use href="#i-info"/></svg>In a browser, paste local paths. The desktop launcher opens native file pickers.</p>
+            <div class="manual-note"><span class="note-label">INDEPENDENT VARIANTS</span><p>Your weapon skin is added as its own version of the item, ready to equip in CUSTOMIZE.</p></div>
+          </div>
+        </section>
+        <section class="detail-panel" aria-label="Selected skin and test environment">
+          <article class="skin-detail card">
+            <div class="detail-top-heading"><div class="selection-heading"><div><p class="eyebrow" id="selection-eyebrow">YOUR NEXT TEST</p><h2 id="selected-title">Select a skin</h2></div><span id="animation-count" class="animation-badge" hidden><svg class="icon"><use href="#i-spark"/></svg><span></span></span></div></div>
+            <div class="preview-mode-bar" role="group" aria-label="Skin preview mode"><button class="preview-mode active" id="model-mode" aria-pressed="true">3D model</button><button class="preview-mode" id="icon-mode" aria-pressed="false">Inventory icon</button><span id="preview-kind-label">SAVED MODEL &amp; TEXTURE</span></div>
+            <div class="preview-stage">
+              <div class="preview-topline"><span id="preview-type-label">MODEL PREVIEW</span><span class="badge badge-ghost" id="preview-status">SELECT A SKIN</span></div>
+              <div id="model-preview" class="model-preview" hidden></div>
+              <img id="preview-image" alt="" hidden>
+              <div class="preview-placeholder" id="preview-placeholder"><svg class="icon"><use href="#i-grid"/></svg><span id="preview-placeholder-label">Select a skin from the library to preview and test it.</span><div class="preview-generate" id="preview-generate" hidden><button class="btn btn-outline btn-sm" id="generate-preview">Generate 3D preview</button><span>Shows the real saved model. Your Hub inventory icon stays unchanged.</span></div></div>
+              <div class="preview-controls" id="preview-controls" hidden><span>Drag to rotate · scroll to zoom</span><button class="btn btn-ghost btn-sm" id="preview-zoom-out" aria-label="Zoom model out">−</button><button class="btn btn-ghost btn-sm" id="preview-zoom-in" aria-label="Zoom model in">+</button><button class="btn btn-ghost btn-sm" id="preview-reset" title="Reset model view" aria-label="Reset model view"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+              <div class="preview-bottomline"><span id="preview-item">SKIN WORKSPACE</span><span id="preview-origin">SAVED IN YOUR HUB</span></div>
+            </div>
+            <p class="model-preview-note" id="model-preview-note" hidden></p>
+            <section class="scene-panel preview-scene" aria-label="Preview and in-game test environment">
+              <div class="scene-header"><h2>Preview &amp; test environment</h2><span>LIGHTING · WEATHER</span></div>
+              <div class="scene-fields"><label><span><svg class="icon"><use href="#i-sun"/></svg>Lighting</span><select class="select" id="lighting"><option value="midday">Daylight</option><option value="dawn">Dawn</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label><label><span><svg class="icon"><use href="#i-cloud"/></svg>Weather</span><select class="select" id="weather"><option value="clear">Clear</option><option value="overcast">Overcast</option><option value="fog">Fog</option><option value="rain">Rain</option><option value="storm">Storm</option></select></label></div>
+            </section>
+            <div class="detail-content">
+              <p id="selected-description" class="selection-description">Pick a saved design from the library, or switch to your own files.</p>
+              <div class="alert alert-warning selection-warning" id="selection-warning" role="status" hidden><svg class="icon"><use href="#i-info"/></svg><span></span></div>
+              <div class="detail-fields" id="detail-fields" hidden>
+                <div class="field skin-name-field"><label for="skin-name">In-game skin name</label><input id="skin-name" class="input" maxlength="80" placeholder="Give your skin a name" autocomplete="off"></div>
+                <div class="field"><label for="base-select">Game item</label><select id="base-select" class="select" aria-describedby="base-choice-note"><option value="">Choose an item</option></select><p id="base-choice-note" class="item-choice-note" hidden></p></div>
+                <div class="field"><label for="skin-rarity">Rarity</label><select id="skin-rarity" class="select"><option value="5">Common</option><option value="6">Uncommon</option><option value="7">Rare</option><option value="8">Ultra rare</option><option value="12">Legendary</option></select></div>
+              </div>
+              <section class="skin-metadata" id="skin-metadata" aria-label="Skin acquisition details" hidden>
+                <div class="metadata-heading"><h3>Acquisition details</h3><span>OPTIONAL</span></div>
+                <div class="metadata-fields" id="metadata-fields">
+                  <div class="field"><label for="acquisition-type">Acquisition type</label><select id="acquisition-type" class="select"><option value="">Choose a type</option><option value="crate">Crate</option><option value="reward">Reward</option><option value="event">Event</option><option value="purchase">Purchase</option><option value="promotion">Promotion</option><option value="other">Other</option></select></div>
+                  <div class="field" id="crate-name-field" hidden><label for="crate-name">Crate name</label><input id="crate-name" class="input" maxlength="120" placeholder="Name of the crate" autocomplete="off"></div>
+                  <div class="field obtained-from-field"><label for="obtained-from">Obtained from</label><input id="obtained-from" class="input" maxlength="240" placeholder="Event, store bundle or reward details" autocomplete="off"></div>
+                </div>
+                <p class="metadata-help">Saved with this skin. You can leave these details blank.</p>
+              </section>
+              <section id="imported-editor" class="skin-metadata" aria-label="Edit imported skin" hidden>
+                <div class="field"><label for="import-icon-path">Replacement inventory icon</label><div class="join" style="display:flex;gap:8px"><input id="import-icon-path" class="input" maxlength="4096" placeholder="Keep the current icon, or choose an image" autocomplete="off" style="min-width:0;flex:1"><button id="choose-import-icon" class="btn btn-outline" type="button">Choose icon</button></div><input id="import-icon-file" type="file" accept=".dds,.png,.jpg,.jpeg,.tga" hidden></div>
+                <p class="metadata-help">Save the name, rarity, acquisition details and icon to this imported skin. Changes apply to your next test and future exports.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="save-imported" class="btn btn-primary" type="button">Save imported changes</button><button id="reset-imported" class="btn btn-ghost" type="button">Reset changes</button></div>
+              </section>
+              <div id="animation-list" class="animation-list" hidden></div>
+              <div class="model-control" id="model-control" hidden><div><strong>Custom model</strong><p id="model-description"></p></div><input id="use-model" class="toggle toggle-sm toggle-primary" type="checkbox" aria-label="Use this skin's custom model"></div>
+              <div class="field texture-choice" id="texture-choice" hidden><label for="texture-select">Applied texture</label><select id="texture-select" class="select select-sm"></select></div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+    <footer class="test-dock">
+      <div id="job-progress" class="job-progress" hidden><span></span></div>
+      <div class="dock-content"><div class="readiness"><span id="readiness-symbol" class="readiness-symbol"><svg class="icon"><use href="#i-info"/></svg></span><div><strong id="readiness-title">Connecting to the launcher</strong><p id="readiness-copy">Loading your local workspace.</p></div></div><div class="test-actions"><button class="btn btn-primary" id="open-game">Open local client</button><button class="btn btn-outline" id="stop-test" disabled><svg class="icon"><use href="#i-stop"/></svg>Stop</button><button class="btn btn-primary test-button" id="test-skin" disabled><span>Test in game</span><svg class="icon"><use href="#i-arrow"/></svg></button></div></div>
+      <div class="dock-footnote"><span>CUSTOMIZE <span>→</span> EQUIP YOUR SKIN <span>→</span> PLAY / SOLO <span>·</span> P: ADMIN LOADOUTS</span><button id="dock-log">View test log</button></div>
+    </footer>
+  </div>
+  <div class="toast toast-end toast-bottom" id="toast-region" aria-live="polite"></div>
+  <dialog id="settings-dialog" class="modal">
+    <div class="modal-box">
+      <div class="modal-heading"><div><p class="eyebrow">WORKSPACE PREFERENCES</p><h2>Settings &amp; tools</h2></div><button class="btn btn-ghost btn-sm icon-button" data-close-dialog aria-label="Close settings"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <p class="modal-subtitle">A few preferences for your next test.</p>
+      <div class="field"><label for="persona">Test character name</label><input id="persona" class="input" maxlength="24" placeholder="SkinTester" autocomplete="off"><p class="field-help">3–24 letters, numbers or underscores.</p></div>
+      <div class="field"><strong>Test world · Z2</strong><p class="field-help">View distance: 1,500 m. Native resolution.</p><p id="world-layout-status" class="field-help">Apply a spawn layout in the terrain editor to use it in your next test.</p></div>
+      <div class="workspace-tools"><button class="btn btn-outline" id="validate-button"><svg class="icon"><use href="#i-check"/></svg>Validate skin library</button><button class="btn btn-outline" id="settings-export-button"><svg class="icon"><use href="#i-download"/></svg>Export files</button><p>Validate imported files, or choose saved Hub and imported skins to package.</p></div>
+      <div class="modal-action"><button class="btn btn-ghost" data-close-dialog>Close</button><button class="btn btn-primary" id="save-settings">Save preferences</button></div>
+    </div><form method="dialog" class="modal-backdrop"><button>Close</button></form>
+  </dialog>
+  <dialog id="export-dialog" class="modal" aria-labelledby="export-title">
+    <div class="modal-box export-modal">
+      <div class="modal-heading export-heading"><div><p class="eyebrow">SHARE YOUR SKINS</p><h2 id="export-title">Export files</h2><p class="modal-subtitle">Includes every model view, texture, animation and shader, with verified bindings.</p></div><button class="btn btn-ghost btn-sm icon-button" id="close-export" aria-label="Close export picker"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <label class="export-target"><span>Export for</span><select id="export-target" class="select"><option value="assets">Skin files — textures, icon and animation</option><option value="portable">Skin Tester package — for another installation</option></select><span id="export-target-hint">Only the selected skin textures, icon and required animation files. No server data, asset packs or stock runtime.</span></label>
+      <div class="export-workbench">
+        <section class="export-library" aria-label="Choose skins to export">
+          <div class="export-search-row"><label class="input export-search"><svg class="icon"><use href="#i-search"/></svg><input id="export-search" aria-label="Search export skins" placeholder="Search saved skins" autocomplete="off"></label><select id="export-source" class="select" aria-label="Filter export source"><option value="all">All sources</option><option value="hub">Skin Hub</option><option value="import">Imported</option></select></div>
+          <div class="export-library-toolbar"><span id="export-library-count" aria-live="polite">Loading skins…</span><button class="btn btn-ghost btn-sm" id="export-select-ready">Select all ready</button><button class="btn btn-ghost btn-sm" id="export-clear">Clear</button><button class="btn btn-ghost btn-sm icon-button" id="export-refresh" aria-label="Refresh export skins" title="Refresh saved skins"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+          <div id="export-gallery" class="export-gallery" aria-label="Exportable skins"></div>
+          <div class="export-empty" id="export-empty" hidden><svg class="icon"><use href="#i-grid"/></svg><h3 id="export-empty-title">No saved skins available</h3><p id="export-empty-copy">Save a skin in your Hub or import one with the launcher, then refresh.</p></div>
+        </section>
+        <aside class="export-inspector" aria-label="Export-only skin details">
+          <div id="export-detail-empty" class="export-detail-empty"><svg class="icon"><use href="#i-file"/></svg><h3>Select a skin to view its details</h3><p>Use the checkboxes to choose which skins go into your ZIP.</p></div>
+          <div id="export-detail" hidden>
+            <div class="export-preview" id="export-preview"></div>
+            <p class="eyebrow" id="export-detail-source">SKIN HUB</p><h3 id="export-detail-title"></h3><p class="export-item" id="export-detail-item"></p>
+            <div class="export-skin-warning" id="export-skin-warning" role="status" hidden></div>
+            <p class="export-effects" id="export-detail-effects" hidden></p>
+            <div class="export-detail-fields">
+              <div class="field"><label for="export-name">Export skin name</label><input id="export-name" class="input" maxlength="80" autocomplete="off"></div>
+              <div class="export-metadata-pair"><div class="field"><label for="export-rarity">Rarity</label><select id="export-rarity" class="select"><option value="5">Common</option><option value="6">Uncommon</option><option value="7">Rare</option><option value="8">Ultra rare</option><option value="12">Legendary</option></select></div><div class="field"><label for="export-acquisition">Acquisition type</label><select id="export-acquisition" class="select"><option value="">Not specified</option><option value="crate">Crate</option><option value="reward">Reward</option><option value="event">Event</option><option value="purchase">Purchase</option><option value="promotion">Promotion</option><option value="other">Other</option></select></div></div>
+              <div class="field" id="export-crate-field" hidden><label for="export-crate">Crate name</label><input id="export-crate" class="input" maxlength="120" placeholder="Name of the crate" autocomplete="off"></div>
+              <div class="field"><label for="export-obtained">Obtained from</label><textarea id="export-obtained" class="textarea" maxlength="240" rows="2" placeholder="Event, store bundle or reward details"></textarea></div>
+            </div>
+            <p class="export-draft-note"><svg class="icon"><use href="#i-info"/></svg>These edits apply to this export. Your Hub project and test settings stay unchanged.</p>
+          </div>
+        </aside>
+      </div>
+      <footer class="export-footer">
+        <div class="export-status"><strong id="export-selection-count">0 skins selected</strong><p id="export-selection-hint">Choose one or more ready skins to export.</p></div>
+        <div class="export-footer-actions"><button class="btn btn-ghost" id="export-cancel">Cancel</button><button class="btn btn-primary" id="export-submit" disabled><svg class="icon"><use href="#i-download"/></svg><span>Export ZIP</span></button></div>
+        <div class="export-job" id="export-job" hidden role="status"><progress class="progress progress-primary" id="export-progress"></progress><span id="export-job-stage"></span><p id="export-job-log"></p></div>
+        <div class="export-error" id="export-error" role="alert" hidden></div>
+        <div class="export-result" id="export-result" hidden><svg class="icon"><use href="#i-check"/></svg><div><strong id="export-result-title"></strong><p id="export-result-path"></p></div><button class="btn btn-outline btn-sm" id="export-reveal">Show ZIP</button></div>
+      </footer>
+    </div>
+  </dialog>
+  <dialog id="logs-dialog" class="modal"><div class="modal-box log-modal"><div class="modal-heading"><div><p class="eyebrow">LOCAL TEST DIAGNOSTICS</p><h2>Test log</h2></div><button class="btn btn-ghost btn-sm icon-button" data-close-dialog aria-label="Close log"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="log-status" id="log-status">No test started</div><pre id="test-log" class="test-log">Your test's progress and any errors appear here.</pre><div class="modal-action"><button class="btn btn-outline" id="copy-log">Copy log</button><button class="btn btn-primary" data-close-dialog>Done</button></div></div><form method="dialog" class="modal-backdrop"><button>Close</button></form></dialog>
+<script src="/ui/live-dds.js" defer></script>
+</body>
+</html>
