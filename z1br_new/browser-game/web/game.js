@@ -21,12 +21,15 @@ const world=initializeWorldStream({api,scene:native,ground,getState:()=>state,ge
 $('mapWorldTrees').checked=false;$('mapWorldStep').value='4';
 const districtOption=document.createElement('option');districtOption.value='0';districtOption.textContent='Current district · 256 m';$('mapWorldRadius').prepend(districtOption);$('mapWorldRadius').value='0';
 function notify(message){$('notice').textContent=message;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').textContent='',3500);}
-function pause(){keys.clear();panel.hidden=false;if(document.pointerLockElement===canvas)document.exitPointerLock();}
+function pause(){keys.clear();window.dispatchEvent(new Event('browser-pause'));if(document.pointerLockElement===canvas)document.exitPointerLock();}
 $('menu').onclick=pause;
+$('fov').oninput=()=>{camera.fov=Number($('fov').value);camera.updateProjectionMatrix();};
+$('resolution').onchange=()=>renderer.setPixelRatio(Math.min(devicePixelRatio,Number($('resolution').value)));
+
 $('play').onclick=async()=>{if(!player||player.health<=0)respawn();try{await canvas.requestPointerLock();}catch(e){notify('Click the game view to enable mouse look.');}};
-document.addEventListener('pointerlockchange',()=>{panel.hidden=document.pointerLockElement===canvas;keys.clear();});
+document.addEventListener('pointerlockchange',()=>{keys.clear();});
 document.addEventListener('pointerlockerror',()=>notify('Mouse capture was refused. Click Play again.'));
-document.addEventListener('mousemove',event=>{if(document.pointerLockElement!==canvas)return;yaw-=event.movementX*.002;pitch=THREE.MathUtils.clamp(pitch-event.movementY*.002,-1.45,1.45);});
+document.addEventListener('mousemove',event=>{if(document.pointerLockElement!==canvas)return;yaw-=event.movementX*.002*Number($('sensitivity').value);pitch=THREE.MathUtils.clamp(pitch-event.movementY*.002*Number($('sensitivity').value),-1.45,1.45);});
 document.addEventListener('keydown',event=>{if(document.pointerLockElement!==canvas)return;if(event.code==='Escape'){pause();return;}keys.add(event.code);if(event.code==='Space')jumpUntil=performance.now()+180;if(['Space','KeyW','KeyA','KeyS','KeyD','KeyC'].includes(event.code))event.preventDefault();if(event.code==='KeyR')reload();});
 document.addEventListener('keyup',event=>keys.delete(event.code));window.addEventListener('blur',pause);
 function rebuildCollision(){
@@ -89,7 +92,7 @@ function respawn(){
  const height=world.heightAt(p[0],p[2]);if(!Number.isFinite(height)){notify('Ground is still streaming. Please wait.');return;}
  player=createPlayer([p[0],height+.08,p[2]]);previousFeet.set(player.x,player.y,player.z);renderFeet.copy(previousFeet);ammo=30;reloading=false;yaw=Number($('location').value)===0?Math.PI/2:0;pitch=0;lastCollider.set(Infinity,Infinity,Infinity);rebuildCollision();resetTargets();$('mapWorldRadius').value='1';world.refresh();notify('Spawned. Neighbouring districts are loading ahead.');
 }
-function selectLocation(){const p=spawns[Number($('location').value)||0].position;pause();player=null;$('mapWorldRadius').value='0';camera.position.set(p[0],p[1]+8,p[2]);controls.target.copy(camera.position);world.refresh();$('play').disabled=true;$('play').textContent='Loading spawn…';}
+function selectLocation(){const p=spawns[Number($('location').value)||0].position;pause();player=null;$('mapWorldRadius').value='0';camera.position.set(p[0],p[1]+8,p[2]);controls.target.copy(camera.position);world.refresh();$('play').disabled=true;$('play').textContent='Loading spawn…';window.dispatchEvent(new Event('browser-loading'));}
 $('location').onchange=selectLocation;$('respawn').onclick=respawn;
 function resetTargets(){
  for(const object of [...targets.children]){targets.remove(object);object.geometry.dispose();object.material.dispose();}
@@ -104,7 +107,7 @@ function resetTargets(){
 }
 $('targets').onclick=()=>{resetTargets();notify('Five stationary test targets placed near spawn.');};
 let audio;
-function shotSound(){try{audio??=new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';o.frequency.setValueAtTime(160,audio.currentTime);o.frequency.exponentialRampToValueAtTime(45,audio.currentTime+.09);g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.11);}catch{}}
+function shotSound(){if(!$('sound').checked)return;try{audio??=new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';o.frequency.setValueAtTime(160,audio.currentTime);o.frequency.exponentialRampToValueAtTime(45,audio.currentTime+.09);g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.11);}catch{}}
 function reload(){if(reloading||ammo===30)return;reloading=true;notify('Reloading…');setTimeout(()=>{ammo=30;reloading=false;},1200);}
 function shoot(){
  if(!player||player.health<=0||reloading||performance.now()<shootAt)return;if(!ammo){reload();return;}ammo--;shootAt=performance.now()+140;shotSound();
@@ -121,7 +124,7 @@ const gun=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.12,
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 let previous=performance.now(),accumulator=0,frames=0,lastMetrics=previous;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-previous)/1000);previous=now;
- if(state&&!player){const p=spawns[Number($('location').value)||0].position;if(Number.isFinite(world.heightAt(p[0],p[2]))&&world.state.instances>0&&world.state.pending===0){respawn();$('play').disabled=false;$('play').textContent='Play in browser';}}
+ if(state&&!player){const p=spawns[Number($('location').value)||0].position;if(Number.isFinite(world.heightAt(p[0],p[2]))&&world.state.instances>0&&world.state.pending===0){respawn();$('play').disabled=false;$('play').textContent='Enter game';window.dispatchEvent(new Event('browser-ready'));}}
  if(player){
   rebuildCollision();const active=document.pointerLockElement===canvas&&player.health>0;
   if(active){accumulator=Math.min(accumulator+dt,.1);while(accumulator>=1/60){
@@ -136,7 +139,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-previ
   $('health').textContent=player.health;
   $('stamina').textContent=Math.round(player.stamina/6)+'%';
  }
- gun.visible=!!player&&panel.hidden;$('ammo').textContent=reloading?'Reloading':`${ammo} / ∞`;$('score').textContent=score;
+ gun.visible=!!player&&document.pointerLockElement===canvas;$('ammo').textContent=reloading?'Reloading':`${ammo} / ∞`;$('score').textContent=score;
  renderer.render(scene,camera);frames++;
  if(now-lastMetrics>1000){$('metrics').textContent=`${Math.round(frames*1000/(now-lastMetrics))} FPS · ${world.state.instances.toLocaleString()} objects`;$('status').textContent=state?`${state.projectName||state.zone} · ${world.state.pending} loading`: 'Reading native map…';frames=0;lastMetrics=now;}
 }

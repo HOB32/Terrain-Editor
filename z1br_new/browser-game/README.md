@@ -56,3 +56,8 @@ pumpkin collision (12 vertices, 20 triangles) and the estate's
 `ROTK_PV_Christmas_V1_Boards_House12_Boarded.adr` (24 shapes) were checked locally.
 Next milestone: measured collision/streaming performance, native character and
 weapon animation, then an authoritative multiplayer protocol.
+
+### Native-art menu flow
+The browser now starts at a title screen, with main menu, deployment, live world-loading screen, settings, pause/resume and return to menu. Mouse sensitivity, FOV, resolution scale and weapon sound controls affect the running session. Original title/loading PNGs are read from the existing `out/menu-art-extracted/png/loading-screens` extraction via two allowlisted routes; no game artwork is committed. Without that local extraction the CSS fallback remains usable, but native artwork is absent.
+
+These are browser menu implementations using native artwork, not execution of the game's Scaleform/ActionScript menus. Character selection/customization, inventory, multiplayer and full native gameplay parity are not implemented. The loading indicator is indeterminate with actual streaming counts, not a simulated percentage.

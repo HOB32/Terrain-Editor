@@ -49,6 +49,11 @@ def main():
                 url=urlsplit(self.path);query=parse_qs(url.query)
                 if url.path=='/':return self.reply((HERE/'web/index.html').read_text(encoding='utf-8').replace('__TOKEN__',token).encode(),'text/html; charset=utf-8')
                 if url.path=='/status':return self.reply(json.dumps(status).encode())
+                if url.path in ('/menu-art/title.png','/menu-art/loading.png'):
+                    name={'/menu-art/title.png':'title_load_background__342d8793.png','/menu-art/loading.png':'load_rotator_01__48e19af1.png'}[url.path]
+                    target=ROOT/'out/menu-art-extracted/png/loading-screens'/name
+                    if target.is_file():return self.reply(target.read_bytes(),'image/png')
+                    return self.reply(b'Native menu art has not been extracted on this computer.','text/plain',404)
                 if url.path=='/terrain-world-texture':
                     if query.get('world',[''])[0]!=workspace.world.token:raise ValueError('World changed')
                     return self.reply(workspace.world.texture(query['name'][0]),'image/png')
