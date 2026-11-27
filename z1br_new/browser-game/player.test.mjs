@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createPlayer,stepPlayer} from './web/player.mjs';
+const flat={floor:()=>0,blocked:()=>false};
+const idle={x:0,z:0};
+test('diagonal movement retains both axes and has normalized speed',()=>{const p=createPlayer([0,0,0]);for(let i=0;i<60;i++)stepPlayer(p,{x:1,z:1},1/60,flat);assert.ok(p.x>2&&p.z>2);assert.ok(Math.abs(Math.hypot(p.x,p.z)-3.8)<.01);});
+test('walls stop one axis while permitting sliding',()=>{const p=createPlayer([0,0,0]);const world={...flat,blocked:(p,x)=>x>.5};for(let i=0;i<60;i++)stepPlayer(p,{x:1,z:1},1/60,world);assert.ok(p.x<=.5);assert.ok(p.z>2);});
+test('jump lands and permits another jump',()=>{const p=createPlayer([0,0,0]);stepPlayer(p,idle,1/60,flat);stepPlayer(p,{...idle,jump:true},1/60,flat);assert.ok(p.y>0);for(let i=0;i<90;i++)stepPlayer(p,idle,1/60,flat);assert.equal(p.y,0);assert.equal(p.grounded,true);stepPlayer(p,{...idle,jump:true},1/60,flat);assert.ok(p.y>0);});
+test('fall damage, death and fresh respawn state',()=>{const p=createPlayer([0,40,0]);for(let i=0;i<300;i++)stepPlayer(p,idle,1/60,flat);assert.equal(p.health,0);const fresh=createPlayer([5,0,5]);stepPlayer(fresh,{x:1,z:0},1/60,flat);assert.equal(fresh.health,100);assert.ok(fresh.x>5);});
+test('large frame deltas cannot tunnel through movement by time alone',()=>{const p=createPlayer([0,0,0]);stepPlayer(p,{x:1,z:0},3,flat);assert.ok(p.x<.1);});
