@@ -7,10 +7,11 @@ export function stepPlayer(p,input,dt,world){
  const dx=input.x/length*speed*dt,dz=input.z/length*speed*dt;
  // Axis-separated movement allows sliding along walls instead of sticking.
  for(const axis of [0,1]){
+  if((axis===0?dx:dz)===0)continue;
   const x=p.x+(axis===0?dx:0),z=p.z+(axis===1?dz:0);
   if(!world.blocked(p,x,z,input.crouch?1.1:1.75)){
    const floor=world.floor(x,z,p.y+.46,1);
-   if(!Number.isFinite(floor)||floor<=p.y+.45){p.x=x;p.z=z;if(p.grounded&&Number.isFinite(floor)&&floor>p.y)p.y=floor;}
+   if(!Number.isFinite(floor)||floor<=p.y+.45){p.x=x;p.z=z;if(p.grounded&&Number.isFinite(floor)&&floor>=p.y-.25)p.y=floor;}
   }
  }
  if(input.jump&&p.grounded){p.vy=5;p.grounded=false;}

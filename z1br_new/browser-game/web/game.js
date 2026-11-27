@@ -13,6 +13,7 @@ const native=new THREE.Group(),ground=new THREE.Group();scene.add(native);native
 const controls={target:new THREE.Vector3()},weather=createWorldWeatherUniforms();weather.uFogCol.value.copy(scene.background);weather.uFog.value=.0005;
 let state=null,player=null,yaw=0,pitch=0,spawns=[],ammo=30,score=0,reloading=false,shootAt=0,noticeTimer,collisionMeshes=[],lastCollider=new THREE.Vector3(Infinity,Infinity,Infinity),lastCount=-1;
 let jumpUntil=0;
+const previousFeet=new THREE.Vector3(),renderFeet=new THREE.Vector3();let eyeHeight=1.65,lastCollisionAt=0,lastGroundCount=-1;
 const keys=new Set(),ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),targets=new THREE.Group();scene.add(targets);
 async function api(action,body={},options={}){const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Browser-Token':document.querySelector('meta[name=browser-token]').content},body:JSON.stringify({action,body}),signal:options.signal});const result=await response.json();if(!response.ok)throw Error(result.error);return result;}
 const world=initializeWorldStream({api,scene:native,ground,getState:()=>state,getControls:()=>controls,getWorking:()=>false,selected:()=>null,weather});
@@ -29,18 +30,28 @@ document.addEventListener('keydown',event=>{if(document.pointerLockElement!==can
 document.addEventListener('keyup',event=>keys.delete(event.code));window.addEventListener('blur',pause);
 function rebuildCollision(){
  if(!player)return;const position=new THREE.Vector3(player.x,player.y,player.z);
- if(position.distanceTo(lastCollider)<3&&lastCount===world.state.instances)return;
- lastCollider.copy(position);lastCount=world.state.instances;collisionMeshes=[];native.updateMatrixWorld(true);
+ const now=performance.now(),travel=position.distanceTo(lastCollider),streamState=world.state;
+ if(travel<3&&lastGroundCount===streamState.chunks&&(lastCount===streamState.instances||now-lastCollisionAt<250))return;
+ lastCollisionAt=now;
+ lastCollider.copy(position);lastCount=streamState.instances;lastGroundCount=streamState.chunks;collisionMeshes=[];native.updateMatrixWorld(true);
  native.traverse(object=>{
   if(!object.isMesh)return;
   if(object.isInstancedMesh&&object.userData.worldEntry){
+   if(!object.geometry.boundingSphere)object.geometry.computeBoundingSphere();
+   const radius=object.geometry.boundingSphere.radius+object.geometry.boundingSphere.center.length()+20;
    const matrix=new THREE.Matrix4();for(let i=0;i<object.count;i++){
+    const row=object.userData.worldEntry.rows[i];
+    const scale=Array.isArray(row?.scale)?Math.max(...row.scale):Number(row?.scale)||1;
+    if(row&&Math.hypot(row.position[0]-player.x,row.position[2]-player.z)>radius*scale)continue;
     object.getMatrixAt(i,matrix);matrix.premultiply(object.matrixWorld);
     const box=object.geometry.boundingBox||(object.geometry.computeBoundingBox(),object.geometry.boundingBox);
     if(box.clone().applyMatrix4(matrix).distanceToPoint(position)>18)continue;
     const proxy=new THREE.Mesh(object.geometry,object.material);proxy.matrixAutoUpdate=false;proxy.matrixWorld.copy(matrix);collisionMeshes.push(proxy);
    }
-  }else if(!object.isInstancedMesh)collisionMeshes.push(object);
+  }else if(!object.isInstancedMesh){
+   if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();
+   if(object.geometry.boundingBox.clone().applyMatrix4(object.matrixWorld).distanceToPoint(position)<=20)collisionMeshes.push(object);
+  }
  });
 }
 function hit(origin,direction,distance){ray.set(origin,direction);ray.near=0;ray.far=distance;return ray.intersectObjects(collisionMeshes,false)[0];}
@@ -66,9 +77,9 @@ const collision={
 function respawn(){
  const p=spawns[Number($('location').value)||0]?.position;if(!p)return;
  const height=world.heightAt(p[0],p[2]);if(!Number.isFinite(height)){notify('Ground is still streaming. Please wait.');return;}
- player=createPlayer([p[0],height+.08,p[2]]);ammo=30;reloading=false;yaw=Number($('location').value)===0?Math.PI/2:0;pitch=0;lastCollider.set(Infinity,Infinity,Infinity);rebuildCollision();resetTargets();notify('Spawned. Click Play to capture the mouse.');
+ player=createPlayer([p[0],height+.08,p[2]]);previousFeet.set(player.x,player.y,player.z);renderFeet.copy(previousFeet);ammo=30;reloading=false;yaw=Number($('location').value)===0?Math.PI/2:0;pitch=0;lastCollider.set(Infinity,Infinity,Infinity);rebuildCollision();resetTargets();$('mapWorldRadius').value='1';world.refresh();notify('Spawned. Neighbouring districts are loading ahead.');
 }
-function selectLocation(){const p=spawns[Number($('location').value)||0].position;pause();player=null;camera.position.set(p[0],p[1]+8,p[2]);controls.target.copy(camera.position);world.refresh();$('play').disabled=true;$('play').textContent='Loading spawn…';}
+function selectLocation(){const p=spawns[Number($('location').value)||0].position;pause();player=null;$('mapWorldRadius').value='0';camera.position.set(p[0],p[1]+8,p[2]);controls.target.copy(camera.position);world.refresh();$('play').disabled=true;$('play').textContent='Loading spawn…';}
 $('location').onchange=selectLocation;$('respawn').onclick=respawn;
 function resetTargets(){
  for(const object of [...targets.children]){targets.remove(object);object.geometry.dispose();object.material.dispose();}
@@ -104,10 +115,13 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-previ
  if(player){
   rebuildCollision();const active=document.pointerLockElement===canvas&&player.health>0;
   if(active){accumulator=Math.min(accumulator+dt,.1);while(accumulator>=1/60){
+   previousFeet.set(player.x,player.y,player.z);
    const f=Number(keys.has('KeyW'))-Number(keys.has('KeyS')),r=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
    stepPlayer(player,{x:r*Math.cos(yaw)-f*Math.sin(yaw),z:-r*Math.sin(yaw)-f*Math.cos(yaw),sprint:keys.has('ShiftLeft'),crouch:keys.has('KeyC'),jump:now<jumpUntil},1/60,collision);if(player.vy>0)jumpUntil=0;accumulator-=1/60;
-  }}else accumulator=0;
-  camera.position.set(player.x,player.y+(keys.has('KeyC')?1.05:1.65),player.z);camera.rotation.set(pitch,yaw,0);controls.target.copy(camera.position).add(new THREE.Vector3(-Math.sin(yaw)*24,0,-Math.cos(yaw)*24));
+  }}else{accumulator=0;previousFeet.set(player.x,player.y,player.z);}
+  renderFeet.set(player.x,player.y,player.z).lerp(previousFeet,active?1-accumulator*60:0);
+  eyeHeight=THREE.MathUtils.damp(eyeHeight,keys.has('KeyC')?1.05:1.65,18,dt);
+  camera.position.copy(renderFeet);camera.position.y+=eyeHeight;camera.rotation.set(pitch,yaw,0);controls.target.set(player.x,player.y,player.z);
   if(player.health<=0&&document.pointerLockElement===canvas){pause();notify('You died. Choose Respawn to play again.');}
   $('health').textContent=player.health;
  }
