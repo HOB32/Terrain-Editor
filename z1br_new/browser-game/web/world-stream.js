@@ -62,7 +62,7 @@ export function initializeWorldStream({api,scene,ground,getState,getControls,get
  function disposeTexture(item){item.texture.dispose();item.texture.image?.close?.();textureRefs.delete(item.texture);}
  const nativeMaterials=createWorldMaterials(textureObject,weather,retainTexture,releaseTexture);
  function dropTile(tile){tile.alive=false;tile.ground?.userData.dispose();if(tile.ground)ground.remove(tile.ground);for(const entry of tile.sets){props.remove(entry.mesh);entry.mesh.dispose();entry.resource.refs--; }for(const mesh of tile.trees||[]){props.remove(mesh);mesh.dispose();mesh.geometry.dispose();mesh.material.dispose();}tile.sets=[];}
- function releaseResource(r){r.geometry?.dispose();for(const mat of r.materials||[])nativeMaterials.release(mat);}
+ function releaseResource(r){r.geometry?.dispose();r.collisionGeometry?.dispose();for(const mat of r.materials||[])nativeMaterials.release(mat);}
  function evict(){
   for(const [key,r]of resources)if(r.refs===0&&!r.promise&&resources.size>64){releaseResource(r);resources.delete(key);}
   const idle=[...textures].filter(([,item])=>!item.refs&&!item.pending);
@@ -112,6 +112,11 @@ export function initializeWorldStream({api,scene,ground,getState,getControls,get
   r.promise=(async()=>{
    const data=await read('terrain-world-model',{world,actor,far});
    if(g!==generation||world!==getState()?.worldGeneration)throw Error('World changed.');
+   if(data.physics?.kind==='native-convex'){
+    r.collisionGeometry=new THREE.BufferGeometry();
+    r.collisionGeometry.setAttribute('position',new THREE.Float32BufferAttribute(data.physics.positions,3));
+    r.collisionGeometry.setIndex(data.physics.indices);r.collisionGeometry.computeVertexNormals();r.collisionGeometry.computeBoundingBox();r.collisionGeometry.computeBoundingSphere();
+   }
    const geometry=r.geometry=new THREE.BufferGeometry();
    geometry.setAttribute('position',new THREE.BufferAttribute(decode(data.positions,Float32Array),3));
    geometry.setAttribute('normal',new THREE.BufferAttribute(decode(data.normals,Float32Array),3));

@@ -15,6 +15,7 @@ let state=null,player=null,yaw=0,pitch=0,spawns=[],ammo=30,score=0,reloading=fal
 let jumpUntil=0;
 const previousFeet=new THREE.Vector3(),renderFeet=new THREE.Vector3();let eyeHeight=1.65,lastCollisionAt=0,lastGroundCount=-1;
 const keys=new Set(),ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),targets=new THREE.Group();scene.add(targets);
+const collisionMaterial=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
 async function api(action,body={},options={}){const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Browser-Token':document.querySelector('meta[name=browser-token]').content},body:JSON.stringify({action,body}),signal:options.signal});const result=await response.json();if(!response.ok)throw Error(result.error);return result;}
 const world=initializeWorldStream({api,scene:native,ground,getState:()=>state,getControls:()=>controls,getWorking:()=>false,selected:()=>null,weather});
 $('mapWorldTrees').checked=false;$('mapWorldStep').value='4';
@@ -37,16 +38,17 @@ function rebuildCollision(){
  native.traverse(object=>{
   if(!object.isMesh)return;
   if(object.isInstancedMesh&&object.userData.worldEntry){
-   if(!object.geometry.boundingSphere)object.geometry.computeBoundingSphere();
-   const radius=object.geometry.boundingSphere.radius+object.geometry.boundingSphere.center.length()+20;
+   const geometry=object.userData.worldEntry.resource.collisionGeometry||object.geometry;
+   if(!geometry.boundingSphere)geometry.computeBoundingSphere();
+   const radius=geometry.boundingSphere.radius+geometry.boundingSphere.center.length()+20;
    const matrix=new THREE.Matrix4();for(let i=0;i<object.count;i++){
     const row=object.userData.worldEntry.rows[i];
     const scale=Array.isArray(row?.scale)?Math.max(...row.scale):Number(row?.scale)||1;
     if(row&&Math.hypot(row.position[0]-player.x,row.position[2]-player.z)>radius*scale)continue;
     object.getMatrixAt(i,matrix);matrix.premultiply(object.matrixWorld);
-    const box=object.geometry.boundingBox||(object.geometry.computeBoundingBox(),object.geometry.boundingBox);
+    const box=geometry.boundingBox||(geometry.computeBoundingBox(),geometry.boundingBox);
     if(box.clone().applyMatrix4(matrix).distanceToPoint(position)>18)continue;
-    const proxy=new THREE.Mesh(object.geometry,object.material);proxy.matrixAutoUpdate=false;proxy.matrixWorld.copy(matrix);collisionMeshes.push(proxy);
+    const proxy=new THREE.Mesh(geometry,collisionMaterial);proxy.matrixAutoUpdate=false;proxy.matrixWorld.copy(matrix);collisionMeshes.push(proxy);
    }
   }else if(!object.isInstancedMesh){
    if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();
@@ -56,6 +58,14 @@ function rebuildCollision(){
 }
 function hit(origin,direction,distance){ray.set(origin,direction);ray.near=0;ray.far=distance;return ray.intersectObjects(collisionMeshes,false)[0];}
 const collision={
+ ceiling(x,z,from,distance){
+  let height=Infinity;
+  for(const [dx,dz]of [[0,0],[.25,0],[-.25,0],[0,.25],[0,-.25]]){
+   const h=hit(new THREE.Vector3(x+dx,from,z+dz),new THREE.Vector3(0,1,0),distance);
+   if(h)height=Math.min(height,h.point.y);
+  }
+  return height<Infinity?height:undefined;
+ },
  floor(x,z,ceiling,distance){
   ray.set(new THREE.Vector3(x,ceiling,z),down);ray.near=0;ray.far=distance;
   for(const h of ray.intersectObjects(collisionMeshes,false)){
@@ -67,9 +77,9 @@ const collision={
   if(!Number.isFinite(world.heightAt(x,z)))return true;
   const direction=new THREE.Vector3(x-p.x,0,z-p.z),distance=direction.length();if(distance<1e-7)return false;direction.normalize();
   const side=new THREE.Vector3(-direction.z,0,direction.x);
-  for(const y of [.5,height-.15])for(const offset of [-.22,0,.22]){
+  for(const y of [.36,height*.55,height-.08])for(const offset of [-.28,0,.28]){
    const origin=new THREE.Vector3(p.x,p.y+y,p.z).addScaledVector(side,offset);
-   if(hit(origin,direction,distance+.28))return true;
+   if(hit(origin,direction,distance+.35))return true;
   }
   return false;
  }
@@ -120,10 +130,11 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-previ
    stepPlayer(player,{x:r*Math.cos(yaw)-f*Math.sin(yaw),z:-r*Math.sin(yaw)-f*Math.cos(yaw),sprint:keys.has('ShiftLeft'),crouch:keys.has('KeyC'),jump:now<jumpUntil},1/60,collision);if(player.vy>0)jumpUntil=0;accumulator-=1/60;
   }}else{accumulator=0;previousFeet.set(player.x,player.y,player.z);}
   renderFeet.set(player.x,player.y,player.z).lerp(previousFeet,active?1-accumulator*60:0);
-  eyeHeight=THREE.MathUtils.damp(eyeHeight,keys.has('KeyC')?1.05:1.65,18,dt);
+  eyeHeight=THREE.MathUtils.damp(eyeHeight,player.height-.15,18,dt);
   camera.position.copy(renderFeet);camera.position.y+=eyeHeight;camera.rotation.set(pitch,yaw,0);controls.target.set(player.x,player.y,player.z);
   if(player.health<=0&&document.pointerLockElement===canvas){pause();notify('You died. Choose Respawn to play again.');}
   $('health').textContent=player.health;
+  $('stamina').textContent=Math.round(player.stamina/6)+'%';
  }
  gun.visible=!!player&&panel.hidden;$('ammo').textContent=reloading?'Reloading':`${ammo} / ∞`;$('score').textContent=score;
  renderer.render(scene,camera);frames++;

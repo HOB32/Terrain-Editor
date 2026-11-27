@@ -21,6 +21,10 @@ this branch alone does not supply those local dependencies or any game assets.
 - Two spawn locations for the combined map; WASD, mouse capture, sprint, crouch,
   jump, gravity, fall damage, pause and respawn.
 - Nearby render-mesh collision, wall sliding and limited step climbing.
+- Supported CDTA4/CVXM13 native convex collision replaces the render mesh for
+  collision queries. A complete actor must decode successfully; mixed and older
+  formats fall back explicitly rather than losing part of their collision.
+- Ceiling impacts, crouch-to-stand clearance, step headroom and sprint stamina.
 - Interpolated camera movement and grounded slope following. Nearby collision
   candidates use geometry bounds; streaming updates are throttled.
 - Spawn district loads first, then the surrounding 3x3 tiles prefetch without
@@ -31,7 +35,9 @@ this branch alone does not supply those local dependencies or any game assets.
 
 ## Limits
 
-Collision uses rendered meshes, not the native physics shapes. Doors are static.
+Collision uses native convex shapes where supported and rendered meshes elsewhere.
+CDTA3 and mixed shape containers are not supported yet. The movement solver is a
+browser approximation, not ForgeLight/PhysX. Doors are static.
 World visuals are approximations; native trees, skeletal animation, weapons,
 effects, vehicles, multiplayer, inventory and network authority are not ported.
 Targets and the small training weapon are prototype geometry. Streaming pauses
@@ -41,5 +47,12 @@ mouse are required. No game archives, saved projects, credentials or runtime
 binaries belong in this branch.
 
 Run movement tests: `node --test browser-game/player.test.mjs`.
+Run collision decoder tests: `python browser-game/test_native_collision.py`.
+The native convex layout is derived from the existing validated serializer in
+`server/rotk_prop_collision.py`. Stamina capacity (600) matches the native resource
+documented in `server/resources1315.cjs`; gravity, speeds, drain/regeneration and
+fall-damage thresholds are provisional browser tuning. An installed native
+pumpkin collision (12 vertices, 20 triangles) and the estate's
+`ROTK_PV_Christmas_V1_Boards_House12_Boarded.adr` (24 shapes) were checked locally.
 Next milestone: measured collision/streaming performance, native character and
 weapon animation, then an authoritative multiplayer protocol.

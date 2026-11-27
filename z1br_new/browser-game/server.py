@@ -26,6 +26,8 @@ def main():
         def __getattr__(self, key): return getattr(self.packs,key)
     blobs=Blobs(); home=args.client/'z1br/studio/state/terrain'
     workspace=Workspace(home,Assets(),blobs)
+    from native_collision import CollisionLibrary
+    collision=CollisionLibrary(workspace.assets)
     status={'phase':'loading','message':'Reading native map and building placements…'}
     token=secrets.token_urlsafe(32)
     def load():
@@ -71,7 +73,9 @@ def main():
                 data=json.loads(self.rfile.read(size));action=data.get('action')
                 if action not in ('terrain-world-info','terrain-world-model','terrain-world-chunk'):raise ValueError('This play server is read-only')
                 if status['phase']!='ready':raise ValueError(status['message'])
-                self.reply(json.dumps(workspace.world_read(action,data.get('body',{}))).encode())
+                body=data.get('body',{});result=workspace.world_read(action,body)
+                if action=='terrain-world-model':result={**result,'physics':collision.model(body['actor'])}
+                self.reply(json.dumps(result).encode())
             except Exception as error:self.reply(json.dumps({'error':str(error)}).encode(),code=400)
         def log_message(self,*args):pass
     server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
